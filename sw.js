@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "dba44fb3af";
+const VERSION = "fbb521de4a";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -63,10 +63,12 @@ const CORE = [
 "excel/sheet.css",
 "excel/sheet.js",
 "favicon.svg",
+"gimp/files/kepeslap-forrasfajlok.zip",
 "gimp/files/miau-forrasfajlok.zip",
 "gimp/files/miau-source-files.zip",
 "gimp/files/ufo-forrasfajlok.zip",
 "gimp/files/ufo-source-files.zip",
+"gimp/fill/kepeslap-hu.html",
 "gimp/img/common/gimp-map.jpg",
 "gimp/img/common/hu/gimp-map.jpg",
 "gimp/img/common/hu/tools.png",
@@ -270,6 +272,21 @@ const PAGE_IMAGES = {
 ],
 "erettsegi/tablazat/omega-hu.html": [
 "erettsegi/tablazat/img/omega-minta.png"
+],
+"gimp/fill/kepeslap-hu.html": [
+"gimp/img/kepeslap/bonus.jpg",
+"gimp/img/kepeslap/gimp-map.jpg",
+"gimp/img/kepeslap/groups.jpg",
+"gimp/img/kepeslap/poster.jpg",
+"gimp/img/kepeslap/save.jpg",
+"gimp/img/kepeslap/step1.jpg",
+"gimp/img/kepeslap/step2.jpg",
+"gimp/img/kepeslap/step3.jpg",
+"gimp/img/kepeslap/step4.jpg",
+"gimp/img/kepeslap/step5.jpg",
+"gimp/img/kepeslap/step6.jpg",
+"gimp/img/kepeslap/step7.jpg",
+"gimp/img/kepeslap/tools.png"
 ],
 "gimp/layers/miau-hu.html": [
 "gimp/img/miau/hu/bonus.jpg",

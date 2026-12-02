@@ -490,10 +490,29 @@
         accent: "#9be3c9",
         title: { hu: "Rasztergrafika – GIMP", en: "Raster graphics – GIMP" },
         blurb: {
-          hu: "Rétegek, alfa csatorna és átalakítóeszközök – fotómontázs lépésről lépésre, menükkel.",
-          en: "Layers, the alpha channel and the transform tools – a photomontage step by step, using the menus."
+          hu: "Kitöltés és színek (6. évfolyam), aztán rétegek, alfa csatorna és átalakítóeszközök – fotómontázs lépésről lépésre, menükkel.",
+          en: "Fill and colours (Year 6), then layers, the alpha channel and the transform tools – a photomontage step by step, using the menus."
         },
         lessons: [
+          {
+            id: "fill",
+            title: { hu: "Kitöltés, nagyítás, ceruza (6. évfolyam)", en: "Fill, zoom and pencil (Year 6)" },
+            pages: [
+              {
+                id: "gimp-kepeslap",
+                kind: "story",
+                minutes: 45,
+                title: { hu: "Karácsonyi képeslap", en: "Christmas Card" },
+                desc: {
+                  hu: "Fekete-fehér rajzból színes képeslap. Színválasztás, Kitöltés, Nagyítás, Visszavonás, egy rés befoltozása Ceruzával és mintás kitöltés – lépésről lépésre.",
+                  en: "A black-and-white drawing becomes a coloured card: foreground colour, Bucket Fill, zoom, undo, patching a gap with the Pencil and a pattern fill."
+                },
+                cover: "gimp/img/kepeslap/poster.jpg",
+                files: { hu: "gimp/fill/kepeslap-hu.html" },
+                progress: { chapters: 7, keys: { hu: "gimp-kepeslap-v2" } }
+              }
+            ]
+          },
           {
             id: "layers",
             title: { hu: "Rétegek, alfa csatorna és átalakítás", en: "Layers, alpha channel and transforms" },

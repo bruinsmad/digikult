@@ -1,5 +1,7 @@
 /* GIMP missions – renders a mission page from window.MISSION (same engine as the Inkscape missions, GIMP wording).
    Extra fields: files = zip of the pictures handed out, bgFile = the picture to open first.
+   Optional overrides (for missions without layers, e.g. the 6th-grade fill missions):
+   rules, findLead, mapImg/mapAlt, toolsText, toolsImg/toolsAlt, groupsText/groupsImg/groupsAlt, first (HTML), startStuck (list), saveSub, saveAlt, names (HTML), saveStuck (list), finSub.
 
    Progress is saved in this browser under MISSION.key as {solved:[step numbers], checks:[…], end:bool};
    the landing page reads "solved" to draw the progress bar (see nav.js → progress). */
@@ -131,12 +133,14 @@ const DEFAULT_RULES_HU = [
         <svg viewBox="0 0 200 12" aria-hidden="true"><path d="M3 8 C 50 2, 100 12, 150 5 S 190 5, 197 7"/></svg></div>
       <article class="sheet" style="--tilt:-.2deg">${tape}
         <h3>${U.find}</h3>
-        <p class="lead">${U.findLead}</p>
+        <p class="lead">${M.findLead || U.findLead}</p>
         <div class="start-grid">
-          ${shot(U.img + "gimp-map.jpg", U.mapAlt)}
-          <div><p class="lead" style="margin:6px 0 8px">${U.tools}</p>
-          ${shot(U.img + "tools.png", U.toolsAlt)}</div>
-          <div><p class="lead" style="margin:6px 0 8px">${U.first(esc(M.file), M)}</p></div>
+          ${shot(M.mapImg || U.img + "gimp-map.jpg", M.mapAlt || U.mapAlt)}
+          <div><p class="lead" style="margin:6px 0 8px">${M.toolsText || U.tools}</p>
+          ${shot(M.toolsImg || U.img + "tools.png", M.toolsAlt || U.toolsAlt)}
+          ${M.groupsImg ? `<p class="lead" style="margin:14px 0 8px">${M.groupsText}</p>${shot(M.groupsImg, M.groupsAlt)}` : ""}</div>
+          <div><p class="lead" style="margin:6px 0 8px">${M.first || U.first(esc(M.file), M)}</p>
+          ${M.startStuck && M.startStuck.length ? `<details class="stuck"><summary>${U.stuck}</summary><ul>${M.startStuck.map(x => `<li>${x}</li>`).join("")}</ul></details>` : ""}</div>
           <ul class="rules">${(M.rules || (L === "hu" ? DEFAULT_RULES_HU : DEFAULT_RULES)).map((r, i) => `<li><span class="ic">${i + 1}</span><span>${r}</span></li>`).join("")}</ul>
         </div>
       </article>
@@ -161,15 +165,16 @@ const DEFAULT_RULES_HU = [
     </section>
 
     <section class="sec" id="save">
-      <div class="sec-head"><h2>${U.save}</h2><p>${U.saveSub}</p>
+      <div class="sec-head"><h2>${U.save}</h2><p>${M.saveSub || U.saveSub}</p>
         <svg viewBox="0 0 200 12" aria-hidden="true"><path d="M3 8 C 50 2, 100 12, 150 5 S 190 5, 197 7"/></svg></div>
       <article class="sheet" style="--tilt:.2deg">${tape}
         <h3>${U.check}</h3>
-        ${shot(M.saveImg, U.saveAlt)}
-        <p class="note">${U.names(esc(M.file))}</p>
+        ${shot(M.saveImg, M.saveAlt || U.saveAlt)}
+        <p class="note">${M.names || U.names(esc(M.file))}</p>
+        ${M.saveStuck && M.saveStuck.length ? `<details class="stuck"><summary>${U.stuck}</summary><ul>${M.saveStuck.map(x => `<li>${x}</li>`).join("")}</ul></details>` : ""}
         <ul class="check">${M.checklist.map((c, i) => `<li><label><input type="checkbox" data-c="${i}"><span>${c}</span></label></li>`).join("")}</ul>
       </article>
-      <div class="finish" id="finish" role="status"><h2>${U.fin}</h2><p>${U.finSub}</p></div>
+      <div class="finish" id="finish" role="status"><h2>${U.fin}</h2><p>${M.finSub || U.finSub}</p></div>
     </section>
 
     <section class="sec" id="bonus">

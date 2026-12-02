@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Karácsonyi képeslap – GIMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../mission.css?v=1">
+<style>:root{--accent:#9be3c9}</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+window.MISSION = {
+  "lang": "hu",
+  "key": "gimp-kepeslap-v2",
+  "title": "Karácsonyi képeslap",
+  "story": "Az osztály karácsonyi képeslapot küld a közeli idősotthonba. A rajz elkészült, de fekete-fehér. A feladatod, hogy kiszínezd a GIMP-ben.",
+  "file": "vezeteknev_kepeslap",
+  "bgFile": "kifesto.png",
+  "files": "../files/kepeslap-forrasfajlok.zip",
+  "poster": "../img/kepeslap/poster.jpg",
+  "pdf": "../pdf/kepeslap-feladatlap.pdf",
+  "teacherPdf": "../pdf/kepeslap-tanari.pdf",
+  "saveImg": "../img/kepeslap/save.jpg",
+  "bonusImg": "../img/kepeslap/bonus.jpg",
+  "buildIntro": "A képen sok kisebb rész van. A színeket te választod, de az ég legyen sötét.",
+  "findLead": "Ezt az öt részt fogod használni. Ha nagyobban szeretnéd látni, kattints a képre.",
+  "mapImg": "../img/kepeslap/gimp-map.jpg",
+  "mapAlt": "A GIMP ablaka: menüsor, eszköztár, előtér- és háttérszín, eszközbeállítások, a kép",
+  "toolsText": "<b>A mai eszközeid</b> bal oldalt, az eszköztárban vannak. Ha az egeret egy ikon fölé viszed, kiírja a nevét.",
+  "toolsImg": "../img/kepeslap/tools.png",
+  "toolsAlt": "Eszköztár-ikonok: Kitöltés, Ceruza, Nagyítás, az előtérszín és a háttérszín négyzete, Színpipetta",
+  "first": "<b>Először:</b> töltsd le és csomagold ki a <a href=\"../files/kepeslap-forrasfajlok.zip\" download>forrásfájlt</a>. Nyisd meg a GIMP-ben: <span class=\"menu\">Fájl ▸ Megnyitás…</span> → <code>kifesto.png</code>. Menteni csak a legvégén kell.",
+  "rules": [
+    "<b>Előbb színt választasz, utána kattintasz.</b> A Kitöltés mindig az <i>előtérszínnel</i> fest. Ez a nagy, bal felső négyzet az eszköztár alján.",
+    "<b>A fehér részbe kattints, ne a fekete vonalra.</b> A kitöltés a fekete vonalakig tart.",
+    "<b>Ha hibáztál:</b> <span class='menu'>Szerkesztés ▸ … visszavonása</span>. Ez a Szerkesztés menü első sora, és az utolsó lépést vonja vissza. Többször egymás után is használható."
+  ],
+  "elements": [
+    [
+      "Sötétkék ég",
+      "egy kattintással",
+      "Kitöltés"
+    ],
+    [
+      "Sárga csillagok és hold",
+      "nagyítva",
+      "Nagyítás"
+    ],
+    [
+      "Kifolyt festék",
+      "visszavonással",
+      "Visszavonás"
+    ],
+    [
+      "A rés a falon",
+      "egy rövid fekete vonallal",
+      "Ceruza"
+    ],
+    [
+      "Barna fal",
+      "újra kitöltve",
+      "Kitöltés"
+    ],
+    [
+      "Mintás tető",
+      "szín helyett minta",
+      "Kitöltés mintával"
+    ],
+    [
+      "Fenyő, ajándékok, hóember",
+      "szabadon választott színekkel",
+      "Kitöltés"
+    ]
+  ],
+  "steps": [
+    {
+      "title": "Fesd sötétkékre az eget",
+      "img": "../img/kepeslap/step1.jpg",
+      "alt": "1. lépés: Eszközök ▸ Festőeszközök ▸ Kitöltés; kattintás az előtérszín négyzetére; a színválasztó ablakban HTML-jelölés: 1f2d64, OK; kattintás az égbe – az ég sötétkék lett",
+      "lead": "A Kitöltést már ismered. Most színt is választasz hozzá.",
+      "note": "Az ég egyetlen nagy rész, ezért elég egyszer kattintani. A csillagok és a hold fehérek maradnak, mert azok külön részek. Kattints, de ne húzd az egeret: húzás közben a Kitöltés a többi részt is befestheti.",
+      "stuck": [
+        "Az ég helyett egy fekete vonal lett kék? A vonalra kattintottál. Vond vissza (<span class='menu'>Szerkesztés ▸ … visszavonása</span>), és kattints a fehér égbe.",
+        "Nem látod a vödör ikont? Lehet, hogy a helyén a Színátmenet ikonja látszik (egy kockás, elhalványuló négyzet). Kattints rá jobb gombbal, és válaszd a <b>Kitöltés</b>t. Vagy válaszd a menüből: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Kitöltés</span>.",
+        "Csak egy festékcsík lett az égen, nem az egész ég? Nem a Kitöltés volt kiválasztva. Vond vissza, és válaszd: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Kitöltés</span>.",
+        "Az egész kép egyszínű lett, a vonalak is? Az Eszközbeállításokban az <b>Érintett terület</b> legyen <b>Hasonló színek kitöltése</b>. Vond vissza, állítsd át, és kattints újra.",
+        "Fekete lett az ég? Nem választottál színt, vagy nem nyomtad meg az OK gombot. Vond vissza, és válassz újra színt.",
+        "Beírtad a kódot, de nem változott a szín? Nyomj Entert a beírás után, és csak utána kattints az OK gombra.",
+        "Halvány lett a szín? Az Eszközbeállításokban az Átlátszatlanság legyen 100.",
+        "Nem nyílik meg a színválasztó? A nagy, bal felső négyzetre kattints, ne a kicsire mögötte.",
+        "Minden szín szürke lesz? A kép szürkeárnyalatos. Válaszd ezt: <span class='menu'>Kép ▸ Mód ▸ RGB</span>, aztán próbáld újra."
+      ]
+    },
+    {
+      "title": "Színezd sárgára a csillagokat és a holdat",
+      "img": "../img/kepeslap/step2.jpg",
+      "alt": "2. lépés: Nézet ▸ Nagyítás ▸ 2:1 (200%); sárga szín, kattintás a csillagok közepébe; Nézet ▸ Nagyítás ▸ Kép illesztése az ablakba",
+      "lead": "A csillagok kicsik, ezért nagyítva könnyebb eltalálni őket. A nagyítás a képet nem változtatja meg, csak közelebbről látod.",
+      "note": "Hét csillag van az égen. A fenyő tetején lévőt majd a 7. lépésben színezed ki.",
+      "stuck": [
+        "Nem látod az összes csillagot? Görgess lefelé vagy oldalra.",
+        "Kattintásra csak nagyobb lett a kép, de nem lett sárga a csillag? A Nagyítás eszköz van kiválasztva. Válaszd újra: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Kitöltés</span>.",
+        "Sötétkék lett a csillag? Elfelejtettél sárgát választani. Vond vissza, válassz sárgát, és kattints újra.",
+        "Csak a csillag széle lett sárga? A vonalára kattintottál. Vond vissza, és kattints a csillag közepébe.",
+        "A holdat nehéz eltalálni? A vastagabb, középső részébe kattints."
+      ]
+    },
+    {
+      "title": "Kifolyt festék",
+      "img": "../img/kepeslap/step3.jpg",
+      "alt": "3. lépés: barna szín, kattintás a ház falára – a hó is barna lett; Szerkesztés ▸ „Kitöltés” visszavonása – a hó újra fehér",
+      "lead": "Válassz barnát, és kattints a ház falára. A hó is barna lesz, mert a fal vonalán van egy rés. Ezt a hibát szándékosan tettük a rajzba.",
+      "note": "A Kitöltés a vonalakig tart. Ha egy vonalon rés van, akár egészen kicsi is, a festék azon át a szomszédos részbe is átkerül.",
+      "stuck": [
+        "Nálad nem folyt ki? Lehet, hogy az ablakra vagy egy pöttyre kattintottál. Kattints a fal egy üres, fehér részére.",
+        "Többször kattintottál? Vond vissza annyiszor, ahányszor kell, amíg a hó újra fehér nem lesz.",
+        "Túl sokszor vontad vissza, és eltűnt az ég vagy a csillagok színe? A Szerkesztés menü második sora (például <span class='menu'>„Kitöltés” újra</span>) visszahozza, amit visszavontál."
+      ]
+    },
+    {
+      "title": "Foltozd be a rést",
+      "img": "../img/kepeslap/step4.jpg",
+      "alt": "4. lépés: Nézet ▸ Nagyítás ▸ 4:1 (400%) a ház bal alsó sarkánál; Eszközök ▸ Alapértelmezett színek; Eszközök ▸ Festőeszközök ▸ Ceruza, Méret 7; rövid vonal a résen át",
+      "lead": "A rés a ház bal falán van, lent, a sarok közelében. Rajzolj rá egy rövid fekete vonalat.",
+      "note": "A 4:1-es nagyítás után görgess a ház bal alsó sarkához. A Méret az Eszközbeállításokban van: ha 7-re állítod, a vonalad ugyanolyan vastag lesz, mint a rajz vonalai.",
+      "stuck": [
+        "Nem látod a Ceruza ikonját? Az Ecset ikonja alatt van. Kattints jobb gombbal az ecset ikonra, és válaszd a <b>Ceruza</b> sort. Vagy a menüből: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Ceruza</span>.",
+        "Nem találod a rést? A ház bal alsó sarkától kicsit feljebb van, ott, ahol a hó széle eléri a falat. Nagyítás után görgess oda.",
+        "Nagyon vastag a vonal? A Ceruza mérete alapból 51. Vond vissza, állítsd a Méretet 7-re, és rajzold újra.",
+        "Nem fekete a vonal? Előbb <span class='menu'>Eszközök ▸ Alapértelmezett színek</span>, utána rajzolj.",
+        "Csak egy pötty lett? Nyomd le az egérgombot a rés fölött, és lenyomva tartva húzd le a rés aljáig.",
+        "Elmosódott szélű lett a vonal? Az Ecsettel rajzoltál. Vond vissza, és válaszd: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Ceruza</span>.",
+        "Ferde vagy túl hosszú lett? Vond vissza, és próbáld újra. Elég, ha a vonal összeköti a rés két végét."
+      ]
+    },
+    {
+      "title": "Fesd barnára a falat",
+      "img": "../img/kepeslap/step5.jpg",
+      "alt": "5. lépés: Eszközök ▸ Festőeszközök ▸ Kitöltés; barna szín; kattintás a falra – csak a fal lett barna",
+      "lead": "A rés most már zárva van, így a festék a falon belül marad. Ehhez vissza kell váltanod a Kitöltésre.",
+      "note": "Ha most Ceruzával kattintasz a falra, csak egy pötty lesz rajta. A festéshez a Kitöltés kell.",
+      "stuck": [
+        "Nem látod a vödör ikont? Kattints jobb gombbal a Színátmenet ikonjára (ugyanott van), és válaszd a <b>Kitöltés</b>t. Vagy a menüből: <span class='menu'>Eszközök ▸ Festőeszközök ▸ Kitöltés</span>.",
+        "Csak egy kis pötty lett a falon? Még a Ceruza volt kiválasztva. Vond vissza, és válaszd a Kitöltést.",
+        "Fekete lett a fal? Még a fekete volt az előtérszín. Vond vissza, válassz barnát, és kattints újra.",
+        "Megint kifolyt? A vonalad nem zárta be teljesen a rést. Vond vissza a kitöltést, és nézd meg nagyítva a vonalat."
+      ]
+    },
+    {
+      "title": "Legyen mintás a tető",
+      "img": "../img/kepeslap/step6.jpg",
+      "alt": "6. lépés: Eszközbeállítások: Kitöltés mintával, a Bricks minta kiválasztása; kattintás a tetőre; végül vissza: Kitöltés előtérszínnel",
+      "lead": "A Kitöltés nemcsak színnel, hanem mintával is tud festeni. Ezt az Eszközbeállításokban kapcsolod be.",
+      "note": "Ha a végén nem állítod vissza, minden további kattintásod mintás lesz.",
+      "stuck": [
+        "Nem látod az Eszközbeállításokat? <span class='menu'>Ablakok ▸ Dokkolható párbeszédablakok ▸ Eszközbeállítások</span>.",
+        "Nem találod a Bricks mintát? A lista ábécérendben van: görgess a B betűhöz, vagy írd be a lista alatti keresőbe: Bricks.",
+        "Az egész kép mintás lett? A Szerkesztés menü <i>Kitöltés mintával</i> parancsát választottad, az az egész képet befesti. Vond vissza; a mintát az Eszközbeállításokban kell bekapcsolni.",
+        "Nem tetszik a minta? Vond vissza, válassz másikat, és kattints újra a tetőre.",
+        "Az ég lett mintás? Az égre kattintottál. Vond vissza, és kattints a tetőbe."
+      ]
+    },
+    {
+      "title": "Színezd ki a többit",
+      "img": "../img/kepeslap/step7.jpg",
+      "alt": "7. lépés: zöld fenyő, színes díszek, sárga csillag a fa tetején, világossárga ablakok, színes ajándékok, hóember kalappal – kész a képeslap",
+      "lead": "Ebben a lépésben nincs új eszköz. A kis részekhez nagyíts rá, a végén pedig térj vissza az egész képhez: <span class='menu'>Nézet ▸ Nagyítás ▸ Kép illesztése az ablakba</span>.",
+      "note": "Az ablakok lehetnek világossárgák, a hó maradhat fehér.",
+      "stuck": [
+        "Egy dísz nem lett színes? A vonalára kattintottál. Nagyíts rá, és kattints a közepébe.",
+        "Minden mintás lesz? A 6. lépés végén nem állítottad vissza. Eszközbeállítások: <b>Kitöltés előtérszínnel</b>.",
+        "Fekete vagy sötétkék lett, amire kattintottál? Elfelejtettél új színt választani. Vond vissza, válassz színt, és kattints újra.",
+        "Nem tetszik egy szín? Válassz másikat, és kattints újra ugyanoda."
+      ]
+    }
+  ],
+  "saveSub": "Egyetlen fájlt adsz be: a kész képeslapot PNG képként.",
+  "saveAlt": "Fájl ▸ Exportálás másként…; név: vezeteknev_kepeslap.png; Exportálás, majd a következő ablakban újra Exportálás",
+  "names": "Például: <code>kovacs_kepeslap.png</code>. Ékezet nélkül írd. Két ablak jelenik meg egymás után: mindkettőben az <i>Exportálás</i> gombra kattints.",
+  "finSub": "Add be a PNG-fájlt. Ha marad időd, válassz egy bónuszfeladatot.",
+  "checklist": [
+    "Az ég sötét.",
+    "Mind a hét csillag és a hold is színes.",
+    "A ház fala színes, a hó viszont fehér maradt.",
+    "A tető mintás.",
+    "A fenyő, a díszek, az ajándékok és a hóember is színesek.",
+    "Egyik fekete vonal sem lett színes.",
+    "PNG-ként exportáltad, és a fájlnévben benne van a vezetékneved."
+  ],
+  "bonus": [
+    [
+      "Hóesés",
+      "Válassz fehér színt, és a <b>Ceruzával</b> pöttyözz hópelyheket az égre."
+    ],
+    [
+      "Kéményfüst",
+      "Szürke színnel és nagyobb Mérettel (például 30) rajzolj a Ceruzával kanyargós füstöt a kéményből."
+    ],
+    [
+      "Mintás ajándék",
+      "Fesd ki az egyik ajándékot mintával, például a Maple Leaves (juharlevél) mintával. Utána állítsd vissza a Kitöltés előtérszínnel beállítást."
+    ],
+    [
+      "Ugyanaz a szín",
+      "Válaszd a Színpipettát: <span class='menu'>Eszközök ▸ Színpipetta</span>, vagy kattints jobb gombbal a pipetta ikonra. Kattints vele az ajtóra: az ajtó színe lesz az előtérszín. Ezzel fesd ki a hóember kalapját."
+    ]
+  ],
+  "startStuck": [
+    "Nem találod a kifesto.png-t? Előbb bontsd ki a ZIP-fájlt: kattints rá jobb gombbal, és válaszd a kibontást. A képet a kibontott mappából nyisd meg.",
+    "Dupla kattintásra a kép egy másik programban nyílt meg? Zárd be, és a GIMP-ben nyisd meg: <span class='menu'>Fájl ▸ Megnyitás…</span>",
+    "Nem találod valamelyik eszköz ikonját? Egy ikon mögött több eszköz is lehet. Kattints jobb gombbal arra az ikonra, amelyik a csoportjában van (a Kitöltés a vödör vagy a színátmenet, a Ceruza az ecset ikonja alatt), és válaszd ki a listából.",
+    "Nem látod a bal oldali eszköztárat vagy az Eszközbeállításokat? <span class='menu'>Ablakok ▸ Dokkolható párbeszédablakok ▸ Eszközbeállítások</span>, illetve <span class='menu'>Eszközök ▸ Eszköztár</span>."
+  ],
+  "saveStuck": [
+    "A <span class='menu'>Fájl ▸ Mentés</span> parancsot választottad? Az XCF-fájlt készít, nem PNG-t. Használd ezt: <span class='menu'>Fájl ▸ Exportálás másként…</span>",
+    "Hibaüzenetet kaptál a fájltípusról? A név végéről lemaradt a <code>.png</code>. Írd így: <code>kovacs_kepeslap.png</code>.",
+    "Nem tudod, hová került a fájl? Az exportálás ablakának bal oldalán válaszd ki a mappát (például Asztal), mielőtt az Exportálás gombra kattintasz.",
+    "Csak az első ablakban kattintottál az Exportálás gombra? A második ablak (PNG-beállítások) is megjelenik: abban is kattints az Exportálás gombra, különben nem készül el a fájl.",
+    "A GIMP bezáráskor megkérdezi, hogy mented-e a kép változásait? Ha a PNG-t már exportáltad, kattints a <b>Módosítások eldobása</b> gombra."
+  ],
+  "groupsText": "<b>Nem látod az ikont?</b> Az eszköztárban egy ikon mögött több eszköz is lehet: ezt az ikon jobb alsó sarkában lévő kis háromszög jelzi. Ilyenkor mindig az az eszköz látszik, amelyiket legutóbb használták. Kattints jobb gombbal az ikonra, és a megjelenő listából válaszd ki a keresett eszközt. A menüből is mindig eléred: <span class='menu'>Eszközök ▸ Festőeszközök</span>.",
+  "groupsImg": "../img/kepeslap/groups.jpg",
+  "groupsAlt": "Jobb kattintás az eszközcsoportokra: a vödör ikon alatt a Kitöltés és a Színátmenet, az ecset ikon alatt az Ecset, a Ceruza, a Festékszóró, a Tus és a MyPaint ecset, a pipetta ikon alatt a Színpipetta és a Mérőeszköz"
+};
+</script>
+<script src="../mission.js?v=6"></script>
+<script src="../../nav.js?v=2c8ccf1b" defer></script>
+</body>
+</html>
