@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tükör-tó – GIMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{--bg:#22382f;--panel:#2b4439;--line:#3f5c4f;--chalk:#f3efe2;--dim:#b9c7bd;--accent:#9be3c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--chalk);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.kicker{color:var(--accent);font-weight:700;font-size:15px}
+.lang{color:var(--dim);font-size:15px}
+h1{font:700 54px/1.1 Kalam,cursive;margin:6px 0 14px}
+h2{font:700 30px/1.2 Kalam,cursive;margin:34px 0 10px}
+p{margin:0 0 12px} a{color:var(--accent)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);color:var(--chalk);text-decoration:none;font-weight:700}
+.btn.main{background:var(--chalk);color:#1c2a23;border-color:var(--chalk)}
+ol{list-style:none;margin:0;padding:0;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+ol li::before{content:counter(n);font:700 22px Kalam,cursive;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#1c2a23;display:grid;place-items:center}
+.p{white-space:nowrap;font-weight:700;color:var(--accent)}
+.sum{text-align:right;font-weight:700;padding:4px 16px}
+img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.cap{color:var(--dim);font-size:15px;margin-top:8px}
+@media print{body{background:#fff;color:#111} ol li{background:#fff;border-color:#bbb} .btns,.lang{display:none} .p,.kicker{color:#111}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="kicker">GIMP témazáró · 9. évfolyam · 45 perc · 32 pont</span><a class="lang" href="tukorto.html">English</a></div>
+<h1>Tükör-tó</h1>
+<p>A Tükör-tó partján léghajós hétvégét rendeznek, és a szervezők plakátképet kérnek tőled. Négy forrásképből kell egy montázst összeállítanod. A feladat azt írja le, <b>milyen legyen a kész kép</b> – azt, hogy melyik eszközzel éred el, neked kell eldöntened.</p>
+<p><b>Forrásfájlok:</b> to.jpg, leghajo.jpg, hattyu.jpg, felirat.png. <b>Beadandó:</b> vezeteknev_tukorto.xcf és vezeteknev_tukorto.png.</p>
+<p>A méretek és a helyek szemre mennek: a mintától eltérhetsz, de a feladat szövegének meg kell felelned. A pontozás a beadott XCF-fájl rétegei alapján történik, ezért a rétegeket ne egyesítsd.</p>
+<div class="btns"><a class="btn main" href="tukorto-forrasfajlok.zip" download>Forrásfájlok (ZIP)</a><a class="btn" href="tukorto-feladatlap.pdf" download>Feladatlap (PDF)</a></div>
+<h2>Feladatok</h2>
+<ol><li><div class="t">Nyisd meg a <b>to.jpg</b> képet. A <b>leghajo.jpg</b>, a <b>hattyu.jpg</b> és a <b>felirat.png</b> képet ugyanebbe a képbe, külön rétegként nyisd meg. A munkádat mentsd a GIMP saját formátumában <b>vezeteknev_tukorto.xcf</b> néven.</div><div class="p">2 pont</div></li><li><div class="t">A hőlégballon és a hattyú körül ne maradjon zöld háttér: a helyén a tó és az ég látsszon. A ballonból és a hattyúból ne hiányozzon semmi.</div><div class="p">5 pont</div></li><li><div class="t">A hőlégballont kicsinyítsd le úgy, hogy a magassága nagyjából a kép magasságának harmada legyen, és az arányai ne változzanak. Helyezd az égre, a havas csúcstól balra.</div><div class="p">3 pont</div></li><li><div class="t">Készítsd el a ballon tükörképét a vízen: a ballon rétegének másolata fejjel lefelé álljon (a kosár legyen felül), a ballon alatt, a víz felszínén. A tükörkép legyen áttetsző: az átlátszatlansága 40 és 60 százalék közé essen.</div><div class="p">5 pont</div></li><li><div class="t">Legyen a képen egy második, távolabbi hőlégballon is: az elsőnél jóval kisebb, kissé megdöntve, a csúcstól jobbra az égen. Ennek is legyen áttetsző tükörképe a vízen.</div><div class="p">5 pont</div></li><li><div class="t">A hattyút kicsinyítsd le, és tedd a vízre. Készíts belőle másolatot: a két hattyú nézzen egymással szembe, a második legyen kisebb az elsőnél. A hattyúk ne takarják el a ballonok tükörképét.</div><div class="p">5 pont</div></li><li><div class="t">A feliratot helyezd a kép aljára, középre. Alakítsd át úgy, mintha a víz felszínén feküdne: az alja legyen szélesebb, mint a teteje. A felirat teljes egészében látsszon, és semmi se takarja.</div><div class="p">4 pont</div></li><li><div class="t">A rétegek sorrendje legyen rendezett: legalul a tó, fölötte a tükörképek, azok fölött a ballonok és a hattyúk, legfelül a felirat. Mentsd el újra az XCF-fájlt, majd exportáld a kész képet <b>vezeteknev_tukorto.png</b> néven.</div><div class="p">3 pont</div></li></ol>
+<div class="sum">Összesen: 32 pont</div>
+<h2>Minta</h2>
+<img src="tukorto-minta.jpg" alt="Minta">
+<p class="cap">Egy lehetséges megoldás. A te képed ettől eltérhet, ha megfelel a feladat szövegének.</p>
+</main>
+</body>
+</html>

@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "fbb521de4a";
+const VERSION = "83f44452a8";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -63,6 +63,10 @@ const CORE = [
 "excel/sheet.css",
 "excel/sheet.js",
 "favicon.svg",
+"gimp/exam/mirrorlake-source-files.zip",
+"gimp/exam/tukorto-forrasfajlok.zip",
+"gimp/exam/tukorto-hu.html",
+"gimp/exam/tukorto.html",
 "gimp/files/kepeslap-forrasfajlok.zip",
 "gimp/files/miau-forrasfajlok.zip",
 "gimp/files/miau-source-files.zip",
@@ -272,6 +276,12 @@ const PAGE_IMAGES = {
 ],
 "erettsegi/tablazat/omega-hu.html": [
 "erettsegi/tablazat/img/omega-minta.png"
+],
+"gimp/exam/tukorto-hu.html": [
+"gimp/exam/tukorto-minta.jpg"
+],
+"gimp/exam/tukorto.html": [
+"gimp/exam/mirrorlake-sample.jpg"
 ],
 "gimp/fill/kepeslap-hu.html": [
 "gimp/img/kepeslap/bonus.jpg",

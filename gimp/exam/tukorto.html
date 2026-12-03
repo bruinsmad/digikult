@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mirror Lake – GIMP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{--bg:#22382f;--panel:#2b4439;--line:#3f5c4f;--chalk:#f3efe2;--dim:#b9c7bd;--accent:#9be3c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--chalk);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.kicker{color:var(--accent);font-weight:700;font-size:15px}
+.lang{color:var(--dim);font-size:15px}
+h1{font:700 54px/1.1 Kalam,cursive;margin:6px 0 14px}
+h2{font:700 30px/1.2 Kalam,cursive;margin:34px 0 10px}
+p{margin:0 0 12px} a{color:var(--accent)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.btn{display:inline-block;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);color:var(--chalk);text-decoration:none;font-weight:700}
+.btn.main{background:var(--chalk);color:#1c2a23;border-color:var(--chalk)}
+ol{list-style:none;margin:0;padding:0;counter-reset:n}
+ol li{counter-increment:n;display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+ol li::before{content:counter(n);font:700 22px Kalam,cursive;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#1c2a23;display:grid;place-items:center}
+.p{white-space:nowrap;font-weight:700;color:var(--accent)}
+.sum{text-align:right;font-weight:700;padding:4px 16px}
+img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+.cap{color:var(--dim);font-size:15px;margin-top:8px}
+@media print{body{background:#fff;color:#111} ol li{background:#fff;border-color:#bbb} .btns,.lang{display:none} .p,.kicker{color:#111}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="kicker">GIMP unit test · Year 9 · 45 minutes · 32 points</span><a class="lang" href="tukorto-hu.html">Magyar</a></div>
+<h1>Mirror Lake</h1>
+<p>A balloon weekend is being held on the shore of Mirror Lake, and the organisers have asked you for a poster picture. You have to build a montage from four source pictures. The task describes <b>what the finished picture must look like</b> – which tool gets you there is for you to decide.</p>
+<p><b>Source files:</b> lake.jpg, balloon.jpg, swan.jpg, title.png. <b>Hand in:</b> surname_mirrorlake.xcf and surname_mirrorlake.png.</p>
+<p>Sizes and positions are done by eye: you may differ from the sample, but you must meet the wording of the task. Marking is based on the layers of the XCF file you hand in, so do not merge the layers.</p>
+<div class="btns"><a class="btn main" href="mirrorlake-source-files.zip" download>Source files (ZIP)</a><a class="btn" href="mirrorlake-worksheet.pdf" download>Worksheet (PDF)</a></div>
+<h2>Tasks</h2>
+<ol><li><div class="t">Open <b>lake.jpg</b>. Open <b>balloon.jpg</b>, <b>swan.jpg</b> and <b>title.png</b> into the same image, each as a separate layer. Save your work in GIMP's own format as <b>surname_mirrorlake.xcf</b>.</div><div class="p">2 points</div></li><li><div class="t">No green background may remain around the hot-air balloon or the swan: the lake and the sky must show in its place. Nothing may be missing from the balloon or the swan.</div><div class="p">5 points</div></li><li><div class="t">Scale the balloon down so that its height is roughly a third of the image height, without changing its proportions. Place it in the sky, to the left of the snowy peak.</div><div class="p">3 points</div></li><li><div class="t">Make the balloon's reflection on the water: a copy of the balloon's layer, upside down (basket at the top), below the balloon, on the surface of the water. The reflection must be see-through: its opacity must be between 40 and 60 percent.</div><div class="p">5 points</div></li><li><div class="t">Add a second, more distant balloon: much smaller than the first, slightly tilted, in the sky to the right of the peak. It needs a see-through reflection on the water as well.</div><div class="p">5 points</div></li><li><div class="t">Scale the swan down and put it on the water. Make a copy of it: the two swans must face each other, and the second must be smaller than the first. The swans must not cover the balloons' reflections.</div><div class="p">5 points</div></li><li><div class="t">Place the title at the bottom of the image, in the middle. Transform it so that it seems to lie on the surface of the water: its bottom edge must be wider than its top. The whole title must be visible and nothing may cover it.</div><div class="p">4 points</div></li><li><div class="t">Put the layers in order: the lake at the bottom, the reflections above it, the balloons and the swans above those, the title on top. Save the XCF file again, then export the finished picture as <b>surname_mirrorlake.png</b>.</div><div class="p">3 points</div></li></ol>
+<div class="sum">Total: 32 points</div>
+<h2>Sample</h2>
+<img src="mirrorlake-sample.jpg" alt="Sample">
+<p class="cap">One possible solution. Your picture may differ from it as long as it meets the wording of the task.</p>
+</main>
+</body>
+</html>
