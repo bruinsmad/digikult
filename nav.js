@@ -221,6 +221,18 @@
                 },
                 files: { en: "sql/summary/valve.html", hu: "sql/summary/valve-hu.html" },
                 progress: { chapters: 6, keys: { en: "aurora-en-v1", hu: "aurora-hu-v1" } }
+              },
+              {
+                id: "star",
+                kind: "story",
+                minutes: 30,
+                title: { hu: "Az eltűnt csillag", en: "The Missing Star" },
+                desc: {
+                  hu: "Karácsonyi vásár, december 23.: eltűnt az aranycsillag a nagy fa tetejéről. Könnyebb gyakorló küldetés az egész témakörből: rendezés és LIMIT, két és három tábla, LIKE, NULL, MAX, GROUP BY és HAVING.",
+                  en: "The Christmas market, December 23rd: the golden star has vanished from the top of the big tree. A gentler practice mission across the whole unit: sorting and LIMIT, two and three tables, LIKE, NULL, MAX, GROUP BY and HAVING."
+                },
+                files: { en: "sql/summary/star.html", hu: "sql/summary/star-hu.html" },
+                progress: { chapters: 7, keys: { en: "star-en-v1", hu: "star-hu-v1" } }
               }
             ]
           },

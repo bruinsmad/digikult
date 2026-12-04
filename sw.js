@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "d66872b8e1";
+const VERSION = "b50cf002d6";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -206,6 +206,8 @@ const CORE = [
 "sql/summary/final.html",
 "sql/summary/practice-hu.html",
 "sql/summary/practice.html",
+"sql/summary/star-hu.html",
+"sql/summary/star.html",
 "sql/summary/test-hu.html",
 "sql/summary/test.html",
 "sql/summary/valve-hu.html",
@@ -259,6 +261,7 @@ const EXTERNAL = [
 "https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Atkinson+Hyperlegible:wght@400;700&display=swap",
 "https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap",
 "https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap",
+"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap",
 "https://fonts.googleapis.com/css2?family=Young+Serif&family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap"
 ];
 const PAGE_IMAGES = {
