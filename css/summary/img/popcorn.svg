@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" width="240" height="280">
+  <rect width="240" height="280" fill="#2a2433"/>
+  <g fill="#fff6dc" stroke="#e8c46a" stroke-width="2">
+    <circle cx="70" cy="92" r="20"/><circle cx="100" cy="74" r="22"/><circle cx="134" cy="72" r="22"/><circle cx="166" cy="88" r="20"/>
+    <circle cx="86" cy="62" r="16"/><circle cx="120" cy="50" r="18"/><circle cx="152" cy="58" r="16"/>
+    <circle cx="104" cy="40" r="14"/><circle cx="138" cy="36" r="13"/>
+  </g>
+  <g fill="#ffd97a" opacity=".8"><circle cx="96" cy="70" r="5"/><circle cx="140" cy="66" r="5"/><circle cx="118" cy="46" r="4"/><circle cx="70" cy="90" r="4"/><circle cx="166" cy="86" r="4"/></g>
+  <path d="M52 100h136l-18 160H70z" fill="#f1ece2"/>
+  <g fill="#c62f3e"><path d="M60 100h18l6 160H70zM96 100h18l2 160h-16zM132 100h18l-2 160h-16zM168 100h20l-18 160h-14z"/></g>
+  <rect x="48" y="96" width="144" height="12" rx="3" fill="#f1ece2"/>
+  <rect x="82" y="150" width="76" height="44" rx="8" fill="#ffcf5a"/>
+  <text x="120" y="180" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="20" fill="#3a1420">POP</text>
+  <g fill="#fff6dc" stroke="#e8c46a" stroke-width="2"><circle cx="40" cy="250" r="9"/><circle cx="206" cy="246" r="8"/><circle cx="196" cy="262" r="7"/></g>
+</svg>

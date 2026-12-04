@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "c288031a11";
+const VERSION = "44799eac6e";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -25,8 +25,13 @@ const CORE = [
 "css/basics/makeover-hu.html",
 "css/basics/makeover.html",
 "css/index.html",
+"css/summary/filmklub-hu.html",
+"css/summary/img/filmklub-logo.svg",
+"css/summary/img/filmszalag.svg",
 "css/summary/img/menedek-logo.svg",
 "css/summary/img/menedek.svg",
+"css/summary/img/popcorn.svg",
+"css/summary/img/vetito.svg",
 "css/summary/menedek-hu.html",
 "css/summary/test-hu.html",
 "css/summary/test.html",

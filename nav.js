@@ -393,6 +393,18 @@
                 },
                 files: { hu: "css/summary/menedek-hu.html" },
                 progress: { chapters: 8, keys: { hu: "menedek-hu-v1" } }
+              },
+              {
+                id: "filmklub",
+                kind: "story",
+                minutes: 60,
+                title: { hu: "Iskolai Filmklub", en: "School Film Club" },
+                desc: {
+                  hu: "Gyakorló küldetés mindenről, amit eddig tanultunk: egy filmklub honlapját kell felépíteni a puszta szövegből. Váz, címsorok, kiemelés, listák, képek, linkek, táblázat, majd CSS az oldalra, a címsorokra, a képekre, a táblázatra és a linkekre, végül egy osztály. Minden fejezet néhány világos lépésből áll.",
+                  en: "A practice mission (Hungarian only) covering everything so far: build a film club's website from plain text, from the HTML skeleton to tables, links and CSS."
+                },
+                files: { hu: "css/summary/filmklub-hu.html" },
+                progress: { chapters: 10, keys: { hu: "filmklub-hu-v1" } }
               }
             ]
           }
