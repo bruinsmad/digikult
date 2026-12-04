@@ -233,6 +233,18 @@
                 },
                 files: { en: "sql/summary/star.html", hu: "sql/summary/star-hu.html" },
                 progress: { chapters: 7, keys: { en: "star-en-v1", hu: "star-hu-v1" } }
+              },
+              {
+                id: "zoo",
+                kind: "story",
+                minutes: 30,
+                title: { hu: "Szökevény az állatkertben", en: "Runaway at the Zoo" },
+                desc: {
+                  hu: "Reggel 7, nyitás 9-kor: valamelyik állat kint töltötte az éjszakát. Könnyebb gyakorló küldetés az egész témakörből, csak állatokkal: rendezés és LIMIT, két és három tábla, LIKE, NULL, SUM, GROUP BY és HAVING.",
+                  en: "7 am, the zoo opens at 9: one of the animals spent the night outside. A gentler practice mission across the whole unit, with animals only: sorting and LIMIT, two and three tables, LIKE, NULL, SUM, GROUP BY and HAVING."
+                },
+                files: { en: "sql/summary/zoo.html", hu: "sql/summary/zoo-hu.html" },
+                progress: { chapters: 7, keys: { en: "zoo-en-v1", hu: "zoo-hu-v1" } }
               }
             ]
           },
