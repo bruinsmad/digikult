@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>SQL exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* SQL exam: one part at a time, never back. Each student gets one random variant of every part, in a random order,
+   with shuffled options. Calm page: a header with the name, progress; the part below; tables on request. */
+:root{
+  --bg:#f3f1eb; --card:#fff; --ink:#1d2232; --muted:#646b7d; --line:#e2ddd0; --accent:#2b4c9a; --accent-2:#e8eefb;
+  --warn:#9a5b00; --warn-bg:#fdf1d8; --bad:#a3243b; --bad-bg:#fbe5e8; --good:#1f7a4a;
+  --code:#1e2235; --code-ink:#eef0fa;
+  --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; --f-mono:"JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+a{color:inherit}
+code,pre,textarea{font-family:var(--f-mono)}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+.topline{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left));font-size:14px;color:var(--muted)}
+.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline;color:var(--ink)}
+.langlink{margin-left:auto;font:700 14px var(--f-body);color:var(--ink);border:1.5px solid var(--line);border-radius:4px;padding:3px 10px;text-decoration:none;background:#fff}
+
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{margin:0;font:700 17px var(--f-body);color:var(--accent)}
+.bar .who{color:var(--muted);font-size:14px}
+.bar .grow{flex:1}
+.prog{display:flex;gap:4px;align-items:center}
+.prog i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.done{background:var(--accent)}
+.prog i.cur{background:#f0b429}
+.prog span{font:700 13px var(--f-mono);color:var(--muted);margin-left:6px}
+.clock{font:700 18px var(--f-mono);padding:4px 10px;border-radius:8px;background:var(--accent-2);color:var(--accent);min-width:78px;text-align:center}
+.clock.low{background:var(--warn-bg);color:var(--warn)}
+.clock.crit{background:var(--bad-bg);color:var(--bad);animation:tick 1s steps(2) infinite}
+@keyframes tick{50%{opacity:.6}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:10px 18px;font:700 16px var(--f-body);background:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px #c9d3ea}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn.warn{background:#c26a00}
+
+main{max-width:880px;margin:0 auto;padding:18px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.card h2{margin:0 0 6px;font:700 28px/1.2 var(--f-body)}
+.kicker{font:700 12.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rules{padding-left:22px;margin:12px 0 16px}
+.rules li{margin:5px 0}
+label.nm{display:block;font-weight:700;margin:12px 0 6px}
+input.nm{width:100%;max-width:380px;font:inherit;padding:10px 12px;border:1.5px solid #c9c2b0;border-radius:8px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.facts div{background:var(--accent-2);border-radius:10px;padding:8px 12px;font-size:14px}
+.facts b{display:block;font-size:20px;color:var(--accent)}
+
+.phead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pno{font:700 14px var(--f-mono);color:var(--muted)}
+.ptitle{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-2);border-radius:999px;padding:2px 10px}
+.ppts{margin-left:auto;font:700 14px var(--f-body);color:var(--muted)}
+.qtext{font:700 19px/1.45 var(--f-body);margin:10px 0 14px}
+.qtext code,.opt code,.tf code{background:#efece3;padding:0 4px;border-radius:4px;font-size:.92em}
+pre.code{background:var(--code);color:var(--code-ink);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.55;overflow:auto;margin:0 0 14px}
+.code .k{color:#ffd27a;font-weight:700}.code .f{color:#ff9fd4}.code .s{color:#a6ebbd}.code .nm{color:#9fd0ff}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt:hover{border-color:#b8c4e4}
+.opt input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-2)}
+ol.order{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+ol.order li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:600 15px var(--f-mono)}
+ol.order .ix{color:var(--muted);width:22px;font-weight:400}
+ol.order .mv{margin-left:auto;display:flex;gap:4px}
+.mvb{width:34px;height:30px;border-radius:7px;border:1.5px solid #c9c2b0;background:#faf8f2;font-weight:700}
+.mvb[disabled]{opacity:.3}
+.num input{font:700 20px var(--f-mono);width:150px;padding:8px 12px;border:1.5px solid #c9c2b0;border-radius:8px}
+pre.code input{font:700 15px var(--f-mono);width:11ch;padding:1px 6px;border:0;border-bottom:2px dashed #ffd27a;background:#2e3350;color:#fff6d6;border-radius:4px}
+.lines{background:var(--code);border-radius:10px;padding:8px 6px;overflow:auto}
+.lines label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--code-ink);font:15px/1.5 var(--f-mono);white-space:pre}
+.lines label:hover{background:rgba(255,255,255,.06)}
+.lines input{accent-color:#ffd27a}
+.lines .ln{color:#8f95b0;width:18px;text-align:right}
+.lines label:has(input:checked){background:rgba(255,210,122,.16);outline:1.5px solid rgba(255,210,122,.6)}
+.lines .k{color:#ffd27a;font-weight:700}.lines .f{color:#ff9fd4}.lines .s{color:#a6ebbd}.lines .nm{color:#9fd0ff}
+.sqlbox textarea{width:100%;min-height:150px;font-size:15.5px;line-height:1.55;padding:12px 14px;border-radius:10px;border:1.5px solid #c9c2b0;background:#fffefb;color:var(--ink);resize:vertical}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted)}
+.out{margin-top:10px}
+.out .meta{font:700 13px var(--f-mono);color:var(--muted);margin:6px 0}
+.out .err{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;font:14px var(--f-mono)}
+.tbl{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tbl table{border-collapse:collapse;width:100%;font:14px var(--f-mono)}
+.tbl th{position:sticky;top:0;background:var(--accent-2);text-align:left;padding:5px 8px;color:var(--accent)}
+.tbl td{padding:4px 8px;border-top:1px solid #f0ece2;white-space:nowrap}
+.tbl td.n{text-align:right}
+.tbl td.null{color:#9a93b0;font-style:italic}
+details.schema{background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 16px}
+details.schema summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.erd{display:block;width:100%;height:auto;margin:10px auto 4px;max-width:820px}
+.erd.tall{display:none;max-width:340px}
+@media (max-width:640px){ .erd.wide{display:none} .erd.tall{display:block} }
+.erd text{font-family:var(--f-mono)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;margin-top:6px;font-size:13px;line-height:1.4;color:#3b4152}
+.notes div{margin:2px 0}
+.notes b{font:700 13px var(--f-mono)}
+.notes h5{margin:4px 0 2px;font:700 13.5px var(--f-mono);color:var(--accent)}
+.notes code{background:#efece3;padding:0 3px;border-radius:3px}
+.lk{margin-top:8px;font-size:13.5px;display:flex;justify-content:flex-end}
+.lk .allrows{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13.5px;padding:0}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.foot .grow{flex:1}
+.foot #next{margin-left:auto}
+.foot .warnline{color:var(--warn);font-weight:700;font-size:14px}
+dialog#tables{border:0;border-radius:14px;padding:0;max-width:min(1040px,96vw);width:96vw;max-height:88vh;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#tables::backdrop{background:rgba(20,22,35,.45)}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.dlg-head h2{margin:0;font:700 19px var(--f-body);color:var(--accent)}
+.dlg-head .btn{margin-left:auto}
+.dlg-body{padding:14px 18px 20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.dt h4{margin:0 0 6px;font:700 15px var(--f-mono);color:var(--accent);display:flex;justify-content:space-between}
+.dt h4 span{font:400 13px var(--f-body);color:var(--muted)}
+.result .big{font:700 clamp(46px,9vw,72px)/1 var(--f-body);color:var(--accent);text-align:center;margin-top:8px}
+.result .mark{text-align:center;font:700 22px var(--f-body);color:var(--ink);margin-top:10px}
+.result .sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.export h3{font:700 18px var(--f-body);margin:16px 0 6px}
+.export ol{padding-left:22px;margin:6px 0 12px}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:14px}
+@media (max-width:600px){ .card{padding:16px} .bar-in{gap:8px;flex-wrap:nowrap} .bar h1{font-size:15px} .bar .who,.prog i{display:none} .clock{min-width:0;font-size:16px} .qtext{font-size:17.5px} }
+</style>
+</head>
+<body>
+<div class="topline"><span class="crumb"><a href="../../index.html#sql">Databases – SQL</a> › <a href="../../index.html#sql-summary">Summary</a></span><a class="langlink" href="exam2-hu.html" lang="hu">Magyar</a></div>
+<div class="bar" id="bar" hidden><div class="bar-in">
+  <h1 id="barTitle"></h1><span class="who" id="who"></span><span class="grow"></span>
+  <span class="prog" id="prog"></span><button type="button" class="btn ghost small" id="openTables"></button>
+</div></div>
+<main id="main"></main>
+<dialog id="tables"><div class="dlg-head"><h2 id="tablesH"></h2><button type="button" class="btn ghost small" id="tablesClose">✕</button></div><div class="dlg-body" id="tablesBody"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script>
+const CFG = {"lang": "en", "key": "sql-exam2-en-v1", "minutes": 40, "seed": "CREATE TABLE regions (id INTEGER PRIMARY KEY, name TEXT, county TEXT);\nCREATE TABLE trails (id INTEGER PRIMARY KEY, name TEXT, mark TEXT, length INTEGER, climb INTEGER, rating INTEGER, region_id INTEGER);\nCREATE TABLE hikes (id INTEGER PRIMARY KEY, trail_id INTEGER, month TEXT, start INTEGER, hikers INTEGER);\nINSERT INTO regions VALUES (1,'Bükk','Borsod');\nINSERT INTO regions VALUES (2,'Mátra','Heves');\nINSERT INTO regions VALUES (3,'Pilis','Pest');\nINSERT INTO regions VALUES (4,'Zemplén','Borsod');\nINSERT INTO regions VALUES (5,'Balaton Uplands','Veszprém');\nINSERT INTO regions VALUES (6,'Őrség','Vas');\nINSERT INTO trails VALUES (1,'Stone Gate Loop','red',12,450,8,1);\nINSERT INTO trails VALUES (2,'Brook Valley','blue',7,150,7,1);\nINSERT INTO trails VALUES (3,'Kékes Peak','red',9,520,9,2);\nINSERT INTO trails VALUES (4,'Mátra Forest Path','green',5,90,6,2);\nINSERT INTO trails VALUES (5,'Ram Gorge','yellow',4,260,9,3);\nINSERT INTO trails VALUES (6,'Pilis Loop','blue',15,380,7,3);\nINSERT INTO trails VALUES (7,'Castle Hill','red',8,300,NULL,4);\nINSERT INTO trails VALUES (8,'Vineyard Path','green',6,110,8,5);\nINSERT INTO trails VALUES (9,'Witness Hill Loop','blue',11,340,NULL,5);\nINSERT INTO trails VALUES (10,'Badacsony Peak','red',7,380,8,5);\nINSERT INTO trails VALUES (11,'Őrség Brook Path','yellow',9,80,6,6);\nINSERT INTO trails VALUES (12,'Hamlet Loop','green',14,120,7,6);\nINSERT INTO trails VALUES (13,'Great Milic Peak','blue',13,610,NULL,4);\nINSERT INTO trails VALUES (14,'Devil''s Mill Valley','yellow',5,140,5,3);\nINSERT INTO hikes VALUES (1,1,'April',8,24);\nINSERT INTO hikes VALUES (2,3,'April',9,31);\nINSERT INTO hikes VALUES (3,5,'April',10,18);\nINSERT INTO hikes VALUES (4,8,'April',9,12);\nINSERT INTO hikes VALUES (5,2,'May',8,27);\nINSERT INTO hikes VALUES (6,6,'May',9,22);\nINSERT INTO hikes VALUES (7,10,'May',10,35);\nINSERT INTO hikes VALUES (8,3,'May',8,40);\nINSERT INTO hikes VALUES (9,12,'May',9,16);\nINSERT INTO hikes VALUES (10,1,'June',8,29);\nINSERT INTO hikes VALUES (11,4,'June',10,14);\nINSERT INTO hikes VALUES (12,9,'June',9,21);\nINSERT INTO hikes VALUES (13,11,'June',10,11);\nINSERT INTO hikes VALUES (14,5,'June',8,33);\nINSERT INTO hikes VALUES (15,13,'July',8,26);\nINSERT INTO hikes VALUES (16,7,'July',9,NULL);\nINSERT INTO hikes VALUES (17,3,'July',10,38);\nINSERT INTO hikes VALUES (18,14,'July',9,19);\nINSERT INTO hikes VALUES (19,10,'July',8,NULL);\nINSERT INTO hikes VALUES (20,6,'July',10,23);", "sections": [{"id": "where", "title": "Conditions: WHERE, AND, OR", "pts": 2, "variants": [{"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'red' AND length > 8;", "ok": 2, "id": "where1"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE length < 8 AND mark = 'green';", "ok": 2, "id": "where2"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE climb >= 300 AND length > 10;", "ok": 4, "id": "where3"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'blue' OR mark = 'yellow';", "ok": 7, "id": "where4"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE rating >= 8;", "ok": 5, "id": "where5"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE length > 10;", "ok": 5, "id": "where6"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE climb < 200 AND length > 5;", "ok": 4, "id": "where7"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE region_id = 3 OR region_id = 5;", "ok": 6, "id": "where8"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'red' AND rating > 7;", "ok": 3, "id": "where9"}, {"type": "num", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE climb > 400 OR length < 5;", "ok": 4, "id": "where10"}]}, {"id": "like", "title": "Patterns: LIKE", "pts": 2, "variants": [{"type": "mc", "q": "Which condition gives the trails whose name <b>ends<\/b> with \"Loop\"?", "opts": ["<code>name LIKE 'Loop%'<\/code>", "<code>name LIKE '%Loop'<\/code>", "<code>name LIKE '%Loop%'<\/code>", "<code>name = 'Loop'<\/code>"], "ok": 1, "id": "like1"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>ends<\/b> with \"Peak\"?", "opts": ["<code>name LIKE 'Peak%'<\/code>", "<code>name LIKE '%Peak'<\/code>", "<code>name LIKE '%Peak%'<\/code>", "<code>name = 'Peak'<\/code>"], "ok": 1, "id": "like2"}, {"type": "mc", "q": "Which condition gives the trails whose name contains \"Brook\" <b>anywhere<\/b>?", "opts": ["<code>name LIKE 'Brook%'<\/code>", "<code>name LIKE '%Brook'<\/code>", "<code>name LIKE '%Brook%'<\/code>", "<code>name = 'Brook'<\/code>"], "ok": 2, "id": "like3"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>starts<\/b> with \"Stone\"?", "opts": ["<code>name LIKE 'Stone%'<\/code>", "<code>name LIKE '%Stone'<\/code>", "<code>name LIKE '%Stone%'<\/code>", "<code>name = 'Stone'<\/code>"], "ok": 0, "id": "like4"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>ends<\/b> with \"Path\"?", "opts": ["<code>name LIKE 'Path%'<\/code>", "<code>name LIKE '%Path'<\/code>", "<code>name LIKE '%Path%'<\/code>", "<code>name = 'Path'<\/code>"], "ok": 1, "id": "like5"}, {"type": "mc", "q": "Which condition gives the trails whose name contains \"Hill\" <b>anywhere<\/b>?", "opts": ["<code>name LIKE 'Hill%'<\/code>", "<code>name LIKE '%Hill'<\/code>", "<code>name LIKE '%Hill%'<\/code>", "<code>name = 'Hill'<\/code>"], "ok": 2, "id": "like6"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>starts<\/b> with \"Great\"?", "opts": ["<code>name LIKE 'Great%'<\/code>", "<code>name LIKE '%Great'<\/code>", "<code>name LIKE '%Great%'<\/code>", "<code>name = 'Great'<\/code>"], "ok": 0, "id": "like7"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>ends<\/b> with \"Valley\"?", "opts": ["<code>name LIKE 'Valley%'<\/code>", "<code>name LIKE '%Valley'<\/code>", "<code>name LIKE '%Valley%'<\/code>", "<code>name = 'Valley'<\/code>"], "ok": 1, "id": "like8"}, {"type": "mc", "q": "Which condition gives the trails whose name contains \"Mill\" <b>anywhere<\/b>?", "opts": ["<code>name LIKE 'Mill%'<\/code>", "<code>name LIKE '%Mill'<\/code>", "<code>name LIKE '%Mill%'<\/code>", "<code>name = 'Mill'<\/code>"], "ok": 2, "id": "like9"}, {"type": "mc", "q": "Which condition gives the trails whose name <b>starts<\/b> with \"Pilis\"?", "opts": ["<code>name LIKE 'Pilis%'<\/code>", "<code>name LIKE '%Pilis'<\/code>", "<code>name LIKE '%Pilis%'<\/code>", "<code>name = 'Pilis'<\/code>"], "ok": 0, "id": "like10"}]}, {"id": "null", "title": "Missing values: NULL", "pts": 2, "variants": [{"type": "mc", "q": "For trails not rated yet, the <code>rating<\/code> field is empty. Which condition gives these trails?", "opts": ["<code>rating = NULL<\/code>", "<code>rating IS NULL<\/code>", "<code>rating = 0<\/code>", "<code>rating = ''<\/code>"], "ok": 1, "id": "null1"}, {"type": "mc", "q": "Which condition gives the trails that <b>already have<\/b> a rating?", "opts": ["<code>rating != NULL<\/code>", "<code>rating IS NOT NULL<\/code>", "<code>rating = NOT NULL<\/code>", "<code>rating NOT NULL = 1<\/code>"], "ok": 1, "id": "null2"}, {"type": "mc", "q": "If a hike's hikers weren't recorded, the <code>hikers<\/code> field is empty. Which condition gives these hikes?", "opts": ["<code>hikers = NULL<\/code>", "<code>hikers IS NULL<\/code>", "<code>hikers = 0<\/code>", "<code>hikers = ''<\/code>"], "ok": 1, "id": "null3"}, {"type": "mc", "q": "Which condition gives the hikes whose number of hikers is <b>known<\/b>?", "opts": ["<code>hikers != NULL<\/code>", "<code>hikers IS NOT NULL<\/code>", "<code>hikers = NOT NULL<\/code>", "<code>hikers NOT NULL = 1<\/code>"], "ok": 1, "id": "null4"}, {"type": "mc", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE rating = NULL;", "opts": ["0", "3", "11", "14"], "ok": 0, "id": "null5"}, {"type": "mc", "q": "How many rows does this query give?", "code": "SELECT name\nFROM trails\nWHERE rating IS NULL;", "opts": ["0", "3", "11", "14"], "ok": 1, "id": "null6"}, {"type": "mc", "q": "How many rows does this query give?", "code": "SELECT id\nFROM hikes\nWHERE hikers = NULL;", "opts": ["0", "2", "18", "20"], "ok": 0, "id": "null7"}, {"type": "mc", "q": "How many rows does this query give?", "code": "SELECT id\nFROM hikes\nWHERE hikers IS NOT NULL;", "opts": ["0", "2", "18", "20"], "ok": 2, "id": "null8"}, {"type": "mc", "q": "What does <code>NULL<\/code> in a field mean?", "opts": ["There is no value", "The number zero", "Empty text ('')", "Broken data"], "ok": 0, "id": "null9"}, {"type": "mc", "q": "Why does <code>WHERE x = NULL<\/code> give no rows at all?", "opts": ["Because NULL equals nothing, so the condition is never true", "Because NULL needs quotes", "Because NULL only works with numbers", "Because it gives an error and stops"], "ok": 0, "id": "null10"}]}, {"id": "sort", "title": "Sorting and LIMIT", "pts": 2, "variants": [{"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nORDER BY length DESC\nLIMIT 1;", "opts": ["Pilis Loop", "Ram Gorge", "Stone Gate Loop", "Brook Valley"], "ok": 0, "id": "sort1"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nORDER BY length\nLIMIT 1;", "opts": ["Ram Gorge", "Pilis Loop", "Stone Gate Loop", "Brook Valley"], "ok": 0, "id": "sort2"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nORDER BY climb DESC\nLIMIT 1;", "opts": ["Great Milic Peak", "Őrség Brook Path", "Stone Gate Loop", "Brook Valley"], "ok": 0, "id": "sort3"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nORDER BY climb\nLIMIT 1;", "opts": ["Őrség Brook Path", "Great Milic Peak", "Stone Gate Loop", "Brook Valley"], "ok": 0, "id": "sort4"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'green'\nORDER BY length DESC\nLIMIT 1;", "opts": ["Hamlet Loop", "Mátra Forest Path", "Vineyard Path", "Brook Valley"], "ok": 0, "id": "sort5"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'red'\nORDER BY climb\nLIMIT 1;", "opts": ["Castle Hill", "Kékes Peak", "Stone Gate Loop", "Badacsony Peak"], "ok": 0, "id": "sort6"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'blue'\nORDER BY length\nLIMIT 1;", "opts": ["Brook Valley", "Pilis Loop", "Witness Hill Loop", "Great Milic Peak"], "ok": 0, "id": "sort7"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE mark = 'yellow'\nORDER BY climb DESC\nLIMIT 1;", "opts": ["Ram Gorge", "Őrség Brook Path", "Devil's Mill Valley", "Brook Valley"], "ok": 0, "id": "sort8"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE climb > 400\nORDER BY length DESC\nLIMIT 1;", "opts": ["Great Milic Peak", "Kékes Peak", "Stone Gate Loop", "Brook Valley"], "ok": 0, "id": "sort9"}, {"type": "mc", "q": "Which trail's name does this query give?", "code": "SELECT name\nFROM trails\nWHERE length > 10\nORDER BY climb\nLIMIT 1;", "opts": ["Hamlet Loop", "Great Milic Peak", "Stone Gate Loop", "Pilis Loop"], "ok": 0, "id": "sort10"}]}, {"id": "agg", "title": "Aggregate functions", "pts": 2, "variants": [{"type": "num", "q": "What is the result?", "code": "SELECT COUNT(*)\nFROM trails\nWHERE mark = 'red';", "ok": 4, "id": "agg1"}, {"type": "num", "q": "What is the result?", "code": "SELECT MAX(length)\nFROM trails;", "ok": 15, "id": "agg2"}, {"type": "num", "q": "What is the result?", "code": "SELECT MIN(climb)\nFROM trails;", "ok": 80, "id": "agg3"}, {"type": "num", "q": "What is the result?", "code": "SELECT SUM(hikers)\nFROM hikes\nWHERE month = 'April';", "ok": 85, "id": "agg4"}, {"type": "num", "q": "What is the result?", "code": "SELECT COUNT(*)\nFROM hikes\nWHERE start = 10;", "ok": 6, "id": "agg5"}, {"type": "num", "q": "What is the result?", "code": "SELECT MAX(rating)\nFROM trails;", "ok": 9, "id": "agg6"}, {"type": "num", "q": "What is the result?", "code": "SELECT MIN(length)\nFROM trails\nWHERE mark = 'blue';", "ok": 7, "id": "agg7"}, {"type": "num", "q": "What is the result?", "code": "SELECT SUM(length)\nFROM trails\nWHERE mark = 'green';", "ok": 25, "id": "agg8"}, {"type": "num", "q": "What is the result?", "code": "SELECT COUNT(*)\nFROM hikes\nWHERE hikers > 30;", "ok": 5, "id": "agg9"}, {"type": "num", "q": "What is the result?", "code": "SELECT MAX(hikers)\nFROM hikes\nWHERE month = 'May';", "ok": 40, "id": "agg10"}]}, {"id": "group", "title": "Grouping: GROUP BY, HAVING", "pts": 2, "variants": [{"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT mark, COUNT(*)\nFROM trails\nGROUP BY mark\nHAVING COUNT(*) >= 4;", "opts": ["blue", "green", "red", "yellow"], "ok": [0, 2], "id": "group1"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT mark, COUNT(*)\nFROM trails\nGROUP BY mark\nHAVING COUNT(*) < 4;", "opts": ["blue", "green", "red", "yellow"], "ok": [1, 3], "id": "group2"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT region_id, COUNT(*)\nFROM trails\nGROUP BY region_id\nHAVING COUNT(*) >= 3;", "opts": ["1", "2", "3", "4", "5", "6"], "ok": [2, 4], "id": "group3"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT month, COUNT(*)\nFROM hikes\nGROUP BY month\nHAVING COUNT(*) >= 5;", "opts": ["April", "July", "June", "May"], "ok": [1, 2, 3], "id": "group4"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT month, SUM(hikers)\nFROM hikes\nGROUP BY month\nHAVING SUM(hikers) > 120;", "opts": ["April", "July", "June", "May"], "ok": [3], "id": "group5"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT start, COUNT(*)\nFROM hikes\nGROUP BY start\nHAVING COUNT(*) > 6;", "opts": ["8", "9", "10"], "ok": [0, 1], "id": "group6"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT mark, MAX(length)\nFROM trails\nGROUP BY mark\nHAVING MAX(length) > 12;", "opts": ["blue", "green", "red", "yellow"], "ok": [0, 1], "id": "group7"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT mark, MIN(climb)\nFROM trails\nGROUP BY mark\nHAVING MIN(climb) < 150;", "opts": ["blue", "green", "red", "yellow"], "ok": [1, 3], "id": "group8"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT month, MAX(hikers)\nFROM hikes\nGROUP BY month\nHAVING MAX(hikers) > 35;", "opts": ["April", "July", "June", "May"], "ok": [1, 3], "id": "group9"}, {"type": "multi", "q": "Which groups appear in the result? Tick all of them.", "code": "SELECT start, SUM(hikers)\nFROM hikes\nGROUP BY start\nHAVING SUM(hikers) > 170;", "opts": ["8", "9", "10"], "ok": [0], "id": "group10"}]}, {"id": "wh", "title": "WHERE or HAVING?", "pts": 2, "variants": [{"type": "mc", "q": "You count the trails per mark, but only want the marks with <b>more than three<\/b> trails. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 2, "id": "wh1"}, {"type": "mc", "q": "You count the trails per mark, but only the trails <b>longer than 10 km<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 0, "id": "wh2"}, {"type": "mc", "q": "You add up the hikers per month, but only want the months with <b>more than 100 hikers in total<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 2, "id": "wh3"}, {"type": "mc", "q": "You add up the hikers per month, but only for the hikes <b>starting at 8 am<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 0, "id": "wh4"}, {"type": "mc", "q": "You count the hikes per trail, but only want the trails with <b>at least two<\/b> hikes. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 2, "id": "wh5"}, {"type": "mc", "q": "You count the trails per mark, but only those with a rating of <b>at least 8<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 0, "id": "wh6"}, {"type": "mc", "q": "You find the longest trail per mark, but only want the marks where <b>even the longest trail is shorter than 10 km<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 2, "id": "wh7"}, {"type": "mc", "q": "You count the hikes per start time, but only the <b>June<\/b> hikes. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 0, "id": "wh8"}, {"type": "mc", "q": "You count the trails per region, but only want the regions with <b>at least 3<\/b> trails. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 2, "id": "wh9"}, {"type": "mc", "q": "You count the trails per mark, but only the trails with <b>less than 300 m of climb<\/b>. Which clause does this condition go in?", "opts": ["<code>WHERE<\/code>", "<code>GROUP BY<\/code>", "<code>HAVING<\/code>", "<code>ORDER BY<\/code>"], "ok": 0, "id": "wh10"}]}, {"id": "order", "title": "The order of the clauses", "pts": 2, "variants": [{"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT mark, COUNT(*)", "FROM trails", "WHERE length > 5", "GROUP BY mark", "HAVING COUNT(*) > 1", "ORDER BY COUNT(*) DESC", "LIMIT 3"], "id": "order1"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT name, length", "FROM trails", "WHERE mark = 'red'", "ORDER BY length DESC", "LIMIT 2"], "id": "order2"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT month, SUM(hikers)", "FROM hikes", "WHERE start = 8", "GROUP BY month", "HAVING SUM(hikers) > 30", "ORDER BY SUM(hikers) DESC"], "id": "order3"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT start, COUNT(*)", "FROM hikes", "WHERE hikers IS NOT NULL", "GROUP BY start", "ORDER BY start"], "id": "order4"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT name, climb", "FROM trails", "WHERE rating >= 7", "ORDER BY climb", "LIMIT 5"], "id": "order5"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT mark, MAX(length)", "FROM trails", "GROUP BY mark", "HAVING MAX(length) > 10", "ORDER BY MAX(length) DESC", "LIMIT 2"], "id": "order6"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT month, COUNT(*)", "FROM hikes", "WHERE hikers > 20", "GROUP BY month", "HAVING COUNT(*) >= 2"], "id": "order7"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT name", "FROM trails", "WHERE name LIKE '%a%'", "ORDER BY name", "LIMIT 4"], "id": "order8"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT region_id, COUNT(*)", "FROM trails", "WHERE climb >= 100", "GROUP BY region_id", "HAVING COUNT(*) > 1", "ORDER BY COUNT(*) DESC"], "id": "order9"}, {"type": "order", "q": "Put the lines of the query in the right order. (Move them with the arrows.)", "items": ["SELECT mark, AVG(length)", "FROM trails", "WHERE rating IS NOT NULL", "GROUP BY mark", "ORDER BY AVG(length)", "LIMIT 3"], "id": "order10"}]}, {"id": "join", "title": "Joining tables", "pts": 2, "variants": [{"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT trails.name, regions.name\nFROM trails, regions\nWHERE trails.{0} = regions.{1};", "ok": [["region_id"], ["id"]], "id": "join1"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT trails.name, regions.name\nFROM trails, regions\nWHERE regions.{0} = trails.{1};", "ok": [["id"], ["region_id"]], "id": "join2"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT hikes.month, trails.name\nFROM hikes, trails\nWHERE hikes.{0} = trails.{1};", "ok": [["trail_id"], ["id"]], "id": "join3"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT hikes.month, trails.name\nFROM hikes, trails\nWHERE trails.{0} = hikes.{1};", "ok": [["id"], ["trail_id"]], "id": "join4"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT trails.name\nFROM trails, regions\nWHERE trails.{0} = regions.{1}\n  AND regions.county = 'Borsod';", "ok": [["region_id"], ["id"]], "id": "join5"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT trails.name, hikes.hikers\nFROM trails, hikes\nWHERE hikes.{0} = trails.{1}\n  AND hikes.month = 'May';", "ok": [["trail_id"], ["id"]], "id": "join6"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT regions.name, trails.length\nFROM regions, trails\nWHERE regions.{0} = trails.{1}\n  AND trails.mark = 'green';", "ok": [["id"], ["region_id"]], "id": "join7"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT trails.name, hikes.start\nFROM hikes, trails\nWHERE trails.{0} = hikes.{1}\n  AND hikes.start = 10;", "ok": [["id"], ["trail_id"]], "id": "join8"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT regions.name, trails.name\nFROM trails, regions\nWHERE trails.{0} = regions.{1}\n  AND trails.length > 10;", "ok": [["region_id"], ["id"]], "id": "join9"}, {"type": "blank", "q": "Fill in the missing column names so that every row gets the row it belongs to.", "code": "SELECT hikes.month, trails.name\nFROM trails, hikes\nWHERE hikes.{0} = trails.{1}\n  AND trails.mark = 'yellow';", "ok": [["trail_id"], ["id"]], "id": "join10"}]}, {"id": "bug", "title": "Find the mistake", "pts": 2, "variants": [{"type": "bug", "q": "It should give the trails' names with their region's name. Which line is wrong?", "code": "SELECT trails.name, regions.name\nFROM trails, regions\nWHERE trails.id = regions.id;", "ok": 2, "id": "bug1"}, {"type": "bug", "q": "It should give the trails that aren't rated yet. Which line is wrong?", "code": "SELECT name\nFROM trails\nWHERE rating = NULL;", "ok": 2, "id": "bug2"}, {"type": "bug", "q": "It should give the marks with more than two trails. Which line is wrong?", "code": "SELECT mark, COUNT(*)\nFROM trails\nWHERE COUNT(*) > 2\nGROUP BY mark;", "ok": 2, "id": "bug3"}, {"type": "bug", "q": "It should give the trails whose name starts with \"Stone\". Which line is wrong?", "code": "SELECT name\nFROM trails\nWHERE name LIKE 'Stone';", "ok": 2, "id": "bug4"}, {"type": "bug", "q": "It should give the name of the longest trail. Which line is wrong?", "code": "SELECT name, length\nFROM trails\nORDER BY length\nLIMIT 1;", "ok": 2, "id": "bug5"}, {"type": "bug", "q": "It should give the marks with at least 4 trails. Which line is wrong?", "code": "SELECT mark, COUNT(*)\nFROM trails\nGROUP BY mark\nHAVING COUNT(*) > 4;", "ok": 3, "id": "bug6"}, {"type": "bug", "q": "It should give the number of trails for each mark. Which line is wrong?", "code": "SELECT mark, COUNT(*)\nFROM trails\nGROUP BY length;", "ok": 2, "id": "bug7"}, {"type": "bug", "q": "It should give every hike with the trail's name. Which line is wrong?", "code": "SELECT hikes.month, trails.name\nFROM hikes, trails\nWHERE hikes.trail_id = trails.region_id;", "ok": 2, "id": "bug8"}, {"type": "bug", "q": "It should give the names of the green trails. Which line is wrong?", "code": "SELECT name\nFROM trails\nWHERE mark = green;", "ok": 2, "id": "bug9"}, {"type": "bug", "q": "It should give the names of the 3 longest trails. Which line is wrong?", "code": "SELECT name, length\nFROM trails\nORDER BY length DESC\nLIMIT 1;", "ok": 3, "id": "bug10"}]}, {"id": "sql1", "title": "Write a query: one table", "pts": 3, "variants": [{"type": "sql", "q": "List the names and lengths of the green trails, longest first.", "expect": "SELECT name, length FROM trails WHERE mark = 'green' ORDER BY length DESC;", "ordered": 1, "id": "sql11"}, {"type": "sql", "q": "List the names and lengths of the trails longer than 10 km, longest first.", "expect": "SELECT name, length FROM trails WHERE length > 10 ORDER BY length DESC;", "ordered": 1, "id": "sql12"}, {"type": "sql", "q": "List the names and climbs of the trails with less than 200 m of climb, smallest first.", "expect": "SELECT name, climb FROM trails WHERE climb < 200 ORDER BY climb;", "ordered": 1, "id": "sql13"}, {"type": "sql", "q": "List the names of the red trails with a rating of at least 8.", "expect": "SELECT name FROM trails WHERE mark = 'red' AND rating >= 8;", "ordered": null, "id": "sql14"}, {"type": "sql", "q": "List the names of the trails that aren't rated yet.", "expect": "SELECT name FROM trails WHERE rating IS NULL;", "ordered": null, "id": "sql15"}, {"type": "sql", "q": "List the names and lengths of the 3 shortest trails, shortest first.", "expect": "SELECT name, length FROM trails ORDER BY length LIMIT 3;", "ordered": 1, "id": "sql16"}, {"type": "sql", "q": "List the trail_id and hikers of the May hikes.", "expect": "SELECT trail_id, hikers FROM hikes WHERE month = 'May';", "ordered": null, "id": "sql17"}, {"type": "sql", "q": "List the names and lengths of the trails in region 3.", "expect": "SELECT name, length FROM trails WHERE region_id = 3;", "ordered": null, "id": "sql18"}, {"type": "sql", "q": "List the month and hikers of the hikes starting at 10, most hikers first. (Only those with known hikers.)", "expect": "SELECT month, hikers FROM hikes WHERE start = 10 AND hikers IS NOT NULL ORDER BY hikers DESC;", "ordered": 1, "id": "sql19"}, {"type": "sql", "q": "List the names of the trails with \"Hill\" anywhere in their name.", "expect": "SELECT name FROM trails WHERE name LIKE '%Hill%';", "ordered": null, "id": "sql110"}]}, {"id": "sql2", "title": "Write a query: grouping", "pts": 3, "variants": [{"type": "sql", "q": "How many trails are there for each mark? (the mark and the count)", "expect": "SELECT mark, COUNT(*) FROM trails GROUP BY mark;", "ordered": null, "id": "sql21"}, {"type": "sql", "q": "How many hikes were there in each month? (the month and the count)", "expect": "SELECT month, COUNT(*) FROM hikes GROUP BY month;", "ordered": null, "id": "sql22"}, {"type": "sql", "q": "How many hikers were there in total in each month? (the month and the total)", "expect": "SELECT month, SUM(hikers) FROM hikes GROUP BY month;", "ordered": null, "id": "sql23"}, {"type": "sql", "q": "How long is the longest trail for each mark? (the mark and the longest length)", "expect": "SELECT mark, MAX(length) FROM trails GROUP BY mark;", "ordered": null, "id": "sql24"}, {"type": "sql", "q": "How many hikes were there for each start time? (the start and the count)", "expect": "SELECT start, COUNT(*) FROM hikes GROUP BY start;", "ordered": null, "id": "sql25"}, {"type": "sql", "q": "Which marks have at least 4 trails? (the mark and the count)", "expect": "SELECT mark, COUNT(*) FROM trails GROUP BY mark HAVING COUNT(*) >= 4;", "ordered": null, "id": "sql26"}, {"type": "sql", "q": "In which months were there more than 100 hikers in total? (the month and the total)", "expect": "SELECT month, SUM(hikers) FROM hikes GROUP BY month HAVING SUM(hikers) > 100;", "ordered": null, "id": "sql27"}, {"type": "sql", "q": "How many trails does each region have? (the region_id and the count)", "expect": "SELECT region_id, COUNT(*) FROM trails GROUP BY region_id;", "ordered": null, "id": "sql28"}, {"type": "sql", "q": "What is the biggest climb for each mark? (the mark and the biggest climb)", "expect": "SELECT mark, MAX(climb) FROM trails GROUP BY mark;", "ordered": null, "id": "sql29"}, {"type": "sql", "q": "How many hikers were there in total for each start time? (the start and the total)", "expect": "SELECT start, SUM(hikers) FROM hikes GROUP BY start;", "ordered": null, "id": "sql210"}]}, {"id": "sql3", "title": "Write a query: two tables", "pts": 4, "variants": [{"type": "sql", "q": "List every trail's name with its region's name. (the trail's name and the region's name)", "expect": "SELECT trails.name, regions.name FROM trails, regions WHERE trails.region_id = regions.id;", "ordered": null, "id": "sql31"}, {"type": "sql", "q": "List the names of the trails in the regions of Borsod county. (The county: 'Borsod'.)", "expect": "SELECT trails.name FROM trails, regions WHERE trails.region_id = regions.id AND regions.county = 'Borsod';", "ordered": null, "id": "sql32"}, {"type": "sql", "q": "List the trail names of the May hikes, with the hikers. (the name and the hikers)", "expect": "SELECT trails.name, hikes.hikers FROM hikes, trails WHERE hikes.trail_id = trails.id AND hikes.month = 'May';", "ordered": null, "id": "sql33"}, {"type": "sql", "q": "List the names and lengths of the trails in the Pilis region.", "expect": "SELECT trails.name, trails.length FROM trails, regions WHERE trails.region_id = regions.id AND regions.name = 'Pilis';", "ordered": null, "id": "sql34"}, {"type": "sql", "q": "In which months and at what time did hikes start on \"Kékes Peak\"? (the month and the start)", "expect": "SELECT hikes.month, hikes.start FROM hikes, trails WHERE hikes.trail_id = trails.id AND trails.name = 'Kékes Peak';", "ordered": null, "id": "sql35"}, {"type": "sql", "q": "List the hikes starting at 8 with the trail's name. (the name and the month)", "expect": "SELECT trails.name, hikes.month FROM hikes, trails WHERE hikes.trail_id = trails.id AND hikes.start = 8;", "ordered": null, "id": "sql36"}, {"type": "sql", "q": "List the names and lengths of the trails in the regions of Veszprém county. (The county: 'Veszprém'.)", "expect": "SELECT trails.name, trails.length FROM trails, regions WHERE trails.region_id = regions.id AND regions.county = 'Veszprém';", "ordered": null, "id": "sql37"}, {"type": "sql", "q": "List the hikes with more than 30 hikers: the trail's name and the hikers.", "expect": "SELECT trails.name, hikes.hikers FROM hikes, trails WHERE hikes.trail_id = trails.id AND hikes.hikers > 30;", "ordered": null, "id": "sql38"}, {"type": "sql", "q": "List the names of the yellow trails with their region's name. (the trail's name and the region's name)", "expect": "SELECT trails.name, regions.name FROM trails, regions WHERE trails.region_id = regions.id AND trails.mark = 'yellow';", "ordered": null, "id": "sql39"}, {"type": "sql", "q": "List the trail names of the July hikes, with the start time. (the name and the start)", "expect": "SELECT trails.name, hikes.start FROM hikes, trails WHERE hikes.trail_id = trails.id AND hikes.month = 'July';", "ordered": null, "id": "sql310"}]}], "schema": {"tables": [{"name": "regions", "cols": [["id", "row number of the region", null], ["name", "the region's name, e.g. <code>'Pilis'<\/code>", null], ["county", "the county, e.g. <code>'Borsod'<\/code>", null]]}, {"name": "trails", "cols": [["id", "row number of the trail", null], ["name", "the trail's name", null], ["mark", "the colour of the trail mark: <code>'red'<\/code>, <code>'blue'<\/code>, <code>'green'<\/code> or <code>'yellow'<\/code>", null], ["length", "length in kilometres", null], ["climb", "climb in metres", null], ["rating", "rating 1–10; <code>NULL<\/code> = not yet", null], ["region_id", "which region it is in", "regions.id"]]}, {"name": "hikes", "cols": [["id", "row number of the hike", null], ["trail_id", "which trail it was on", "trails.id"], ["month", "e.g. <code>'May'<\/code>", null], ["start", "the hour it started (8, 9 or 10)", null], ["hikers", "number of hikers; <code>NULL<\/code> = not recorded", null]]}], "links": [["trails.region_id", "regions.id"], ["hikes.trail_id", "trails.id"]]}, "reportTitle": "SQL EXAM (HIKING TRAILS) - ANSWER SHEET", "filePrefix": "sql-exam-hiking","ui":{"kicker":"Exam · 40 minutes","title":"SQL exam: hiking trails","short":"SQL exam","min":"min","time":"working time","parts":"tasks","oneEach":"different for everyone","pts":"points","total":"in total","rules":["You see <b>one task at a time</b>. Once you move on, <b>you can't come back</b>, so check your answer first.", "Everyone gets different tasks, in a different order. Every task shows what the tables hold; the <b>Tables</b> button shows every row.", "You can try your queries with the <b>Run</b> button as often as you like.", "You won't see what is right or wrong while you work: you get your score after handing in."],"name":"Your name","namePh":"First name Last name","nameFirst":"Type your name first.","start":"Start","partOf":(k,n)=>`Task ${k} of ${n}`,"ptsN":p=>`${p} points`,"next":"Next →","handIn":"Hand in","confirm":"Sure? Click again","sureNext":"Once you move on, you can't come back here.","sureHand":"This is the last task. After handing in, you can't change anything.","sureEmpty":"You haven't answered this yet! You can't come back here.","up":"Move up","down":"Move down","answer":"Answer","number":"number","blank":i=>`gap ${i}`,"query":"Query","run":"▶ Run","runHint":"or Ctrl+Enter","empty":"Write a query first.","sqlErr":"Error","rows":n=>`${n} row${n===1?'':'s'}`,"noRows":"No rows at all.","schemaH":"The tables and how they link","links":"Links","allRows":"See every row","tables":"Tables","tablesH":"The hiking tables","fiveLeft":"5 minutes left.","closed":"Handed in","handedIn":"Handed in","timeUp":"Time is up","timeUpNow":"The 40 minutes are up. Answer and hand in now.","over":t=>`over by ${t}`,"scoreSub":(p,t)=>`${p}% · time used: ${t}`,"handH":"Hand in the answer sheet","handSteps":["Click <b>Save answers (.txt)</b>. The file goes to your Downloads folder.", "Open the assignment in <b>Google Classroom</b>, upload the file, then press <b>Turn in</b>."],"save":"Save answers (.txt)","copy":"Copy as text","saved":f=>`Saved as ${f}. Now upload it to Classroom.`,"saveBlocked":"Saving is blocked here. Use Copy instead.","copied":"Copied. Paste it into the Classroom assignment as a private comment.","copyBlocked":"Copying is blocked here. Use Save instead.","none":"(no answer)","line":n=>`line ${n}`,"rName":"Name","rStart":"Started","rTime":"Time used","rScore":"Score","rMark":"Grade","markLine":m=>`${m}`,"rAns":"Answer","engFail":"The SQL engine could not load. Check the internet connection and reload the page."}};
+const U = CFG.ui;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY = CFG.key, LIMIT = CFG.minutes * 60000, N = CFG.sections.length;
+let S = load(), SQL = null;
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- randomness: one variant per part, parts in random order, options shuffled ---------- */
+function rnd(n){ const a = new Uint32Array(1); (self.crypto || window.msCrypto).getRandomValues(a); return a[0] % n; }
+function shuffled(n){ const p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = rnd(i + 1); [p[i], p[j]] = [p[j], p[i]]; } return p; }
+function makePlan(){
+  return shuffled(N).map(si => {
+    const sec = CFG.sections[si], vi = rnd(sec.variants.length), q = sec.variants[vi], p = { s: si, v: vi };
+    if (q.type === "mc" || q.type === "multi") p.perm = shuffled(q.opts.length);
+    if (q.type === "order"){ let st; do { st = shuffled(q.items.length); } while (st.filter((x, i) => x === i).length > 1); p.start = st; }
+    return p;
+  });
+}
+const partOf = k => { const p = S.plan[k], sec = CFG.sections[p.s]; return { p, sec, q: sec.variants[p.v] }; };
+
+/* ---------- SQL ---------- */
+function freshDb(){ const db = new SQL.Database(); db.run(CFG.seed); return db; }
+function runQuery(q){ const db = freshDb(); try { const r = db.exec(q); return { res: r.length ? r[r.length - 1] : { columns: [], values: [] } }; } catch(e){ return { err: e.message }; } finally { db.close(); } }
+function hl(code){
+  return esc(code).replace(/('[^']*')|\b(COUNT|SUM|AVG|MIN|MAX)\b|\b(\d+)\b|\b(SELECT|FROM|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|AND|OR|NOT|LIKE|IS|NULL|ASC|DESC|AS)\b/g,
+    (m, s, f, n, k) => s ? `<span class="s">${s}</span>` : f ? `<span class="f">${f}</span>` : n ? `<span class="nm">${n}</span>` : `<span class="k">${k}</span>`);
+}
+function tableHtml(r){
+  if (!r.columns.length) return `<p class="note">${U.noRows}</p>`;
+  return `<div class="tbl"><table><thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.values.map(row => "<tr>" + row.map(v =>
+    v === null ? `<td class="null">NULL</td>` : `<td class="${typeof v === "number" ? "n" : ""}">${esc(v)}</td>`).join("") + "</tr>").join("")}</tbody></table></div>`;
+}
+const normV = v => v === null ? "∅" : typeof v === "number" ? String(Math.round(v * 1000) / 1000) : String(v).trim().toLowerCase();
+function matchCols(got, exp){
+  if (!got || got.values.length !== exp.values.length) return null;
+  const col = (r, i) => r.values.map(row => normV(row[i])).sort().join("\u0001");
+  const have = got.columns.map((_, i) => col(got, i)), used = new Set(), map = [];
+  for (let i = 0; i < exp.columns.length; i++){ const w = col(exp, i), j = have.findIndex((h, k) => !used.has(k) && h === w); if (j < 0) return null; used.add(j); map.push(j); }
+  return map;
+}
+
+/* ---------- answers + grading (shown to nobody during the exam) ---------- */
+const nb = s => String(s || "").trim().replace(/\s+/g, " ").replace(/;$/, "").toUpperCase();
+const A = k => S.ans[k];
+function setA(k, v){ const n = load(); if (n && n.started === S.started && (n.pos !== k || n.finished)) return; S.ans[k] = v; save(); }
+function answered(k){
+  const { q } = partOf(k), a = A(k);
+  if (q.type === "order") return Array.isArray(a);
+  if (a == null || a === "") return false;
+  if (Array.isArray(a)) return q.type === "multi" ? a.length > 0 : a.every(x => String(x || "").trim() !== "");
+  return String(a).trim() !== "";
+}
+function grade(k){
+  const { p, sec, q } = partOf(k), a = A(k), P = sec.pts;
+  switch (q.type){
+    case "mc": case "bug": return a === q.ok ? P : 0;
+    case "multi": { if (!Array.isArray(a) || !a.length) return 0; const want = new Set(q.ok), got = new Set(a);
+      const diff = [...want].filter(x => !got.has(x)).length + [...got].filter(x => !want.has(x)).length; return diff === 0 ? P : diff === 1 ? P - 1 : 0; }
+    case "num": { const m = String(a == null ? "" : a).replace(",", ".").match(/-?\d+(\.\d+)?/); return m && Number(m[0]) === q.ok ? P : 0; }
+    case "blank": return Math.round(q.ok.reduce((s, alts, i) => s + (a && alts.some(x => nb(x) === nb(String(a[i] || "").replace(/^.*\./, ""))) ? 1 : 0), 0) * P / q.ok.length);
+    case "order": { const cur = a || p.start.map(i => q.items[i]); const right = cur.filter((x, i) => x === q.items[i]).length;
+      return right === q.items.length ? P : right >= q.items.length - 2 ? P - 1 : 0; }
+    case "sql": { if (!a || !a.trim()) return 0; const got = runQuery(a), exp = runQuery(q.expect); if (got.err) return 0;
+      const map = matchCols(got.res, exp.res); if (!map) return 0;
+      if (q.ordered != null){ const k2 = q.ordered; if (got.res.values.map(r => normV(r[map[k2]])).join("|") !== exp.res.values.map(r => normV(r[k2])).join("|")) return P - 1; }
+      return P; }
+  }
+  return 0;
+}
+const maxPts = () => CFG.sections.reduce((s, x) => s + x.pts, 0);
+/* grade from the exact percentage: under 40% → 1, under 50% → 2, under 70% → 3, under 90% → 4, from 90% → 5 */
+const markOf = (score, max) => { const p = score / max * 100; return p < 40 ? 1 : p < 50 ? 2 : p < 70 ? 3 : p < 90 ? 4 : 5; };
+
+/* ---------- rendering a part ---------- */
+function body(k){
+  const { p, q } = partOf(k), a = A(k);
+  switch (q.type){
+    case "mc": case "multi": {
+      const t = q.type === "mc" ? "radio" : "checkbox", sel = i => q.type === "mc" ? a === i : Array.isArray(a) && a.includes(i);
+      return `${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ""}<div class="opts">${p.perm.map(i =>
+        `<label class="opt"><input type="${t}" name="o" value="${i}"${sel(i) ? " checked" : ""}><span>${q.type === "multi" ? esc(q.opts[i]) : q.opts[i]}</span></label>`).join("")}</div>`;
+    }
+    case "order": {
+      const cur = a || p.start.map(i => q.items[i]);
+      return `<ol class="order">${cur.map((it, i) => `<li><span class="ix">${i + 1}.</span>${esc(it)}<span class="mv">
+        <button type="button" class="mvb" data-i="${i}" data-d="-1" aria-label="${U.up}"${i === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" class="mvb" data-i="${i}" data-d="1" aria-label="${U.down}"${i === cur.length - 1 ? " disabled" : ""}>↓</button></span></li>`).join("")}</ol>`;
+    }
+    case "num":
+      return `<pre class="code">${hl(q.code)}</pre><div class="num"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${U.answer}" value="${a != null ? esc(a) : ""}" placeholder="${U.number}"></div>`;
+    case "blank": { let n = 0;
+      const code = hl(q.code.replace(/\{(\d)\}/g, (m, d) => "⟦" + "ABCDEFGHI"[d] + "⟧")).replace(/⟦[A-I]⟧/g, () => { const i = n++;
+        return `<input type="text" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="${U.blank(i + 1)}" value="${a && a[i] ? esc(a[i]) : ""}">`; });
+      return `<pre class="code">${code}</pre>`; }
+    case "bug":
+      return `<div class="lines">${q.code.split("\n").map((ln, i) => `<label><input type="radio" name="o" value="${i}"${a === i ? " checked" : ""}><span class="ln">${i + 1}</span><span>${hl(ln)}</span></label>`).join("")}</div>`;
+    case "sql":
+      return `<div class="sqlbox"><textarea id="sql" spellcheck="false" aria-label="${U.query}" placeholder="SELECT …">${a ? esc(a) : ""}</textarea>
+        <div class="row"><button type="button" class="btn ghost" id="run">${U.run}</button><span class="hint">${U.runHint}</span></div><div class="out" id="out" aria-live="polite"></div></div>`;
+  }
+}
+function wire(k){
+  const { p, q } = partOf(k), el = $("qbody");
+  if (q.type === "mc" || q.type === "bug") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, +x.value));
+  if (q.type === "multi") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, [...el.querySelectorAll("input:checked")].map(y => +y.value)));
+  if (q.type === "order"){ if (!Array.isArray(A(k))) setA(k, p.start.map(i => q.items[i]));
+    el.querySelectorAll(".mvb").forEach(b => b.onclick = () => { const i = +b.dataset.i, d = +b.dataset.d, cur = A(k).slice();
+      [cur[i], cur[i + d]] = [cur[i + d], cur[i]]; setA(k, cur); el.innerHTML = body(k); wire(k);
+      (el.querySelector(`.mvb[data-i="${i + d}"][data-d="${d}"]`) || el.querySelector(`.mvb[data-i="${i + d}"]`))?.focus(); }); }
+  if (q.type === "num") el.querySelector("input").oninput = e => setA(k, e.target.value);
+  if (q.type === "blank") el.querySelectorAll("input").forEach(x => x.oninput = () => { const v = (A(k) || q.ok.map(() => "")).slice(); v[+x.dataset.i] = x.value; setA(k, v); });
+  if (q.type === "sql"){ const ta = $("sql");
+    ta.oninput = () => setA(k, ta.value);
+    const run = () => { if (!ta.value.trim()){ $("out").innerHTML = `<div class="err">${U.empty}</div>`; return; }
+      const r = runQuery(ta.value); $("out").innerHTML = r.err ? `<div class="err">${U.sqlErr}: ${esc(r.err)}</div>` : `<div class="meta">${U.rows(r.res.values.length)}</div>${tableHtml(r.res)}`; };
+    $("run").onclick = run; ta.onkeydown = e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); run(); } };
+    if (A(k)) run(); }
+  el.querySelectorAll("input[type=text]").forEach(x => x.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); });
+}
+/* the tables and their links as a picture: boxes with the columns, lines from each linking column to the id it points to */
+function erd(tall){
+  const sc = CFG.schema, W = tall ? 196 : 176, HH = 30, RH = 25, GAP = tall ? 46 : 84, M = tall ? 62 : 10;
+  const ht = t => HH + t.cols.length * RH + 6, hs = sc.tables.map(ht), maxH = Math.max(...hs);
+  const pos = sc.tables.map((t, i) => tall ? [M, 10 + hs.slice(0, i).reduce((a, b) => a + b + GAP, 0)] : [M + i * (W + GAP), 10 + (i === 0 ? Math.round((maxH - hs[0]) * .7) : 0)]);
+  const vw = tall ? W + 2 * M : M * 2 + sc.tables.length * W + (sc.tables.length - 1) * GAP;
+  const vh = tall ? pos[pos.length - 1][1] + hs[hs.length - 1] + 10 : maxH + 20;
+  const rowY = (ti, ri) => pos[ti][1] + HH + ri * RH + RH / 2;
+  const find = ref => { const [tn, cn] = ref.split("."); const ti = sc.tables.findIndex(t => t.name === tn); return [ti, sc.tables[ti].cols.findIndex(c => c[0] === cn)]; };
+  let g = "";
+  sc.tables.forEach((t, ti) => { const [x, y] = pos[ti];
+    g += `<rect x="${x}" y="${y}" width="${W}" height="${hs[ti]}" rx="9" fill="#fff" stroke="#c3cde6" stroke-width="1.5"/>
+      <path d="M${x} ${y + 9}a9 9 0 0 1 9-9h${W - 18}a9 9 0 0 1 9 9v${HH - 9}h-${W}z" fill="#2b4c9a"/>
+      <text x="${x + W / 2}" y="${y + 20}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#fff">${t.name}</text>`;
+    t.cols.forEach(([c, , fk], ri) => { const cy = rowY(ti, ri), pk = c === "id";
+      if (pk || fk) g += `<rect x="${x + 4}" y="${cy - RH / 2 + 2}" width="${W - 8}" height="${RH - 4}" rx="5" fill="${pk ? "#fff4d6" : "#e3f0fa"}"/>`;
+      g += `<text x="${x + 12}" y="${cy + 4.5}" font-size="13.5" font-weight="${pk || fk ? 700 : 400}" fill="${fk ? "#1d6fa5" : pk ? "#7a5600" : "#2a3042"}">${pk ? "🔑 " : fk ? "🔗 " : ""}${c}</text>`; }); });
+  sc.links.forEach(([from, to], li) => { const [fa, fr] = find(from), [ta, tr] = find(to), y1 = rowY(fa, fr), y2 = rowY(ta, tr);
+    let d, x1, x2;
+    if (tall){ const right = li % 2 === 1, ex = right ? M + W : M, k = right ? 1 : -1, bend = 44 * k; x1 = x2 = ex;
+      d = `M${ex} ${y1}C${ex + bend} ${y1} ${ex + bend} ${y2} ${ex} ${y2}`; }
+    else { const leftward = pos[fa][0] > pos[ta][0]; x1 = leftward ? pos[fa][0] : pos[fa][0] + W; x2 = leftward ? pos[ta][0] + W : pos[ta][0];
+      const mx = (x1 + x2) / 2; d = `M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; }
+    g += `<path d="${d}" fill="none" stroke="#1d6fa5" stroke-width="2.6"/><circle cx="${x1}" cy="${y1}" r="4.5" fill="#1d6fa5"/><circle cx="${x2}" cy="${y2}" r="4.5" fill="#fff" stroke="#1d6fa5" stroke-width="2.6"/>`; });
+  const label = sc.tables.map(t => t.name + " (" + t.cols.map(c => c[0]).join(", ") + ")").join("; ") + ". " + U.links + ": " + sc.links.map(([a, b]) => a + " = " + b).join(", ");
+  return `<svg class="erd ${tall ? "tall" : "wide"}" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+}
+function schemaHtml(){
+  const sc = CFG.schema, open = S.schemaOpen != null ? S.schemaOpen : innerWidth >= 700;
+  const notes = sc.tables.map(t => `<div><h5>${t.name}</h5>${t.cols.filter(c => c[0] !== "id" && !c[2]).map(([c, d]) => `<div><b>${c}</b>: ${d}</div>`).join("")}</div>`).join("");
+  return `<details class="schema" id="schema"${open ? " open" : ""}><summary>${U.schemaH}</summary>${erd(false)}${erd(true)}<div class="notes">${notes}</div>
+    <div class="lk"><button type="button" class="allrows" id="allRows">${U.allRows}</button></div></details>`;
+}
+
+/* ---------- screens ---------- */
+function startScreen(){
+  $("bar").hidden = true;
+  $("main").innerHTML = `<div class="card"><div class="kicker">${U.kicker}</div><h2>${U.title}</h2>
+    <div class="facts"><div><b>${CFG.minutes} ${U.min}</b>${U.time}</div><div><b>${N} ${U.parts}</b>${U.oneEach}</div><div><b>${maxPts()} ${U.pts}</b>${U.total}</div></div>
+    <ul class="rules">${U.rules.map(r => `<li>${r}</li>`).join("")}</ul>
+    <label class="nm" for="nm">${U.name}</label><input class="nm" id="nm" autocomplete="name" placeholder="${U.namePh}">
+    <div class="row" style="margin-top:14px"><button type="button" class="btn" id="go">${U.start}</button></div><p class="note" id="startNote" style="color:var(--bad)"></p></div>`;
+  $("go").onclick = () => { const ex = load(); if (ex && ex.started && ex.plan){ S = ex; return S.finished ? results() : (part(), clock()); }
+    const n = $("nm").value.trim(); if (!n){ $("startNote").textContent = U.nameFirst; $("nm").focus(); return; }
+    S = { name: n, started: Date.now(), plan: makePlan(), pos: 0, ans: {}, finished: 0, timedOut: false, v: 1 }; save(); part(); clock(); };
+  $("nm").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+}
+let armed = false;
+function part(){
+  armed = false;
+  const k = S.pos, { sec, q } = partOf(k);
+  bar();
+  $("main").innerHTML = `<div class="card" id="pc">
+      <div class="phead"><span class="pno">${U.partOf(k + 1, N)}</span><span class="ptitle">${sec.title}</span><span class="ppts">${U.ptsN(sec.pts)}</span></div>
+      <div class="qtext">${q.q}</div>
+      ${schemaHtml()}
+      <div id="qbody">${body(k)}</div>
+      <div class="foot"><span class="warnline" id="goNote" aria-live="polite"></span><span class="grow"></span>
+        <button type="button" class="btn" id="next">${k === N - 1 ? U.handIn : U.next}</button></div>
+    </div>`;
+  wire(k);
+  $("schema").ontoggle = () => { S.schemaOpen = $("schema").open; save(); };
+  $("allRows").onclick = openTables;
+  $("next").onclick = () => {
+    if (!armed){ armed = true;
+      $("goNote").textContent = answered(k) ? (k === N - 1 ? U.sureHand : U.sureNext) : U.sureEmpty;
+      $("next").textContent = U.confirm; $("next").classList.add("warn"); return; }
+    if (k === N - 1) return finish();
+    S.pos = k + 1; save(); part(); scrollTo({ top: 0 });
+  };
+  scrollTo({ top: 0 });
+}
+function bar(){
+  document.querySelector(".langlink")?.setAttribute("hidden", "");
+  $("bar").hidden = false; $("barTitle").textContent = U.short; $("who").textContent = S.name; $("openTables").textContent = U.tables;
+  $("prog").innerHTML = S.plan.map((_, i) => `<i class="${i < S.pos || S.finished ? "done" : i === S.pos && !S.finished ? "cur" : ""}"></i>`).join("") + `<span>${Math.min(S.pos + 1, N)}/${N}</span>`;
+}
+/* no countdown on screen: only the time used goes on the answer sheet */
+let clockT = 0;
+function clock(){}
+function finish(){
+  if (S.finished) return;
+  S.finished = Date.now(); S.timedOut = false;
+  S.score = S.plan.reduce((s, _, k) => s + grade(k), 0); save();
+  clearInterval(clockT); results();
+}
+
+/* ---------- after handing in: the score only, and the answer sheet ---------- */
+function results(){
+  bar();
+  const max = maxPts(), pct = Math.round(S.score / max * 100);
+  $("main").innerHTML = `<div class="card result"><div class="kicker">${U.handedIn}</div><h2>${esc(S.name)}</h2>
+    <div class="big">${S.score} / ${max}</div><div class="mark">${U.rMark}: ${U.markLine(markOf(S.score, max))}</div><div class="sub">${U.scoreSub(pct, mmss(S.finished - S.started))}</div>
+    <div class="export"><h3>${U.handH}</h3><ol>${U.handSteps.map(s => `<li>${s}</li>`).join("")}</ol>
+      <div class="row"><button type="button" class="btn" id="saveTxt">${U.save}</button><button type="button" class="btn ghost" id="copyTxt">${U.copy}</button></div>
+      <p class="note" id="exNote" aria-live="polite"></p></div></div>`;
+  $("saveTxt").onclick = saveTxt; $("copyTxt").onclick = copyTxt;
+}
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+function answerText(k){
+  const { p, q } = partOf(k), a = A(k);
+  if (q.type !== "order" && (a == null || a === "" || (Array.isArray(a) && !a.length))) return U.none;
+  switch (q.type){
+    case "mc": return plain(q.opts[a]);
+    case "multi": return a.map(i => q.opts[i]).join(", ");
+    case "order": return (a || p.start.map(i => q.items[i])).join(" | ");
+    case "num": return String(a).trim();
+    case "blank": return a.map(x => x || "-").join(" | ");
+    case "bug": return U.line(a + 1);
+    case "sql": return "\n      " + a.trim().replace(/\n/g, "\n      ");
+  }
+}
+function report(){
+  const L = [CFG.reportTitle, "", `${U.rName}: ${S.name}`, `${U.rStart}: ${new Date(S.started).toLocaleString(CFG.lang === "hu" ? "hu-HU" : "en-GB")}`,
+    `${U.rTime}: ${mmss(S.finished - S.started)}`, `${U.rScore}: ${S.score} / ${maxPts()} (${Math.round(S.score / maxPts() * 100)}%)`, `${U.rMark}: ${U.markLine(markOf(S.score, maxPts()))}`, ""];
+  S.plan.forEach((pl, k) => { const { sec, q } = partOf(k);
+    L.push(`${k + 1}. ${plain(sec.title)} [${q.id}] ${grade(k)}/${sec.pts}`, `   ${plain(q.q)}`, `   ${U.rAns}: ${answerText(k)}`, ""); });
+  return L.join("\n");
+}
+function fileName(){ return `${CFG.filePrefix}-${S.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "valasz"}.txt`; }
+function saveTxt(){
+  try { const b = new Blob([report()], { type: "text/plain;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+    $("exNote").textContent = U.saved(fileName()); } catch(e){ $("exNote").textContent = U.saveBlocked; }
+}
+function copyTxt(){ navigator.clipboard.writeText(report()).then(() => $("exNote").textContent = U.copied, () => $("exNote").textContent = U.copyBlocked); }
+
+/* ---------- tables ---------- */
+function openTables(){
+  const db = freshDb(); $("tablesH").textContent = U.tablesH;
+  $("tablesBody").innerHTML = CFG.schema.tables.map(t => { const r = db.exec(`SELECT * FROM ${t.name}`)[0];
+    return `<div class="dt"><h4>${t.name}<span>${U.rows(r.values.length)}</span></h4>${tableHtml(r)}</div>`; }).join("");
+  db.close(); $("tables").showModal();
+}
+$("openTables").onclick = openTables;
+$("tablesClose").onclick = () => $("tables").close();
+$("tables").addEventListener("click", e => { if (e.target === $("tables")) $("tables").close(); });
+
+/* ---------- boot ---------- */
+if (typeof initSqlJs !== "function") $("main").innerHTML = `<div class="err">${U.engFail}</div>`;
+else initSqlJs().then(s => { SQL = s;
+  if (!S || !S.started || !S.plan) return startScreen();
+  if (S.finished) return results();
+  part(); clock();
+}).catch(() => { $("main").innerHTML = `<div class="err">${U.engFail}</div>`; });
+/* a second tab must not become a way back: follow whatever the other tab saved */
+addEventListener("storage", e => { if (e.key !== KEY || !SQL) return; const n = load(); if (!n || !n.started) return;
+  const moved = !S || !S.started || n.started !== S.started || n.pos !== S.pos || (n.finished && !S.finished); S = n;
+  if (!moved) return; if (S.finished){ clearInterval(clockT); results(); } else { part(); clock(); } });
+</script>
+<script src="../../nav.js?v=19825231" defer></script>
+</body>
+</html>

@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "44799eac6e";
+const VERSION = "e5ce2bb771";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -207,6 +207,8 @@ const CORE = [
 "sql/summary/djinn.html",
 "sql/summary/exam-hu.html",
 "sql/summary/exam.html",
+"sql/summary/exam2-hu.html",
+"sql/summary/exam2.html",
 "sql/summary/final-hu.html",
 "sql/summary/final.html",
 "sql/summary/practice-hu.html",
