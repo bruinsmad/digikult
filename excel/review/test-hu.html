@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Excel-dolgozat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../sheet.css">
+<style>
+/* Excel test: one part at a time, never back. Each student gets one random variant of every part, the quick parts in a random order,
+   the three worksheets at the end. Calm page: a header with the name and progress; the part below. */
+
+:root{--bg:#f2f3ee;--card:#fff;--ink:#1d2622;--muted:#5f6b65;--line:#dfe2d8;--accent:#107c41;--accent-2:#e3f1e8;
+  --warn:#9a5b00;--warn-bg:#fdf1d8;--bad:#a3243b;--bad-bg:#fbe5e8;
+  --f-body:"Atkinson Hyperlegible",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+a{color:inherit}
+:focus-visible:not(.xl-wrap){outline:3px solid #f0b429;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+code{font-family:var(--f-mono);background:#eef0ea;padding:1px 5px;border-radius:4px;font-size:.92em;white-space:nowrap}
+.topline{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left));font-size:14px;color:var(--muted)}
+.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline;color:var(--ink)}
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{margin:0;font:700 17px var(--f-body);color:var(--accent)}
+.bar .who{color:var(--muted);font-size:14px}
+.bar .grow{flex:1}
+.prog{display:flex;gap:4px;align-items:center}
+.prog i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.done{background:var(--accent)}
+.prog i.cur{background:#f0b429}
+.prog span{font:700 13px var(--f-mono);color:var(--muted);margin-left:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:10px 18px;font:700 16px var(--f-body);background:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px #bcd9c7}
+.btn.warn{background:#c26a00}
+main{max-width:900px;margin:0 auto;padding:18px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.card h2{margin:0 0 6px;font:700 28px/1.2 var(--f-body)}
+.kicker{font:700 12.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rules{padding-left:22px;margin:12px 0 16px}
+.rules li{margin:5px 0}
+label.nm{display:block;font-weight:700;margin:12px 0 6px}
+input.nm{width:100%;max-width:380px;font:inherit;padding:10px 12px;border:1.5px solid #c4c9bc;border-radius:8px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.facts div{background:var(--accent-2);border-radius:10px;padding:8px 12px;font-size:14px}
+.facts b{display:block;font-size:20px;color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.phead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pno{font:700 14px var(--f-mono);color:var(--muted)}
+.ptitle{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-2);border-radius:999px;padding:2px 10px}
+.ppts{margin-left:auto;font:700 14px var(--f-body);color:var(--muted)}
+.qtext{font:700 19px/1.5 var(--f-body);margin:10px 0 14px}
+.qtext .sub{display:block;font-weight:400;font-size:15.5px;color:var(--muted);margin-top:2px}
+.qtext p{margin:0 0 8px}
+ol.task{margin:6px 0 0;padding-left:24px;font-weight:400;font-size:17px}
+ol.task li{margin:6px 0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt:hover{border-color:#a9cdb7}
+.opt input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-2)}
+.opt code{font-size:15.5px}
+.num input{font:700 20px var(--f-mono);width:170px;padding:8px 12px;border:1.5px solid #c4c9bc;border-radius:8px}
+/* a small read-only worksheet picture for the question */
+.ms{margin:0 0 16px;max-width:100%;overflow-x:auto}
+.ms-in{display:inline-block;border:2px solid var(--ink);border-radius:4px;background:#fff;min-width:0}
+.mbar{display:flex;align-items:stretch;border-bottom:1px solid #d6d6d0;background:#fafaf7;font:15px var(--f-mono)}
+.mbar .nb{width:56px;display:grid;place-items:center;font-weight:700;border-right:1px solid #d6d6d0;padding:5px 4px}
+.mbar .fx{width:32px;display:grid;place-items:center;font:italic 700 15px Georgia,serif;color:#7b847f;border-right:1px solid #d6d6d0}
+.mbar .fm{padding:5px 10px;white-space:nowrap}
+table.mini{border-collapse:collapse;font:15px var(--f-body)}
+table.mini th{background:#efefea;color:#5d6762;font:600 13px var(--f-mono);border:1px solid #d6d6d0;padding:2px 6px;min-width:30px}
+table.mini td{border:1px solid #e1e1db;padding:3px 9px;min-width:54px;height:28px;white-space:nowrap}
+table.mini td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.mini td.h{font-weight:700;background:#e3f1e8}
+table.mini td.q{background:#fff4c2;text-align:center;font-weight:700;color:#8a6a00}
+table.mini td.at{outline:2.5px solid var(--accent);outline-offset:-2px}
+/* the live worksheet */
+.wsbox{margin-top:4px;max-width:100%;overflow-x:auto;padding-bottom:4px}
+.wsbox .xl{width:fit-content;max-width:100%}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.foot .grow{flex:1}
+.foot #next{margin-left:auto}
+.foot .warnline{color:var(--warn);font-weight:700;font-size:14px}
+.result .big{font:700 clamp(46px,9vw,72px)/1 var(--f-body);color:var(--accent);text-align:center;margin-top:8px}
+.result .mark{text-align:center;font:700 22px var(--f-body);color:var(--ink);margin-top:10px}
+.result .sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.export h3{font:700 18px var(--f-body);margin:16px 0 6px}
+.export ol{padding-left:22px;margin:6px 0 12px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:14px}
+@media (max-width:600px){ .card{padding:16px} .bar-in{gap:8px;flex-wrap:nowrap} .bar h1{font-size:15px} .bar .who,.prog i{display:none} .qtext{font-size:17.5px} }
+</style>
+</head>
+<body>
+<div class="topline"><span class="crumb"><a href="../../index.html#excel">Táblázatkezelés – Excel</a> › <a href="../../index.html#excel-review">Összefoglalás</a></span></div>
+<div class="bar" id="bar" hidden><div class="bar-in">
+  <h1 id="barTitle"></h1><span class="who" id="who"></span><span class="grow"></span><span class="prog" id="prog"></span>
+</div></div>
+<main id="main"></main>
+<script src="../sheet.js"></script>
+<script>
+const CFG = {"key": "excel-test-hu-v1", "minutes": 40, "reportTitle": "Excel-dolgozat (8. évfolyam)", "filePrefix": "excel-dolgozat", "sections": [{"id": "range", "title": "Cellák és tartományok", "pts": 1, "variants": [{"type": "num", "q": "Hány cellából áll a <code>B2:D5</code> tartomány?", "ok": 12, "id": "range1"}, {"type": "num", "q": "Hány cellából áll az <code>A3:C7</code> tartomány?", "ok": 15, "id": "range2"}, {"type": "num", "q": "Hány cellából áll a <code>C2:C9</code> tartomány?", "ok": 8, "id": "range3"}, {"type": "num", "q": "Hány cellából áll a <code>B4:E6</code> tartomány?", "ok": 12, "id": "range4"}, {"type": "num", "q": "Hány cellából áll a <code>D2:F8</code> tartomány?", "ok": 21, "id": "range5"}, {"type": "num", "q": "Hány cellából áll a <code>B3:B12</code> tartomány?", "ok": 10, "id": "range6"}, {"type": "num", "q": "Hány cellából áll a <code>C5:F6</code> tartomány?", "ok": 8, "id": "range7"}, {"type": "num", "q": "Hány cellából áll az <code>A2:E4</code> tartomány?", "ok": 15, "id": "range8"}]}, {"id": "ops", "title": "Képletek műveletekkel", "pts": 2, "variants": [{"type": "num", "q": "Mit ír ki az E2 cella?", "sheet": {"cols": 5, "rows": 2, "cells": {"A1": "Termék", "B1": "Ár (Ft)", "C1": "Darab", "D1": "Kedvezmény (Ft)", "E1": "Fizetendő (Ft)", "A2": "pogácsa", "B2": 180, "C2": 4, "D2": 100}, "at": "E2", "f": "=B2*C2-D2"}, "id": "ops1", "ok": 620}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 2, "cells": {"A1": "Név", "B1": "1. dolgozat", "C1": "2. dolgozat", "D1": "Átlag", "A2": "Bence", "B2": 34, "C2": 41}, "at": "D2", "f": "=(B2+C2)/2"}, "id": "ops2", "ok": 37.5}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 2, "cells": {"A1": "Név", "B1": "Alappont", "C1": "Bónusz", "D1": "Összesen", "A2": "Lili", "B2": 12, "C2": 3}, "at": "D2", "f": "=B2+C2*2"}, "id": "ops3", "ok": 18}, {"type": "num", "q": "Mit ír ki az E2 cella?", "sheet": {"cols": 5, "rows": 2, "cells": {"A1": "Jegy", "B1": "Ár (Ft)", "C1": "Kedvezmény (Ft)", "D1": "Darab", "E1": "Fizetendő (Ft)", "A2": "mozijegy", "B2": 1500, "C2": 300, "D2": 3}, "at": "E2", "f": "=(B2-C2)*D2"}, "id": "ops4", "ok": 3600}, {"type": "num", "q": "Mit ír ki az E2 cella?", "sheet": {"cols": 5, "rows": 2, "cells": {"A1": "Rendelés", "B1": "Pizza (Ft)", "C1": "Fő", "D1": "Üdítő (Ft)", "E1": "Egy főre (Ft)", "A2": "péntek", "B2": 3200, "C2": 4, "D2": 250}, "at": "E2", "f": "=B2/C2+D2"}, "id": "ops5", "ok": 1050}, {"type": "num", "q": "Mit ír ki az F2 cella?", "sheet": {"cols": 6, "rows": 2, "cells": {"A1": "Termék", "B1": "Füzet (db)", "C1": "Füzet ára (Ft)", "D1": "Toll (db)", "E1": "Toll ára (Ft)", "F1": "Fizetendő (Ft)", "A2": "iskolakezdés", "B2": 3, "C2": 250, "D2": 2, "E2": 180}, "at": "F2", "f": "=B2*C2+D2*E2"}, "id": "ops6", "ok": 1110}, {"type": "num", "q": "Mit ír ki az E2 cella?", "sheet": {"cols": 5, "rows": 2, "cells": {"A1": "Név", "B1": "Hétfő", "C1": "Szerda", "D1": "Péntek", "E1": "Átlag", "A2": "Máté", "B2": 4, "C2": 5, "D2": 3}, "at": "E2", "f": "=(B2+C2+D2)/3"}, "id": "ops7", "ok": 4}, {"type": "num", "q": "Mit ír ki az E2 cella?", "sheet": {"cols": 5, "rows": 2, "cells": {"A1": "Hónap", "B1": "Megtakarítás (Ft)", "C1": "Heti költés (Ft)", "D1": "Hetek", "E1": "Marad (Ft)", "A2": "december", "B2": 10000, "C2": 1500, "D2": 4}, "at": "E2", "f": "=B2-C2*D2"}, "id": "ops8", "ok": 4000}]}, {"id": "fill", "title": "A kitöltőjel", "pts": 2, "variants": [{"type": "mc", "q": "A D2 cellában ez a képlet van: <code>=B2*C2</code>. A kitöltőjellel lehúzod a D6-ig. Mi lesz a D5 cella képlete?", "opts": ["<code>=B5*C5</code>", "<code>=B2*C2</code>", "<code>=B6*C6</code>", "<code>=B5*C2</code>"], "ok": 0, "id": "fill1"}, {"type": "mc", "q": "A B8 cellában ez a képlet van: <code>=SZUM(B2:B7)</code>. A kitöltőjellel jobbra húzod az E8-ig. Mi lesz a D8 cella képlete?", "opts": ["<code>=SZUM(D2:D7)</code>", "<code>=SZUM(B2:B7)</code>", "<code>=SZUM(D2:D8)</code>", "<code>=SZUM(B4:B9)</code>"], "ok": 0, "id": "fill2"}, {"type": "mc", "q": "Az E3 cellában ez a képlet van: <code>=C3-D3</code>. A kitöltőjellel lehúzod az E9-ig. Mi lesz az E7 cella képlete?", "opts": ["<code>=C7-D7</code>", "<code>=C3-D3</code>", "<code>=C7-D3</code>", "<code>=C8-D8</code>"], "ok": 0, "id": "fill3"}, {"type": "mc", "q": "A C10 cellában ez a képlet van: <code>=ÁTLAG(C2:C9)</code>. A kitöltőjellel jobbra húzod az F10-ig. Mi lesz az E10 cella képlete?", "opts": ["<code>=ÁTLAG(E2:E9)</code>", "<code>=ÁTLAG(C2:C9)</code>", "<code>=ÁTLAG(E2:E10)</code>", "<code>=ÁTLAG(C4:C11)</code>"], "ok": 0, "id": "fill4"}, {"type": "mc", "q": "Az F2 cellában ez a képlet van: <code>=HA(E2&gt;=10;\"arany\";\"ezüst\")</code>. A kitöltőjellel lehúzod az F15-ig. Mi lesz az F11 cella képlete?", "opts": ["<code>=HA(E11&gt;=10;\"arany\";\"ezüst\")</code>", "<code>=HA(E2&gt;=10;\"arany\";\"ezüst\")</code>", "<code>=HA(E11&gt;=19;\"arany\";\"ezüst\")</code>", "<code>=HA(F11&gt;=10;\"arany\";\"ezüst\")</code>"], "ok": 0, "id": "fill5"}, {"type": "mc", "q": "A D2 cellában ez a képlet van: <code>=KEREKÍTÉS(ÁTLAG(A2:C2);1)</code>. A kitöltőjellel lehúzod a D8-ig. Mi lesz a D4 cella képlete?", "opts": ["<code>=KEREKÍTÉS(ÁTLAG(A4:C4);1)</code>", "<code>=KEREKÍTÉS(ÁTLAG(A4:C4);3)</code>", "<code>=KEREKÍTÉS(ÁTLAG(A2:C2);1)</code>", "<code>=KEREKÍTÉS(ÁTLAG(A4:C6);1)</code>"], "ok": 0, "id": "fill6"}, {"type": "mc", "q": "A B6 cellában ez a képlet van: <code>=B2+B3+B4+B5</code>. A kitöltőjellel jobbra húzod a D6-ig. Mi lesz a C6 cella képlete?", "opts": ["<code>=C2+C3+C4+C5</code>", "<code>=B2+B3+B4+B5</code>", "<code>=C3+C4+C5+C6</code>", "<code>=B3+B4+B5+B6</code>"], "ok": 0, "id": "fill7"}, {"type": "mc", "q": "A D3 cellában ez a képlet van: <code>=C3*500</code>. A kitöltőjellel lehúzod a D10-ig. Mi lesz a D8 cella képlete?", "opts": ["<code>=C8*500</code>", "<code>=C3*500</code>", "<code>=C8*505</code>", "<code>=D8*500</code>"], "ok": 0, "id": "fill8"}]}, {"id": "fn", "title": "Melyik függvény?", "pts": 1, "variants": [{"type": "mc", "q": "Melyik függvény számolja meg, hány cellában van <b>szám</b> egy tartományban?", "opts": ["<code>DARAB</code>", "<code>SZUM</code>", "<code>ÁTLAG</code>", "<code>KEREKÍTÉS</code>"], "ok": 0, "id": "fn1"}, {"type": "mc", "q": "Melyik függvény adja meg egy tartomány <b>legnagyobb</b> számát?", "opts": ["<code>MAX</code>", "<code>MIN</code>", "<code>SZUM</code>", "<code>DARAB</code>"], "ok": 0, "id": "fn2"}, {"type": "mc", "q": "Melyik függvény adja meg egy tartomány <b>legkisebb</b> számát?", "opts": ["<code>MIN</code>", "<code>MAX</code>", "<code>DARAB</code>", "<code>ÁTLAG</code>"], "ok": 0, "id": "fn3"}, {"type": "mc", "q": "Melyik függvény <b>adja össze</b> egy tartomány számait?", "opts": ["<code>SZUM</code>", "<code>DARAB</code>", "<code>ÁTLAG</code>", "<code>MAX</code>"], "ok": 0, "id": "fn4"}, {"type": "mc", "q": "Melyik függvény számolja ki egy tartomány számainak az <b>átlagát</b>?", "opts": ["<code>ÁTLAG</code>", "<code>SZUM</code>", "<code>KEREKÍTÉS</code>", "<code>DARAB</code>"], "ok": 0, "id": "fn5"}, {"type": "mc", "q": "Melyik függvénnyel számolod meg, hány cellában szerepel az <b>„igen”</b> szó?", "opts": ["<code>DARABTELI</code>", "<code>DARAB</code>", "<code>HA</code>", "<code>SZUM</code>"], "ok": 0, "id": "fn6"}, {"type": "mc", "q": "Melyik függvény <b>dönt</b> egy feltétel alapján: ha igaz, az egyiket írja ki, ha hamis, a másikat?", "opts": ["<code>HA</code>", "<code>DARABTELI</code>", "<code>KEREKÍTÉS</code>", "<code>MAX</code>"], "ok": 0, "id": "fn7"}, {"type": "mc", "q": "Egy átlag sok tizedesjeggyel jött ki. Melyik függvénnyel írathatod ki <b>egy tizedesjegyre</b>?", "opts": ["<code>KEREKÍTÉS</code>", "<code>ÁTLAG</code>", "<code>DARAB</code>", "<code>MIN</code>"], "ok": 0, "id": "fn8"}]}, {"id": "basic", "title": "Függvények: mit ír ki?", "pts": 2, "variants": [{"type": "num", "q": "Mit ír ki a B8 cella? <span class=sub>(Ahol üres a cella, aznap nem volt kakaóárusítás.)</span>", "sheet": {"cols": 2, "rows": 8, "cells": {"B1": "Kakaó (doboz)", "A2": "hétfő", "B2": 12, "A3": "kedd", "A4": "szerda", "B4": 9, "A5": "csütörtök", "B5": 15, "A6": "péntek", "A8": "Átlag"}, "w": [90, 140], "at": "B8", "f": "=ÁTLAG(B2:B6)"}, "id": "basic1", "ok": 12}, {"type": "num", "q": "Mit ír ki a B8 cella? <span class=sub>(Ahol üres a cella, azon a héten nem volt gyűjtés.)</span>", "sheet": {"cols": 2, "rows": 8, "cells": {"B1": "Gyűjtött kupak (kg)", "A2": "1. hét", "B2": 4, "A3": "2. hét", "A4": "3. hét", "B4": 7, "A5": "4. hét", "B5": 3, "A6": "5. hét", "B6": 6, "A8": "Darab"}, "w": [90, 140], "at": "B8", "f": "=DARAB(B2:B6)"}, "id": "basic2", "ok": 4}, {"type": "num", "q": "Mit ír ki a B9 cella?", "sheet": {"cols": 2, "rows": 9, "cells": {"B1": "Futás (km)", "A2": "Anna", "B2": 3, "A3": "Bálint", "B3": "beteg", "A4": "Csenge", "B4": 5, "A5": "Dani", "B5": 4, "A6": "Emma", "B6": "beteg", "A7": "Feri", "B7": 6, "A9": "Darab"}, "w": [90, 140], "at": "B9", "f": "=DARAB(B2:B7)"}, "id": "basic3", "ok": 4}, {"type": "num", "q": "Mit ír ki a B8 cella?", "sheet": {"cols": 2, "rows": 8, "cells": {"B1": "Pontszám", "A2": "Gergő", "B2": 17, "A3": "Hanna", "B3": 23, "A4": "Ivó", "B4": "hiányzott", "A5": "Jázmin", "B5": 20, "A6": "Kata", "B6": 15, "A8": "Átlag"}, "w": [90, 140], "at": "B8", "f": "=ÁTLAG(B2:B6)"}, "id": "basic4", "ok": 18.75}, {"type": "num", "q": "Mit ír ki a B9 cella? <span class=sub>(Ahol üres a cella, aznap nem volt sütivásár.)</span>", "sheet": {"cols": 2, "rows": 9, "cells": {"B1": "Eladott sütik (db)", "A2": "hétfő", "B2": 8, "A3": "kedd", "A4": "szerda", "B4": 5, "A5": "csütörtök", "B5": 11, "A6": "péntek", "A7": "szombat", "B7": 7, "A9": "Legkisebb"}, "w": [90, 140], "at": "B9", "f": "=MIN(B2:B7)"}, "id": "basic5", "ok": 5}, {"type": "num", "q": "Mit ír ki a B8 cella?", "sheet": {"cols": 2, "rows": 8, "cells": {"B1": "Bevétel (Ft)", "A2": "1. nap", "B2": 250, "A3": "2. nap", "B3": 400, "A4": "3. nap", "B4": "nincs adat", "A5": "4. nap", "B5": 150, "A6": "5. nap", "B6": 300, "A8": "Összesen"}, "w": [90, 140], "at": "B8", "f": "=SZUM(B2:B6)"}, "id": "basic6", "ok": 1100}, {"type": "num", "q": "Mit ír ki a B9 cella? <span class=sub>(Szerdán nem mértek.)</span>", "sheet": {"cols": 2, "rows": 9, "cells": {"B1": "Hőmérséklet (°C)", "A2": "hétfő", "B2": -3, "A3": "kedd", "B3": 2, "A4": "szerda", "A5": "csütörtök", "B5": 5, "A6": "péntek", "B6": -1, "A7": "szombat", "B7": 4, "A9": "Legkisebb"}, "w": [90, 140], "at": "B9", "f": "=MIN(B2:B7)"}, "id": "basic7", "ok": -3}, {"type": "num", "q": "Mit ír ki a B9 cella? <span class=sub>(Ahol üres a cella, aznap nem olvasott.)</span>", "sheet": {"cols": 2, "rows": 9, "cells": {"B1": "Olvasás (óra)", "A2": "hétfő", "B2": 6, "A3": "kedd", "A4": "szerda", "B4": 4, "A5": "csütörtök", "A6": "péntek", "B6": 8, "A7": "szombat", "B7": 2, "A9": "Átlag"}, "w": [90, 140], "at": "B9", "f": "=ÁTLAG(B2:B7)"}, "id": "basic8", "ok": 5}]}, {"id": "round", "title": "Kerekítés", "pts": 1, "variants": [{"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 7.456}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;1)"}, "id": "round1", "ok": 7.5}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 3.14159}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;2)"}, "id": "round2", "ok": 3.14}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 12.5}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;0)"}, "id": "round3", "ok": 13}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 8.349}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;1)"}, "id": "round4", "ok": 8.3}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 5.96}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;1)"}, "id": "round5", "ok": 6}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 19.95}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;0)"}, "id": "round6", "ok": 20}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 6.0499}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;2)"}, "id": "round7", "ok": 6.05}, {"type": "num", "q": "Mit ír ki a C2 cella?", "sheet": {"cols": 3, "rows": 2, "cells": {"B1": "Szám", "C1": "Kerekítve", "B2": 2.36}, "w": [40, 90, 110], "at": "C2", "f": "=KEREKÍTÉS(B2;0)"}, "id": "round8", "ok": 2}]}, {"id": "err", "title": "Hibaüzenetek", "pts": 2, "variants": [{"type": "mc", "q": "A C9 cellában ez a képlet van: <code>=SUM(C2:C8)</code>. Az Excel ezt írja ki: <b>#NÉV?</b>. Mi a hiba oka?", "opts": ["A függvény angol nevét írták be. Magyarul SZUM kell.", "A tartományban üres cellák is vannak.", "A képlet nullával oszt.", "A tartomány túl kicsi."], "ok": 0, "id": "err1"}, {"type": "mc", "q": "A B8 cellában ez a képlet van: <code>=ATLAG(B2:B7)</code>. Az Excel ezt írja ki: <b>#NÉV?</b>. Mi a hiba oka?", "opts": ["Lemaradt az ékezet: a függvény neve ÁTLAG.", "Az átlagot nem lehet tartományból számolni.", "A B2:B7 tartományban szöveg is van.", "Hiányzik a pontosvessző."], "ok": 0, "id": "err2"}, {"type": "mc", "q": "A D2 cellában ez a képlet van: <code>=HA(C2&gt;=50;átment;javítás)</code>. Az Excel ezt írja ki: <b>#NÉV?</b>. Mi a hiba oka?", "opts": ["A szövegek nincsenek idézőjelben.", "A >= helyett > kellene.", "A feltételnek a végén kellene lennie.", "A HA függvény csak számot írhat ki."], "ok": 0, "id": "err3"}, {"type": "mc", "q": "A D2 cellában ez a képlet van: <code>=B2/C2</code>. A C2 cella üres. Az Excel ezt írja ki: <b>#ZÉRÓOSZTÓ!</b>. Mi a hiba oka?", "opts": ["Üres cellával (vagyis nullával) oszt, ezt nem lehet.", "Elírták a függvény nevét.", "Hiányzik egy zárójel.", "A B2-ben szöveg van."], "ok": 0, "id": "err4"}, {"type": "mc", "q": "A C2 cellában ez a képlet van: <code>=A2*2</code>. Az A2 cellában ez áll: Bence. Az Excel ezt írja ki: <b>#ÉRTÉK!</b>. Mi a hiba oka?", "opts": ["Szöveget próbál szorozni.", "Nullával oszt.", "Elírták a függvény nevét.", "Az A2 cella üres."], "ok": 0, "id": "err5"}, {"type": "mc", "q": "Mit jelent a <b>#ZÉRÓOSZTÓ!</b> hibaüzenet?", "opts": ["A képlet nullával vagy üres cellával próbál osztani.", "Az Excel nem ismeri a függvény nevét.", "A képlet szöveget próbál szorozni.", "Az eredmény nem fér el a cellában."], "ok": 0, "id": "err6"}, {"type": "mc", "q": "A B10 cellában ez a képlet van: <code>=KEREKITES(B9;1)</code>. Az Excel ezt írja ki: <b>#NÉV?</b>. Mi a hiba oka?", "opts": ["Lemaradtak az ékezetek: a függvény neve KEREKÍTÉS.", "A B9 cellában túl sok a tizedesjegy.", "Nullára kellene kerekíteni.", "A pontosvessző helyett vessző kell."], "ok": 0, "id": "err7"}, {"type": "mc", "q": "Mit jelent a <b>#NÉV?</b> hibaüzenet?", "opts": ["Az Excel nem ismer fel egy szót: például elírt függvénynevet vagy idézőjel nélküli szöveget.", "A képlet nullával oszt.", "Egy cellában túl hosszú a név.", "A képlet üres cellára hivatkozik."], "ok": 0, "id": "err8"}]}, {"id": "cmp", "title": "Igaz vagy hamis?", "pts": 2, "variants": [{"type": "multi", "q": "A B2 cellában ez áll: <b>50</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2&gt;=50</code>", "<code>=B2&gt;50</code>", "<code>=B2&lt;&gt;50</code>", "<code>=B2&lt;=50</code>", "<code>=B2=50</code>", "<code>=B2&lt;50</code>"], "ok": [0, 3, 4], "id": "cmp1"}, {"type": "multi", "q": "A B2 cellában ez áll: <b>72</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2&gt;80</code>", "<code>=B2&lt;80</code>", "<code>=B2&gt;=72</code>", "<code>=B2&lt;&gt;72</code>", "<code>=B2&lt;=70</code>", "<code>=B2&gt;70</code>"], "ok": [1, 2, 5], "id": "cmp2"}, {"type": "multi", "q": "A B2 cellában ez áll: <b>15</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2&gt;15</code>", "<code>=B2&gt;=15</code>", "<code>=B2&lt;&gt;10</code>", "<code>=B2&lt;15</code>", "<code>=B2=15</code>", "<code>=B2&lt;=14</code>"], "ok": [1, 2, 4], "id": "cmp3"}, {"type": "multi", "q": "A B2 cellában ez áll: <b>9</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2&gt;=10</code>", "<code>=B2&lt;10</code>", "<code>=B2&lt;&gt;9</code>", "<code>=B2&lt;=9</code>", "<code>=B2&gt;9</code>", "<code>=B2=10</code>"], "ok": [1, 3], "id": "cmp4"}, {"type": "multi", "q": "A B2 cellában ez áll: <b>vega</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2=\"vega\"</code>", "<code>=B2=\"hús\"</code>", "<code>=B2&lt;&gt;\"vega\"</code>", "<code>=B2&lt;&gt;\"hús\"</code>", "<code>=B2=\"Vega\"</code>", "<code>=B2=\"vegán\"</code>"], "ok": [0, 3, 4], "id": "cmp5"}, {"type": "multi", "q": "A B2 cellában ez áll: <b>100</b>. Melyik képletek eredménye <b>IGAZ</b>? Jelöld be az összeset!", "opts": ["<code>=B2&lt;100</code>", "<code>=B2&lt;=100</code>", "<code>=B2&gt;99</code>", "<code>=B2&lt;&gt;100</code>", "<code>=B2&gt;=101</code>", "<code>=B2=100</code>"], "ok": [1, 2, 5], "id": "cmp6"}]}, {"id": "ha", "title": "A HA függvény", "pts": 2, "variants": [{"type": "num", "q": "A C2 cellában ez a képlet van, és a kitöltőjellel lehúzták a C8-ig. Hány cellában lesz <b>„arany”</b> a C2:C8 tartományban?", "sheet": {"cols": 3, "rows": 8, "cells": {"A1": "Név", "B1": "Futás (km)", "C1": "Oklevél", "A2": "Anna", "B2": 11, "A3": "Bálint", "B3": 9, "A4": "Csenge", "B4": 10, "A5": "Dani", "B5": 17, "A6": "Emma", "B6": 5, "A7": "Feri", "B7": 13, "A8": "Gréta", "B8": 8}, "at": "C2", "f": "=HA(B2>=10;\"arany\";\"ezüst\")", "fill": "C2:C8"}, "id": "ha1", "ok": 4}, {"type": "num", "q": "A C2 cellában ez a képlet van, és a kitöltőjellel lehúzták a C7-ig. Hány cellában lesz <b>„átment”</b> a C2:C7 tartományban?", "sheet": {"cols": 3, "rows": 7, "cells": {"A1": "Név", "B1": "Pontszám", "C1": "Eredmény", "A2": "Hanna", "B2": 72, "A3": "Ivó", "B3": 50, "A4": "Jázmin", "B4": 49, "A5": "Kristóf", "B5": 88, "A6": "Luca", "B6": 51, "A7": "Márk", "B7": 30}, "at": "C2", "f": "=HA(B2>50;\"átment\";\"javítás\")", "fill": "C2:C7"}, "id": "ha2", "ok": 3}, {"type": "num", "q": "A C2 cellában ez a képlet van, és a kitöltőjellel lehúzták a C7-ig. Hány cellában lesz <b>„rendben”</b> a C2:C7 tartományban?", "sheet": {"cols": 3, "rows": 7, "cells": {"A1": "Név", "B1": "Befizette?", "C1": "Állapot", "A2": "Nóra", "B2": "igen", "A3": "Olivér", "B3": "nem", "A4": "Panna", "B4": "Igen", "A5": "Rajmund", "B5": "igen", "A6": "Sára", "B6": "nem", "A7": "Tamás"}, "at": "C2", "f": "=HA(B2=\"igen\";\"rendben\";\"tartozik\")", "fill": "C2:C7"}, "id": "ha3", "ok": 3}, {"type": "num", "q": "A C2 cellában ez a képlet van, és a kitöltőjellel lehúzták a C8-ig. Hány cellában lesz <b>„elég”</b> a C2:C8 tartományban?", "sheet": {"cols": 3, "rows": 8, "cells": {"A1": "Nap", "B1": "Eladott (db)", "C1": "Értékelés", "A2": "hétfő", "B2": 3, "A3": "kedd", "B3": 5, "A4": "szerda", "B4": 8, "A5": "csütörtök", "B5": 4, "A6": "péntek", "B6": 5, "A7": "szombat", "B7": 1, "A8": "vasárnap", "B8": 6}, "at": "C2", "f": "=HA(B2<5;\"kevés\";\"elég\")", "fill": "C2:C8"}, "id": "ha4", "ok": 4}, {"type": "num", "q": "A C2 cellában ez a képlet van, és a kitöltőjellel lehúzták a C7-ig. Hány cellában lesz <b>„gyerekjegy”</b> a C2:C7 tartományban?", "sheet": {"cols": 3, "rows": 7, "cells": {"A1": "Név", "B1": "Életkor", "C1": "Jegy", "A2": "Ubul", "B2": 11, "A3": "Vera", "B3": 12, "A4": "Zalán", "B4": 14, "A5": "Ábel", "B5": 9, "A6": "Bori", "B6": 13, "A7": "Csaba", "B7": 12}, "at": "C2", "f": "=HA(B2<=12;\"gyerekjegy\";\"felnőttjegy\")", "fill": "C2:C7"}, "id": "ha5", "ok": 4}, {"type": "num", "q": "A D2 cellában ez a képlet van, és a kitöltőjellel lehúzták a D7-ig. Hány cellában lesz <b>„kész”</b> a D2:D7 tartományban?", "sheet": {"cols": 4, "rows": 7, "cells": {"A1": "Név", "B1": "Cél (db)", "C1": "Kész (db)", "D1": "Állapot", "A2": "Dóra", "B2": 5, "C2": 5, "A3": "Endre", "B3": 4, "C3": 6, "A4": "Fanni", "B4": 6, "C4": 3, "A5": "Gábor", "B5": 3, "C5": 3, "A6": "Hédi", "B6": 7, "C6": 6, "A7": "Igor", "B7": 2, "C7": 8}, "at": "D2", "f": "=HA(C2>=B2;\"kész\";\"még nem\")", "fill": "D2:D7"}, "id": "ha6", "ok": 4}]}, {"id": "habuild", "title": "HA-képlet összerakása", "pts": 2, "variants": [{"type": "mc", "q": "A képlet feladata: ha a C2 cellában lévő pontszám <b>legalább 50</b>, írja ki: „átment”, különben ezt: „javítás”. Melyik képlet jó?", "opts": ["<code>=HA(C2&gt;=50;\"átment\";\"javítás\")</code>", "<code>=HA(C2&gt;50;\"átment\";\"javítás\")</code>", "<code>=HA(C2&gt;=50;\"javítás\";\"átment\")</code>", "<code>=HA(C2&gt;=50;átment;javítás)</code>"], "ok": 0, "id": "habuild1"}, {"type": "mc", "q": "A képlet feladata: ha a B2 cellában lévő életkor <b>kevesebb, mint 14</b>, írja ki: „gyerek”, különben ezt: „felnőtt”. Melyik képlet jó?", "opts": ["<code>=HA(B2&lt;14;\"gyerek\";\"felnőtt\")</code>", "<code>=HA(B2&lt;=14;\"gyerek\";\"felnőtt\")</code>", "<code>=HA(B2&lt;14;\"felnőtt\";\"gyerek\")</code>", "<code>=HA(B2&lt;14;gyerek;felnőtt)</code>"], "ok": 0, "id": "habuild2"}, {"type": "mc", "q": "A képlet feladata: ha a C2 cellában az áll, hogy <b>„vega”</b>, a menü ára 1500 legyen, különben 1800. Melyik képlet jó?", "opts": ["<code>=HA(C2=\"vega\";1500;1800)</code>", "<code>=HA(C2=vega;1500;1800)</code>", "<code>=HA(C2=\"vega\";1800;1500)</code>", "<code>=HA(C2=\"vega\",1500,1800)</code>"], "ok": 0, "id": "habuild3"}, {"type": "mc", "q": "A képlet feladata: ha a B2 cellában lévő hiányzások száma <b>legfeljebb 3</b>, írja ki: „rendben”, különben ezt: „sok”. Melyik képlet jó?", "opts": ["<code>=HA(B2&lt;=3;\"rendben\";\"sok\")</code>", "<code>=HA(B2&lt;3;\"rendben\";\"sok\")</code>", "<code>=HA(B2&lt;=3;\"sok\";\"rendben\")</code>", "<code>=HA(B2&lt;=3,\"rendben\",\"sok\")</code>"], "ok": 0, "id": "habuild4"}, {"type": "mc", "q": "A képlet feladata: ha a D2 cellában lévő pontszám <b>több, mint 15</b>, írja ki: „döntős”, különben ezt: „kiesett”. Melyik képlet jó?", "opts": ["<code>=HA(D2&gt;15;\"döntős\";\"kiesett\")</code>", "<code>=HA(D2&gt;=15;\"döntős\";\"kiesett\")</code>", "<code>=HA(D2&gt;15;döntős;kiesett)</code>", "<code>=HA(D2&gt;15;\"kiesett\";\"döntős\")</code>"], "ok": 0, "id": "habuild5"}, {"type": "mc", "q": "A képlet feladata: ha a C2 cellában lévő összeg <b>legalább 60 000</b>, írja ki: „Igen!”, különben ezt: „Még nem”. Melyik képlet jó?", "opts": ["<code>=HA(C2&gt;=60000;\"Igen!\";\"Még nem\")</code>", "<code>=HA(C2&gt;60000;\"Igen!\";\"Még nem\")</code>", "<code>=HA(C2&gt;=60000;\"Még nem\";\"Igen!\")</code>", "<code>=HA(C2&gt;=60000;Igen!;Még nem)</code>"], "ok": 0, "id": "habuild6"}, {"type": "mc", "q": "A képlet feladata: ha a B2 cellában az áll, hogy <b>„igen”</b>, írja ki: 500, különben ezt: 0. Melyik képlet jó?", "opts": ["<code>=HA(B2=\"igen\";500;0)</code>", "<code>=HA(B2=igen;500;0)</code>", "<code>=HA(B2=\"igen\";0;500)</code>", "<code>=HA(B2=\"igen\",500,0)</code>"], "ok": 0, "id": "habuild7"}]}, {"id": "countif", "title": "A DARABTELI függvény", "pts": 2, "variants": [{"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 9, "cells": {"A1": "Név", "B1": "Menü", "A2": "Anna", "B2": "vega", "A3": "Bálint", "B3": "hús", "A4": "Csenge", "B4": "vega", "A5": "Dani", "B5": "hús", "A6": "Emma", "B6": "hús", "A7": "Feri", "B7": "vega", "A8": "Gréta", "B8": "vega", "A9": "Hunor", "B9": "hús", "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B9;\"vega\")"}, "id": "countif1", "ok": 4}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 9, "cells": {"A1": "Név", "B1": "Pont", "A2": "Ivó", "B2": 12, "A3": "Jázmin", "B3": 18, "A4": "Kristóf", "B4": 15, "A5": "Luca", "B5": 20, "A6": "Márk", "B6": 9, "A7": "Nóra", "B7": 16, "A8": "Olivér", "B8": 15, "A9": "Panna", "B9": 22, "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B9;\">15\")"}, "id": "countif2", "ok": 4}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 9, "cells": {"A1": "Név", "B1": "Pont", "A2": "Rajmund", "B2": 12, "A3": "Sára", "B3": 18, "A4": "Tamás", "B4": 15, "A5": "Ubul", "B5": 20, "A6": "Vera", "B6": 9, "A7": "Zalán", "B7": 16, "A8": "Ábel", "B8": 15, "A9": "Bori", "B9": 22, "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B9;\">=15\")"}, "id": "countif3", "ok": 6}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 8, "cells": {"A1": "Név", "B1": "Edzések száma", "A2": "Csaba", "B2": 3, "A3": "Dóra", "B3": 2, "A4": "Endre", "B4": 3, "A5": "Fanni", "B5": 1, "A6": "Gábor", "B6": 3, "A7": "Hédi", "B7": 3, "A8": "Igor", "B8": 2, "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B8;3)"}, "id": "countif4", "ok": 4}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 9, "cells": {"A1": "Név", "B1": "Oklevél", "A2": "Anna", "B2": "arany", "A3": "Bálint", "B3": "ezüst", "A4": "Csenge", "B4": "Arany", "A5": "Dani", "B5": "ezüst", "A6": "Emma", "B6": "arany", "A7": "Feri", "B7": "bronz", "A8": "Gréta", "B8": "arany", "A9": "Hunor", "B9": "ezüst", "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B9;\"arany\")"}, "id": "countif5", "ok": 4}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 8, "cells": {"A1": "Nap", "B1": "Eladott (db)", "A2": "hétfő", "B2": 12, "A3": "kedd", "B3": 8, "A4": "szerda", "B4": 10, "A5": "csütörtök", "B5": 3, "A6": "péntek", "B6": 9, "A7": "szombat", "B7": 15, "A8": "vasárnap", "B8": 10, "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B8;\"<10\")"}, "id": "countif6", "ok": 3}, {"type": "num", "q": "Mit ír ki a D2 cella?", "sheet": {"cols": 4, "rows": 9, "cells": {"A1": "Név", "B1": "Befizette?", "A2": "Ivó", "B2": "igen", "A3": "Jázmin", "B3": "nem", "A4": "Kristóf", "A5": "Luca", "B5": "igen", "A6": "Márk", "B6": "igen", "A7": "Nóra", "B7": "nem", "A8": "Olivér", "A9": "Panna", "B9": "igen", "D1": "Darab"}, "at": "D2", "f": "=DARABTELI(B2:B9;\"igen\")"}, "id": "countif7", "ok": 4}]}, {"id": "ws1", "title": "Munkalap: képlet és kitöltőjel", "pts": 3, "sheet": true, "variants": [{"type": "xl", "q": "<p>Az uzsonnaárus bevételét kell kiszámolni. A bevétel: ár × eladott darabszám.</p><ol class=task><li>Kattints a <b>D2</b> cellára, és írd be a képletet.</li><li>A kitöltőjellel húzd le a képletet a <b>D7</b> celláig.</li></ol>", "sheet": {"cols": 4, "rows": 8, "cells": {"A1": "Termék", "B1": "Ár (Ft)", "C1": "Eladott (db)", "D1": "Bevétel (Ft)", "A2": "pogácsa", "B2": 180, "C2": 24, "A3": "kifli", "B3": 90, "C3": 31, "A4": "perec", "B4": 220, "C4": 12, "A5": "muffin", "B5": 350, "C5": 9, "A6": "kakaó", "B6": 250, "C6": 18, "A7": "alma", "B7": 60, "C7": 15}, "widths": [96, 82, 96, 104], "targets": ["D2:D7"], "styles": {"A1:D1": "head"}}, "goals": [{"range": "D2:D7", "ref": "=B2*C2", "use": [], "pts": 3, "label": "D2–D7"}], "id": "ws11", "expect": {"D2": 4320, "D3": 2790, "D4": 2640, "D5": 3150, "D6": 4500, "D7": 900}}, {"type": "xl", "q": "<p>A pontverseny összpontszámait kell kiszámolni.</p><ol class=task><li>Kattints az <b>E2</b> cellára, és írd be a képletet. Használd a <b>SZUM</b> függvényt!</li><li>A kitöltőjellel húzd le a képletet az <b>E7</b> celláig.</li></ol>", "sheet": {"cols": 5, "rows": 8, "cells": {"A1": "Név", "B1": "1. forduló", "C1": "2. forduló", "D1": "3. forduló", "E1": "Összesen", "A2": "Anna", "B2": 12, "C2": 15, "D2": 9, "A3": "Bálint", "B3": 8, "C3": 11, "D3": 14, "A4": "Csenge", "B4": 15, "C4": 15, "D4": 13, "A5": "Dani", "B5": 10, "C5": 7, "D5": 12, "A6": "Emma", "B6": 14, "C6": 12, "D6": 15, "A7": "Feri", "B7": 9, "C7": 13, "D7": 11}, "widths": [80, 84, 84, 84, 84], "targets": ["E2:E7"], "styles": {"A1:E1": "head"}}, "goals": [{"range": "E2:E7", "ref": "=SZUM(B2:D2)", "use": ["SZUM"], "pts": 3, "label": "E2–E7"}], "id": "ws12", "expect": {"E2": 36, "E3": 33, "E4": 43, "E5": 29, "E6": 41, "E7": 33}}, {"type": "xl", "q": "<p>A zsebpénzből megmaradt összeget kell kiszámolni. Ami maradt: a kapott összegből levonjuk az elköltöttet.</p><ol class=task><li>Kattints a <b>D2</b> cellára, és írd be a képletet.</li><li>A kitöltőjellel húzd le a képletet a <b>D7</b> celláig.</li></ol>", "sheet": {"cols": 4, "rows": 8, "cells": {"A1": "Hónap", "B1": "Kapott (Ft)", "C1": "Elköltött (Ft)", "D1": "Maradt (Ft)", "A2": "szeptember", "B2": 5000, "C2": 3200, "A3": "október", "B3": 5000, "C3": 4100, "A4": "november", "B4": 6000, "C4": 2500, "A5": "december", "B5": 8000, "C5": 7300, "A6": "január", "B6": 5000, "C6": 1800, "A7": "február", "B7": 5000, "C7": 4950}, "widths": [96, 96, 104, 96], "targets": ["D2:D7"], "styles": {"A1:D1": "head"}}, "goals": [{"range": "D2:D7", "ref": "=B2-C2", "use": [], "pts": 3, "label": "D2–D7"}], "id": "ws13", "expect": {"D2": 1800, "D3": 900, "D4": 3500, "D5": 700, "D6": 3200, "D7": 50}}, {"type": "xl", "q": "<p>A könyvtári kölcsönzések számát kell összesíteni osztályonként.</p><ol class=task><li>Kattints az <b>E2</b> cellára, és írd be a képletet. Használd a <b>SZUM</b> függvényt!</li><li>A kitöltőjellel húzd le a képletet az <b>E7</b> celláig.</li></ol>", "sheet": {"cols": 5, "rows": 8, "cells": {"A1": "Osztály", "B1": "Szeptember", "C1": "Október", "D1": "November", "E1": "Összesen", "A2": "5.A", "B2": 34, "C2": 41, "D2": 38, "A3": "5.B", "B3": 29, "C3": 33, "D3": 40, "A4": "6.A", "B4": 45, "C4": 39, "D4": 42, "A5": "6.B", "B5": 22, "C5": 30, "D5": 27, "A6": "7.A", "B6": 37, "C6": 35, "D6": 44, "A7": "7.B", "B7": 31, "C7": 28, "D7": 36}, "widths": [76, 90, 82, 90, 84], "targets": ["E2:E7"], "styles": {"A1:E1": "head"}}, "goals": [{"range": "E2:E7", "ref": "=SZUM(B2:D2)", "use": ["SZUM"], "pts": 3, "label": "E2–E7"}], "id": "ws14", "expect": {"E2": 113, "E3": 102, "E4": 126, "E5": 79, "E6": 116, "E7": 95}}, {"type": "xl", "q": "<p>A piaci bevásárlás árát kell kiszámolni. A fizetendő összeg: mennyiség × ár.</p><ol class=task><li>Kattints a <b>D2</b> cellára, és írd be a képletet.</li><li>A kitöltőjellel húzd le a képletet a <b>D7</b> celláig.</li></ol>", "sheet": {"cols": 4, "rows": 8, "cells": {"A1": "Gyümölcs", "B1": "Mennyiség (kg)", "C1": "Ár (Ft/kg)", "D1": "Fizetendő (Ft)", "A2": "alma", "B2": 3, "C2": 450, "A3": "körte", "B3": 2, "C3": 690, "A4": "szőlő", "B4": 1, "C4": 1290, "A5": "szilva", "B5": 4, "C5": 520, "A6": "banán", "B6": 2, "C6": 640, "A7": "narancs", "B7": 5, "C7": 580}, "widths": [84, 110, 90, 104], "targets": ["D2:D7"], "styles": {"A1:D1": "head"}}, "goals": [{"range": "D2:D7", "ref": "=B2*C2", "use": [], "pts": 3, "label": "D2–D7"}], "id": "ws15", "expect": {"D2": 1350, "D3": 1380, "D4": 1290, "D5": 2080, "D6": 1280, "D7": 2900}}, {"type": "xl", "q": "<p>Azt kell kiszámolni, hány kilométert futott egy hét alatt összesen.</p><ol class=task><li>Kattints az <b>E2</b> cellára, és írd be a képletet. Használd a <b>SZUM</b> függvényt!</li><li>A kitöltőjellel húzd le a képletet az <b>E7</b> celláig.</li></ol>", "sheet": {"cols": 5, "rows": 8, "cells": {"A1": "Név", "B1": "Hétfő (km)", "C1": "Szerda (km)", "D1": "Péntek (km)", "E1": "Összesen (km)", "A2": "Gergő", "B2": 3, "C2": 4, "D2": 5, "A3": "Hanna", "B3": 2, "C3": 3, "D3": 3, "A4": "Ivó", "B4": 5, "C4": 6, "D4": 4, "A5": "Jázmin", "B5": 4, "C5": 4, "D5": 4, "A6": "Kata", "B6": 1, "C6": 2, "D6": 3, "A7": "Lőrinc", "B7": 6, "C7": 5, "D7": 7}, "widths": [76, 84, 88, 84, 104], "targets": ["E2:E7"], "styles": {"A1:E1": "head"}}, "goals": [{"range": "E2:E7", "ref": "=SZUM(B2:D2)", "use": ["SZUM"], "pts": 3, "label": "E2–E7"}], "id": "ws16", "expect": {"E2": 12, "E3": 8, "E4": 15, "E5": 12, "E6": 6, "E7": 18}}]}, {"id": "ws2", "title": "Munkalap: összesítő függvények", "pts": 4, "sheet": true, "variants": [{"type": "xl", "q": "<p>Ahol üres a cella, aznap nem volt kakaóárusítás. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B11</b>: hány doboz kakaó fogyott összesen?</li><li><b>B12</b>: átlagosan hány doboz fogyott egy árusítási napon? Egy tizedesjegyre kerekítve.</li><li><b>B13</b>: hány doboz fogyott a legjobb napon?</li><li><b>B14</b>: hány napon volt árusítás? (Hány cellában van szám?)</li></ol>", "sheet": {"cols": 2, "rows": 15, "cells": {"B1": "Kakaó (doboz)", "A2": "hétfő", "B2": 12, "A3": "kedd", "A4": "szerda", "B4": 9, "A5": "csütörtök", "B5": 15, "A6": "péntek", "B6": 11, "A7": "hétfő", "B7": 8, "A8": "kedd", "A9": "szerda", "B9": 14, "A11": "Összesen", "A12": "Átlag", "A13": "Legtöbb", "A14": "Árusítási napok"}, "widths": [150, 150], "targets": ["B11", "B12", "B13", "B14"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B11", "ref": "=SZUM(B2:B9)", "use": ["SZUM"], "pts": 1, "label": "B11: összesen"}, {"range": "B12", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B9);1)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B12: átlag"}, {"range": "B13", "ref": "=MAX(B2:B9)", "use": ["MAX"], "pts": 1, "label": "B13: legtöbb"}, {"range": "B14", "ref": "=DARAB(B2:B9)", "use": ["DARAB"], "pts": 1, "label": "B14: árusítási napok"}], "id": "ws21", "expect": {"B11": 69, "B12": 11.5, "B13": 15, "B14": 6}}, {"type": "xl", "q": "<p>Csütörtökön nem mértek. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B10</b>: mennyi volt a legalacsonyabb hőmérséklet?</li><li><b>B11</b>: mennyi volt a legmagasabb hőmérséklet?</li><li><b>B12</b>: mennyi volt az átlaghőmérséklet? Egy tizedesjegyre kerekítve.</li><li><b>B13</b>: hány napon mértek? (Hány cellában van szám?)</li></ol>", "sheet": {"cols": 2, "rows": 14, "cells": {"B1": "Hőmérséklet (°C)", "A2": "hétfő", "B2": -2, "A3": "kedd", "B3": 3, "A4": "szerda", "B4": 1, "A5": "csütörtök", "A6": "péntek", "B6": -4, "A7": "szombat", "B7": 5, "A8": "vasárnap", "B8": 2, "A10": "Leghidegebb", "A11": "Legmelegebb", "A12": "Átlag", "A13": "Mérések száma"}, "widths": [150, 150], "targets": ["B10", "B11", "B12", "B13"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B10", "ref": "=MIN(B2:B8)", "use": ["MIN"], "pts": 1, "label": "B10: leghidegebb"}, {"range": "B11", "ref": "=MAX(B2:B8)", "use": ["MAX"], "pts": 1, "label": "B11: legmelegebb"}, {"range": "B12", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B8);1)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B12: átlag"}, {"range": "B13", "ref": "=DARAB(B2:B8)", "use": ["DARAB"], "pts": 1, "label": "B13: mérések száma"}], "id": "ws22", "expect": {"B10": -4, "B11": 5, "B12": 0.8, "B13": 6}}, {"type": "xl", "q": "<p>A 4. héten nem volt gyűjtés. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B11</b>: hány kilogramm kupak gyűlt össze összesen?</li><li><b>B12</b>: hány kilogramm gyűlt össze a legjobb héten?</li><li><b>B13</b>: hány kilogramm gyűlt össze a leggyengébb héten?</li><li><b>B14</b>: átlagosan hány kilogramm gyűlt össze egy gyűjtési héten? Egy tizedesjegyre kerekítve.</li></ol>", "sheet": {"cols": 2, "rows": 15, "cells": {"B1": "Kupak (kg)", "A2": "1. hét", "B2": 4.5, "A3": "2. hét", "B3": 3.2, "A4": "3. hét", "B4": 6.8, "A5": "4. hét", "A6": "5. hét", "B6": 5.1, "A7": "6. hét", "B7": 2.4, "A8": "7. hét", "B8": 7.3, "A9": "8. hét", "B9": 3.9, "A11": "Összesen", "A12": "Legtöbb", "A13": "Legkevesebb", "A14": "Átlag"}, "widths": [150, 150], "targets": ["B11", "B12", "B13", "B14"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B11", "ref": "=SZUM(B2:B9)", "use": ["SZUM"], "pts": 1, "label": "B11: összesen"}, {"range": "B12", "ref": "=MAX(B2:B9)", "use": ["MAX"], "pts": 1, "label": "B12: legtöbb"}, {"range": "B13", "ref": "=MIN(B2:B9)", "use": ["MIN"], "pts": 1, "label": "B13: legkevesebb"}, {"range": "B14", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B9);1)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B14: átlag"}], "id": "ws23", "expect": {"B11": 33.2, "B12": 7.3, "B13": 2.4, "B14": 4.7}}, {"type": "xl", "q": "<p>Ahol üres a cella, aznap nem olvasott. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B10</b>: hány oldalt olvasott összesen?</li><li><b>B11</b>: átlagosan hány oldalt olvasott egy olvasós napon? <b>Egész számra</b> kerekítve.</li><li><b>B12</b>: egy olvasós napon legkevesebb hány oldalt olvasott?</li><li><b>B13</b>: hány napon olvasott? (Hány cellában van szám?)</li></ol>", "sheet": {"cols": 2, "rows": 14, "cells": {"B1": "Olvasott oldalak", "A2": "hétfő", "B2": 24, "A3": "kedd", "B3": 37, "A4": "szerda", "A5": "csütörtök", "B5": 18, "A6": "péntek", "B6": 41, "A7": "szombat", "A8": "vasárnap", "B8": 55, "A10": "Összesen", "A11": "Átlag", "A12": "Legkevesebb", "A13": "Olvasós napok"}, "widths": [150, 150], "targets": ["B10", "B11", "B12", "B13"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B10", "ref": "=SZUM(B2:B8)", "use": ["SZUM"], "pts": 1, "label": "B10: összesen"}, {"range": "B11", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B8);0)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B11: átlag"}, {"range": "B12", "ref": "=MIN(B2:B8)", "use": ["MIN"], "pts": 1, "label": "B12: legkevesebb"}, {"range": "B13", "ref": "=DARAB(B2:B8)", "use": ["DARAB"], "pts": 1, "label": "B13: olvasós napok"}], "id": "ws24", "expect": {"B10": 175, "B11": 35, "B12": 18, "B13": 5}}, {"type": "xl", "q": "<p>Aki hiányzott, annál a „hiányzott” szó áll. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B11</b>: hány pontot ért el a legjobb dolgozat?</li><li><b>B12</b>: hány pontot ért el a leggyengébb dolgozat?</li><li><b>B13</b>: mennyi a pontszámok átlaga? Egy tizedesjegyre kerekítve.</li><li><b>B14</b>: hányan írták meg a dolgozatot? (Hány cellában van szám?)</li></ol>", "sheet": {"cols": 2, "rows": 15, "cells": {"B1": "Pontszám", "A2": "Anna", "B2": 17, "A3": "Bálint", "B3": 23, "A4": "Csenge", "B4": "hiányzott", "A5": "Dani", "B5": 20, "A6": "Emma", "B6": 15, "A7": "Feri", "B7": "hiányzott", "A8": "Gréta", "B8": 24, "A9": "Hunor", "B9": 19, "A11": "Legjobb", "A12": "Leggyengébb", "A13": "Átlag", "A14": "Megírta"}, "widths": [150, 150], "targets": ["B11", "B12", "B13", "B14"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B11", "ref": "=MAX(B2:B9)", "use": ["MAX"], "pts": 1, "label": "B11: legjobb"}, {"range": "B12", "ref": "=MIN(B2:B9)", "use": ["MIN"], "pts": 1, "label": "B12: leggyengébb"}, {"range": "B13", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B9);1)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B13: átlag"}, {"range": "B14", "ref": "=DARAB(B2:B9)", "use": ["DARAB"], "pts": 1, "label": "B14: megírta"}], "id": "ws25", "expect": {"B11": 24, "B12": 15, "B13": 19.7, "B14": 6}}, {"type": "xl", "q": "<p>Csütörtökön lemerült a telefon, ezért nincs adat. Az alsó sárga cellákba írj egy-egy képletet:</p><ol class=task><li><b>B10</b>: hány lépést tett összesen?</li><li><b>B11</b>: egy nap alatt legtöbb hány lépést tett?</li><li><b>B12</b>: átlagosan hány lépést tett egy napon? <b>Egész számra</b> kerekítve.</li><li><b>B13</b>: hány napon van adat? (Hány cellában van szám?)</li></ol>", "sheet": {"cols": 2, "rows": 14, "cells": {"B1": "Lépésszám", "A2": "hétfő", "B2": 8432, "A3": "kedd", "B3": 10211, "A4": "szerda", "B4": 6790, "A5": "csütörtök", "A6": "péntek", "B6": 12045, "A7": "szombat", "B7": 15320, "A8": "vasárnap", "B8": 4987, "A10": "Összesen", "A11": "Legtöbb", "A12": "Átlag", "A13": "Mért napok"}, "widths": [150, 150], "targets": ["B10", "B11", "B12", "B13"], "styles": {"A1:B1": "head"}}, "goals": [{"range": "B10", "ref": "=SZUM(B2:B8)", "use": ["SZUM"], "pts": 1, "label": "B10: összesen"}, {"range": "B11", "ref": "=MAX(B2:B8)", "use": ["MAX"], "pts": 1, "label": "B11: legtöbb"}, {"range": "B12", "ref": "=KEREKÍTÉS(ÁTLAG(B2:B8);0)", "use": ["KEREKÍTÉS", "ÁTLAG"], "pts": 1, "label": "B12: átlag"}, {"range": "B13", "ref": "=DARAB(B2:B8)", "use": ["DARAB"], "pts": 1, "label": "B13: mért napok"}], "id": "ws26", "expect": {"B10": 57785, "B11": 15320, "B12": 9631, "B13": 6}}]}, {"id": "ws3", "title": "Munkalap: HA és DARABTELI", "pts": 4, "sheet": true, "variants": [{"type": "xl", "q": "<ol class=task><li><b>C2</b>: Írj képletet a HA függvénnyel: aki <b>legalább 20</b> pontot ért el, annál „érem” álljon, a többieknél „oklevél”. Aztán húzd le a képletet a kitöltőjellel a <b>C8</b> celláig.</li><li><b>C10</b>: hány „érem” van a C oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C11</b>: hányan értek el <b>25-nél több</b> pontot? Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 12, "cells": {"A1": "Név", "B1": "Pont", "C1": "Díj", "A2": "Anna", "B2": 24, "A3": "Bálint", "B3": 18, "A4": "Csenge", "B4": 20, "A5": "Dani", "B5": 27, "A6": "Emma", "B6": 12, "A7": "Feri", "B7": 20, "A8": "Gréta", "B8": 31, "A10": "Érmek száma", "A11": "25 pont felett"}, "widths": [92, 118, 130], "targets": ["C2:C8", "C10", "C11"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C8", "ref": "=HA(B2>=20;\"érem\";\"oklevél\")", "use": ["HA"], "pts": 2, "label": "C2–C8"}, {"range": "C10", "ref": "=DARABTELI(C2:C8;\"érem\")", "use": ["DARABTELI"], "pts": 1, "label": "C10: érmek száma"}, {"range": "C11", "ref": "=DARABTELI(B2:B8;\">25\")", "use": ["DARABTELI"], "pts": 1, "label": "C11: 25 pont felett"}], "id": "ws31", "expect": {"C2": "érem", "C3": "oklevél", "C4": "érem", "C5": "érem", "C6": "oklevél", "C7": "érem", "C8": "érem", "C10": 5, "C11": 2}}, {"type": "xl", "q": "<ol class=task><li><b>C2</b>: A kirándulás 8000 Ft-ba kerül. Írj képletet a HA függvénnyel: aki <b>legalább 8000</b> Ft-ot befizetett, annál „rendben” álljon, a többieknél „tartozik”. Aztán húzd le a képletet a kitöltőjellel a <b>C8</b> celláig.</li><li><b>C10</b>: hány „tartozik” van a C oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C11</b>: hányan nem fizettek még semmit? (Hány cellában van 0?) Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 12, "cells": {"A1": "Név", "B1": "Befizetett (Ft)", "C1": "Állapot", "A2": "Hanna", "B2": 8000, "A3": "Ivó", "B3": 5000, "A4": "Jázmin", "B4": 0, "A5": "Kristóf", "B5": 8000, "A6": "Luca", "B6": 3000, "A7": "Márk", "B7": 0, "A8": "Nóra", "B8": 8000, "A10": "Tartozók", "A11": "Semmit sem fizetett"}, "widths": [92, 118, 130], "targets": ["C2:C8", "C10", "C11"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C8", "ref": "=HA(B2>=8000;\"rendben\";\"tartozik\")", "use": ["HA"], "pts": 2, "label": "C2–C8"}, {"range": "C10", "ref": "=DARABTELI(C2:C8;\"tartozik\")", "use": ["DARABTELI"], "pts": 1, "label": "C10: tartozók"}, {"range": "C11", "ref": "=DARABTELI(B2:B8;0)", "use": ["DARABTELI"], "pts": 1, "label": "C11: semmit sem fizetett"}], "id": "ws32", "expect": {"C2": "rendben", "C3": "tartozik", "C4": "tartozik", "C5": "rendben", "C6": "tartozik", "C7": "tartozik", "C8": "rendben", "C10": 4, "C11": 2}}, {"type": "xl", "q": "<ol class=task><li><b>C2</b>: Írj képletet a HA függvénnyel: ha a menü „vega”, az ára <b>1500</b> legyen, különben <b>1800</b>. (A számokat idézőjel nélkül írd!) Aztán húzd le a képletet a kitöltőjellel a <b>C9</b> celláig.</li><li><b>C11</b>: hány „vega” menü van a B oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C12</b>: hány menü kerül <b>1800</b> Ft-ba? (A C oszlopban számolj!) Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 13, "cells": {"A1": "Név", "B1": "Menü", "C1": "Ár (Ft)", "A2": "Olivér", "B2": "vega", "A3": "Panna", "B3": "hús", "A4": "Rajmund", "B4": "hús", "A5": "Sára", "B5": "vega", "A6": "Tamás", "B6": "hús", "A7": "Ubul", "B7": "vega", "A8": "Vera", "B8": "hús", "A9": "Zalán", "B9": "hús", "A11": "Vega menük", "A12": "1800 Ft-os menük"}, "widths": [92, 118, 130], "targets": ["C2:C9", "C11", "C12"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C9", "ref": "=HA(B2=\"vega\";1500;1800)", "use": ["HA"], "pts": 2, "label": "C2–C9"}, {"range": "C11", "ref": "=DARABTELI(B2:B9;\"vega\")", "use": ["DARABTELI"], "pts": 1, "label": "C11: vega menük"}, {"range": "C12", "ref": "=DARABTELI(C2:C9;1800)", "use": ["DARABTELI"], "pts": 1, "label": "C12: 1800 Ft-os menük"}], "id": "ws33", "expect": {"C2": 1500, "C3": 1800, "C4": 1800, "C5": 1500, "C6": 1800, "C7": 1500, "C8": 1800, "C9": 1800, "C11": 3, "C12": 5}}, {"type": "xl", "q": "<ol class=task><li><b>C2</b>: Írj képletet a HA függvénnyel: aki <b>300-nál több</b> oldalt olvasott, annál „könyvutalvány” álljon, a többieknél „oklevél”. Aztán húzd le a képletet a kitöltőjellel a <b>C8</b> celláig.</li><li><b>C10</b>: hány „könyvutalvány” van a C oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C11</b>: hányan olvastak <b>legalább 200</b> oldalt? Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 12, "cells": {"A1": "Név", "B1": "Oldalak", "C1": "Jutalom", "A2": "Ábel", "B2": 320, "A3": "Bori", "B3": 180, "A4": "Csaba", "B4": 300, "A5": "Dóra", "B5": 410, "A6": "Endre", "B6": 95, "A7": "Fanni", "B7": 260, "A8": "Gábor", "B8": 300, "A10": "Könyvutalványok", "A11": "Legalább 200 oldal"}, "widths": [92, 118, 130], "targets": ["C2:C8", "C10", "C11"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C8", "ref": "=HA(B2>300;\"könyvutalvány\";\"oklevél\")", "use": ["HA"], "pts": 2, "label": "C2–C8"}, {"range": "C10", "ref": "=DARABTELI(C2:C8;\"könyvutalvány\")", "use": ["DARABTELI"], "pts": 1, "label": "C10: könyvutalványok"}, {"range": "C11", "ref": "=DARABTELI(B2:B8;\">=200\")", "use": ["DARABTELI"], "pts": 1, "label": "C11: legalább 200 oldal"}], "id": "ws34", "expect": {"C2": "könyvutalvány", "C3": "oklevél", "C4": "oklevél", "C5": "könyvutalvány", "C6": "oklevél", "C7": "oklevél", "C8": "oklevél", "C10": 2, "C11": 5}}, {"type": "xl", "q": "<ol class=task><li><b>C2</b>: Írj képletet a HA függvénnyel: aki <b>legfeljebb 3</b> napot hiányzott, annál „rendben” álljon, a többieknél „figyelmeztetés”. Aztán húzd le a képletet a kitöltőjellel a <b>C9</b> celláig.</li><li><b>C11</b>: hány „figyelmeztetés” van a C oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C12</b>: hányan nem hiányoztak egyszer sem? (Hány cellában van 0?) Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 13, "cells": {"A1": "Név", "B1": "Hiányzás (nap)", "C1": "Állapot", "A2": "Hédi", "B2": 2, "A3": "Igor", "B3": 0, "A4": "Kata", "B4": 5, "A5": "Lőrinc", "B5": 3, "A6": "Mira", "B6": 0, "A7": "Noel", "B7": 7, "A8": "Réka", "B8": 1, "A9": "Soma", "B9": 4, "A11": "Figyelmeztetések", "A12": "Nem hiányzott"}, "widths": [92, 118, 130], "targets": ["C2:C9", "C11", "C12"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C9", "ref": "=HA(B2<=3;\"rendben\";\"figyelmeztetés\")", "use": ["HA"], "pts": 2, "label": "C2–C9"}, {"range": "C11", "ref": "=DARABTELI(C2:C9;\"figyelmeztetés\")", "use": ["DARABTELI"], "pts": 1, "label": "C11: figyelmeztetések"}, {"range": "C12", "ref": "=DARABTELI(B2:B9;0)", "use": ["DARABTELI"], "pts": 1, "label": "C12: nem hiányzott"}], "id": "ws35", "expect": {"C2": "rendben", "C3": "rendben", "C4": "figyelmeztetés", "C5": "rendben", "C6": "rendben", "C7": "figyelmeztetés", "C8": "rendben", "C9": "figyelmeztetés", "C11": 3, "C12": 2}}, {"type": "xl", "q": "<ol class=task><li><b>C2</b>: Írj képletet a HA függvénnyel: aki <b>legfeljebb 25</b> perc alatt ért célba, annál „bajnok” álljon, a többieknél „teljesítette”. Aztán húzd le a képletet a kitöltőjellel a <b>C8</b> celláig.</li><li><b>C10</b>: hány „bajnok” van a C oszlopban? Használd a <b>DARABTELI</b> függvényt!</li><li><b>C11</b>: hányan futottak <b>30 percnél tovább</b>? Használd a <b>DARABTELI</b> függvényt!</li></ol>", "sheet": {"cols": 3, "rows": 12, "cells": {"A1": "Név", "B1": "Idő (perc)", "C1": "Eredmény", "A2": "Anna", "B2": 22, "A3": "Bálint", "B3": 31, "A4": "Csenge", "B4": 25, "A5": "Dani", "B5": 19, "A6": "Emma", "B6": 28, "A7": "Feri", "B7": 35, "A8": "Gréta", "B8": 25, "A10": "Bajnokok", "A11": "30 percnél lassabb"}, "widths": [92, 118, 130], "targets": ["C2:C8", "C10", "C11"], "styles": {"A1:C1": "head"}}, "goals": [{"range": "C2:C8", "ref": "=HA(B2<=25;\"bajnok\";\"teljesítette\")", "use": ["HA"], "pts": 2, "label": "C2–C8"}, {"range": "C10", "ref": "=DARABTELI(C2:C8;\"bajnok\")", "use": ["DARABTELI"], "pts": 1, "label": "C10: bajnokok"}, {"range": "C11", "ref": "=DARABTELI(B2:B8;\">30\")", "use": ["DARABTELI"], "pts": 1, "label": "C11: 30 percnél lassabb"}], "id": "ws36", "expect": {"C2": "bajnok", "C3": "teljesítette", "C4": "bajnok", "C5": "bajnok", "C6": "teljesítette", "C7": "teljesítette", "C8": "bajnok", "C10": 4, "C11": 2}}]}], "ui": {
+  kicker: "Témazáró dolgozat · 40 perc", title: "Excel-dolgozat: képletek, függvények, döntések", short: "Excel-dolgozat",
+  min: "perc", time: "munkaidő", parts: "feladat", oneEach: "mindenkinek más", pts: "pont", total: "összesen",
+  rules: [
+    "Egyszerre <b>egy feladatot</b> látsz. Ha továbblépsz, <b>nem jöhetsz vissza</b>, ezért előbb nézd át a válaszodat.",
+    "Mindenki más feladatokat kap, más sorrendben.",
+    "Az utolsó három feladatot egy <b>munkalapon</b> oldod meg: a sárga cellákba írj képletet, ugyanúgy, mint az Excelben. A kitöltőjel is működik.",
+    "A tizedes számokat vesszővel írd, például <b>3,5</b>.",
+    "Közben nem látod, mi jó és mi rossz: a pontszámot a beadás után kapod meg."
+  ],
+  name: "Neved", namePh: "Vezetéknév Keresztnév", nameFirst: "Előbb írd be a neved.", start: "Kezdés",
+  partOf: (k, n) => `${k}. feladat / ${n}`, ptsN: p => `${p} pont`, next: "Következő →", handIn: "Beadás", confirm: "Biztos? Kattints újra",
+  sureNext: "Továbblépés után ide nem jöhetsz vissza.", sureHand: "Ez az utolsó feladat. Beadás után már nem javíthatsz.",
+  sureEmpty: "Erre még nem válaszoltál! Ide nem jöhetsz vissza.", sureSheet: "Még nem írtál képletet minden sárga cellába! Ide nem jöhetsz vissza.",
+  answer: "Válasz", number: "szám", sheetHint: "Kattints egy sárga cellára, és írd be a képletet. Az Enter billentyűvel írod be a cellába.",
+  handedIn: "Beadva", scoreSub: (p, t) => `${p}% · felhasznált idő: ${t}`,
+  handH: "A válaszlap leadása",
+  handSteps: ["Kattints a <b>Válaszok mentése (.txt)</b> gombra. A fájl a Letöltések mappába kerül.",
+              "Nyisd meg a feladatot a <b>Google Classroomban</b>, töltsd fel a fájlt, majd kattints a <b>Beadás</b> gombra."],
+  save: "Válaszok mentése (.txt)", copy: "Másolás szövegként", saved: f => `Elmentve: ${f}. Most töltsd fel a Classroomba.`,
+  saveBlocked: "Itt a mentés le van tiltva. Használd a Másolás gombot.", copied: "Kimásolva. Illeszd be a Classroom-feladathoz privát megjegyzésként.",
+  copyBlocked: "Itt a másolás le van tiltva. Használd a Mentés gombot.", none: "(nincs válasz)", empty: "(üres)",
+  rName: "Név", rStart: "Kezdés", rTime: "Felhasznált idő", rScore: "Pontszám", rMark: "Jegy", rAns: "Válasz",
+  markLine: m => `${m} (${["", "elégtelen", "elégséges", "közepes", "jó", "jeles"][m]})`,
+  engFail: "A munkalap nem töltődött be. Töltsd újra az oldalt."
+}};
+
+const U = CFG.ui;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const KEY = CFG.key, N = CFG.sections.length;
+let S = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- one variant per part; the quick parts in random order, the three worksheets last ---------- */
+function rnd(n){ const a = new Uint32Array(1); (self.crypto || window.msCrypto).getRandomValues(a); return a[0] % n; }
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function makePlan(){
+  const idx = CFG.sections.map((_, i) => i), quick = shuffle(idx.filter(i => !CFG.sections[i].sheet)), ws = idx.filter(i => CFG.sections[i].sheet);
+  return quick.concat(ws).map(si => { const sec = CFG.sections[si], vi = rnd(sec.variants.length), q = sec.variants[vi], p = { s: si, v: vi };
+    if (q.type === "mc" || q.type === "multi") p.perm = shuffle(q.opts.map((_, i) => i));
+    return p; });
+}
+const partOf = k => { const p = S.plan[k], sec = CFG.sections[p.s]; return { p, sec, q: sec.variants[p.v] }; };
+const A = k => S.ans[k];
+function setA(k, v){ const n = load(); if (n && n.started === S.started && (n.pos !== k || n.finished)) return; S.ans[k] = v; save(); }
+
+/* ---------- worksheet helpers ---------- */
+const targetsOf = q => q.goals.flatMap(g => XL.cellsOf(XL.rangeOf(g.range)));
+const filled = (q, a) => targetsOf(q).filter(c => a && String(a[c] ?? "").trim() !== "");
+function sheetWith(q, user, alt){
+  const s = new XL.Sheet(q.sheet.cols + 2, q.sheet.rows + 4);
+  const alts = alt ? altData(q) : {};
+  for (const [a, v] of Object.entries(q.sheet.cells)) s.set(a, a in alts ? alts[a] : v);
+  for (const [a, v] of Object.entries(user || {})) if (!(a in q.sheet.cells) && v !== "") s.set(a, v);
+  return s;
+}
+/* other numbers in the same cells (each column's numbers moved down by one row, doubled, plus one): a formula that only works
+   for the numbers on screen, for example one that points at the cell where the biggest number happens to be, shows up here */
+function altData(q){
+  const byCol = {}, out = {};
+  for (const [a, v] of Object.entries(q.sheet.cells)) if (typeof v === "number"){ const p = XL.parseA(a); (byCol[p.c] = byCol[p.c] || []).push([p.r, a, v]); }
+  for (const list of Object.values(byCol)){ list.sort((x, y) => x[0] - y[0]); list.forEach(([, a], i) => out[a] = list[(i + 1) % list.length][2] * 2 + 1); }
+  return out;
+}
+const hasRef = raw => { try { return XL.tokenize(String(raw).replace(/^=/, "")).some(t => t.t === "ref"); } catch(e){ return false; } };
+function same(x, y){
+  if (typeof y === "number") return typeof x === "number" && Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(y));
+  if (typeof y === "string") return typeof x === "string" && x.trim().toLocaleLowerCase("hu") === y.trim().toLocaleLowerCase("hu");
+  return x === y;
+}
+function fnsIn(raw){ try { return new Set(XL.tokenize(String(raw).replace(/^=/, "")).filter(t => t.t === "fn").map(t => t.v)); } catch(e){ return new Set(); } }
+/* each target cell: 1 if right, ½ if right but without the function the task asked for, 0 otherwise */
+function cellCredits(q, user){
+  /* the model formula is worked out on the student's own sheet, so a count over a wrong column is not marked wrong a second time */
+  const s = sheetWith(q, user, false), alt = sheetWith(q, user, true), out = {};
+  for (const g of q.goals){ const rg = XL.rangeOf(g.range); for (const a of XL.cellsOf(rg)){
+    const p = XL.parseA(a), F = XL.shiftFormula(g.ref, p.r - rg.r1, p.c - rg.c1), raw = user && user[a]; let c = 0;
+    if (typeof raw === "string" && raw.trim()[0] === "=" && hasRef(raw) && same(s.value(a), s.calc(F, a)) && same(alt.value(a), alt.calc(F, a))){
+      const f = fnsIn(raw); c = (g.use || []).every(n => f.has(n)) ? 1 : 0.5; }
+    out[a] = c;
+  } }
+  return out;
+}
+function gradeSheet(q, user){
+  const cr = cellCredits(q, user);
+  return q.goals.map(g => { const cells = XL.cellsOf(XL.rangeOf(g.range)), sum = cells.reduce((t, a) => t + cr[a], 0);
+    if (sum === cells.length) return g.pts;
+    let p = Math.floor(g.pts * sum / cells.length * 2) / 2;
+    if (g.pts >= 2 && cr[cells[0]] === 1) p = Math.max(p, 1);
+    return p; });
+}
+
+/* ---------- grading (shown to nobody during the test) ---------- */
+function numOf(a){ const t = String(a == null ? "" : a).replace(/\s+/g, "").replace(/[−–]/g, "-").replace(",", "."); const m = t.match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : null; }
+function answered(k){
+  const { q } = partOf(k), a = A(k);
+  if (q.type === "xl") return filled(q, a).length === targetsOf(q).length;
+  if (a == null || a === "") return false;
+  if (Array.isArray(a)) return a.length > 0;
+  return String(a).trim() !== "";
+}
+function grade(k){
+  const { sec, q } = partOf(k), a = A(k), P = sec.pts;
+  switch (q.type){
+    case "mc": return a === q.ok ? P : 0;
+    case "multi": { if (!Array.isArray(a) || !a.length) return 0; const want = new Set(q.ok), got = new Set(a);
+      const diff = [...want].filter(x => !got.has(x)).length + [...got].filter(x => !want.has(x)).length; return diff === 0 ? P : diff === 1 ? P - 1 : 0; }
+    case "num": { const n = numOf(a); return n !== null && Math.abs(n - q.ok) < 1e-9 ? P : 0; }
+    case "xl": return gradeSheet(q, a || {}).reduce((t, x) => t + x, 0);
+  }
+  return 0;
+}
+const maxPts = () => CFG.sections.reduce((s, x) => s + x.pts, 0);
+const markOf = (score, max) => { const p = score / max * 100; return p < 40 ? 1 : p < 50 ? 2 : p < 70 ? 3 : p < 90 ? 4 : 5; };
+const ptxt = x => String(x).replace(".", ",");
+
+/* ---------- a small worksheet picture ---------- */
+function mini(sh){
+  const qs = new Set(sh.fill ? XL.cellsOf(XL.rangeOf(sh.fill)) : sh.at ? [sh.at] : []);
+  let h = `<div class="ms"><div class="ms-in">`;
+  if (sh.f) h += `<div class="mbar"><span class="nb">${sh.at}</span><span class="fx">fx</span><span class="fm">${esc(sh.f)}</span></div>`;
+  h += `<table class="mini"><thead><tr><th></th>${Array.from({ length: sh.cols }, (_, c) => `<th>${XL.colName(c)}</th>`).join("")}</tr></thead><tbody>`;
+  for (let r = 0; r < sh.rows; r++){
+    h += `<tr><th>${r + 1}</th>`;
+    for (let c = 0; c < sh.cols; c++){ const a = XL.A(c, r), v = sh.cells[a], cls = [];
+      let t = "";
+      if (qs.has(a)){ cls.push("q"); t = "?"; if (a === sh.at) cls.push("at"); }
+      else if (v !== undefined && v !== null){ if (typeof v === "number"){ cls.push("n"); t = XL.textOf(v); } else t = esc(v); if (r === 0) cls.push("h"); }
+      h += `<td class="${cls.join(" ")}">${t}</td>`; }
+    h += `</tr>`;
+  }
+  return h + `</tbody></table></div></div>`;
+}
+
+/* ---------- rendering a part ---------- */
+let G = null;
+function body(k){
+  const { p, q } = partOf(k), a = A(k);
+  const pic = q.sheet && q.type !== "xl" ? mini(q.sheet) : "";
+  switch (q.type){
+    case "mc": case "multi": { const t = q.type === "mc" ? "radio" : "checkbox", sel = i => q.type === "mc" ? a === i : Array.isArray(a) && a.includes(i);
+      return pic + `<div class="opts">${p.perm.map(i => `<label class="opt"><input type="${t}" name="o" value="${i}"${sel(i) ? " checked" : ""}><span>${q.opts[i]}</span></label>`).join("")}</div>`; }
+    case "num":
+      return pic + `<div class="num"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${U.answer}" value="${a != null ? esc(a) : ""}" placeholder="${U.number}"></div>`;
+    case "xl":
+      return `<p class="note">${U.sheetHint}</p><div class="wsbox"><div id="ws"></div></div>`;
+  }
+}
+function wire(k){
+  const { q } = partOf(k), el = $("qbody");
+  if (q.type === "mc") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, +x.value));
+  if (q.type === "multi") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, [...el.querySelectorAll("input:checked")].map(y => +y.value)));
+  if (q.type === "num"){ const x = el.querySelector(".num input"); x.oninput = () => setA(k, x.value); x.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); }; }
+  if (q.type === "xl"){
+    const t = targetsOf(q);
+    G = XL.grid($("ws"), { cols: q.sheet.cols, rows: q.sheet.rows, widths: q.sheet.widths, cells: q.sheet.cells, styles: q.sheet.styles, select: t[0], label: "Munkalap",
+      locked: Object.keys(q.sheet.cells), onChange: g => setA(k, g.userCells()) });
+    G.setTargets(q.sheet.targets);
+    if (A(k)) G.load(A(k));
+  }
+}
+
+/* ---------- screens ---------- */
+function startScreen(){
+  $("bar").hidden = true;
+  $("main").innerHTML = `<div class="card"><div class="kicker">${U.kicker}</div><h2>${U.title}</h2>
+    <div class="facts"><div><b>${CFG.minutes} ${U.min}</b>${U.time}</div><div><b>${N} ${U.parts}</b>${U.oneEach}</div><div><b>${maxPts()} ${U.pts}</b>${U.total}</div></div>
+    <ul class="rules">${U.rules.map(r => `<li>${r}</li>`).join("")}</ul>
+    <label class="nm" for="nm">${U.name}</label><input class="nm" id="nm" autocomplete="name" placeholder="${U.namePh}">
+    <div class="row" style="margin-top:14px"><button type="button" class="btn" id="go">${U.start}</button></div><p class="note" id="startNote" style="color:var(--bad)"></p></div>`;
+  $("go").onclick = () => { const ex = load(); if (ex && ex.started && ex.plan){ S = ex; return S.finished ? results() : part(); }
+    const n = $("nm").value.trim(); if (!n){ $("startNote").textContent = U.nameFirst; $("nm").focus(); return; }
+    S = { name: n, started: Date.now(), plan: makePlan(), pos: 0, ans: {}, finished: 0, v: 1 }; save(); part(); };
+  $("nm").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+}
+let armed = false;
+function part(){
+  armed = false; G = null;
+  const k = S.pos, { sec, q } = partOf(k);
+  bar();
+  $("main").innerHTML = `<div class="card" id="pc">
+      <div class="phead"><span class="pno">${U.partOf(k + 1, N)}</span><span class="ptitle">${sec.title}</span><span class="ppts">${U.ptsN(sec.pts)}</span></div>
+      <div class="qtext">${q.q}</div>
+      <div id="qbody">${body(k)}</div>
+      <div class="foot"><span class="warnline" id="goNote" aria-live="polite"></span><span class="grow"></span>
+        <button type="button" class="btn" id="next">${k === N - 1 ? U.handIn : U.next}</button></div>
+    </div>`;
+  wire(k);
+  $("next").onclick = () => {
+    if (G && G.editing){ G.focus(); return; }
+    if (!armed){ armed = true;
+      $("goNote").textContent = answered(k) ? (k === N - 1 ? U.sureHand : U.sureNext) : q.type === "xl" ? U.sureSheet : U.sureEmpty;
+      $("next").textContent = U.confirm; $("next").classList.add("warn"); return; }
+    if (k === N - 1) return finish();
+    S.pos = k + 1; save(); part();
+  };
+  scrollTo({ top: 0 });
+}
+function bar(){
+  $("bar").hidden = false; $("barTitle").textContent = U.short; $("who").textContent = S.name;
+  $("prog").innerHTML = S.plan.map((_, i) => `<i class="${i < S.pos || S.finished ? "done" : i === S.pos && !S.finished ? "cur" : ""}"></i>`).join("") + `<span>${Math.min(S.pos + 1, N)}/${N}</span>`;
+}
+function finish(){
+  if (S.finished) return;
+  S.finished = Date.now(); S.score = S.plan.reduce((s, _, k) => s + grade(k), 0); save(); results();
+}
+
+/* ---------- after handing in: the score only, and the answer sheet ---------- */
+function results(){
+  bar();
+  const max = maxPts(), pct = Math.round(S.score / max * 100);
+  $("main").innerHTML = `<div class="card result"><div class="kicker">${U.handedIn}</div><h2>${esc(S.name)}</h2>
+    <div class="big">${ptxt(S.score)} / ${max}</div><div class="mark">${U.rMark}: ${U.markLine(markOf(S.score, max))}</div><div class="sub">${U.scoreSub(pct, mmss(S.finished - S.started))}</div>
+    <div class="export"><h3>${U.handH}</h3><ol>${U.handSteps.map(s => `<li>${s}</li>`).join("")}</ol>
+      <div class="row"><button type="button" class="btn" id="saveTxt">${U.save}</button><button type="button" class="btn ghost" id="copyTxt">${U.copy}</button></div>
+      <p class="note" id="exNote" aria-live="polite"></p></div></div>`;
+  $("saveTxt").onclick = saveTxt; $("copyTxt").onclick = copyTxt;
+}
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+function answerText(k){
+  const { q } = partOf(k), a = A(k);
+  if (q.type === "xl"){ const g = gradeSheet(q, a || {});
+    return q.goals.map((goal, i) => `\n      ${goal.label} (${ptxt(g[i])}/${goal.pts}): ` + XL.cellsOf(XL.rangeOf(goal.range)).map(c => `${c} ${a && a[c] ? a[c] : U.empty}`).join(" | ")).join(""); }
+  if (a == null || a === "" || (Array.isArray(a) && !a.length)) return U.none;
+  switch (q.type){
+    case "mc": return plain(q.opts[a]);
+    case "multi": return a.map(i => plain(q.opts[i])).join(", ");
+    case "num": return String(a).trim();
+  }
+}
+function report(){
+  const L = [CFG.reportTitle, "", `${U.rName}: ${S.name}`, `${U.rStart}: ${new Date(S.started).toLocaleString("hu-HU")}`,
+    `${U.rTime}: ${mmss(S.finished - S.started)}`, `${U.rScore}: ${ptxt(S.score)} / ${maxPts()} (${Math.round(S.score / maxPts() * 100)}%)`, `${U.rMark}: ${U.markLine(markOf(S.score, maxPts()))}`, ""];
+  S.plan.forEach((pl, k) => { const { sec, q } = partOf(k);
+    L.push(`${k + 1}. ${plain(sec.title)} [${q.id}] ${ptxt(grade(k))}/${sec.pts}`, `   ${plain(q.q)}`, `   ${U.rAns}: ${answerText(k)}`, ""); });
+  return L.join("\n");
+}
+function fileName(){ return `${CFG.filePrefix}-${S.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "valasz"}.txt`; }
+function saveTxt(){
+  try { const b = new Blob([report()], { type: "text/plain;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+    $("exNote").textContent = U.saved(fileName()); } catch(e){ $("exNote").textContent = U.saveBlocked; }
+}
+function copyTxt(){ navigator.clipboard.writeText(report()).then(() => $("exNote").textContent = U.copied, () => $("exNote").textContent = U.copyBlocked); }
+
+/* ---------- boot ---------- */
+if (!window.XL) $("main").innerHTML = `<div class="err">${U.engFail}</div>`;
+else if (!S || !S.started || !S.plan) startScreen();
+else if (S.finished) results();
+else part();
+/* a second tab must not become a way back: follow whatever the other tab saved */
+addEventListener("storage", e => { if (e.key !== KEY) return; const n = load(); if (!n || !n.started) return;
+  const moved = !S || !S.started || n.started !== S.started || n.pos !== S.pos || (n.finished && !S.finished); S = n;
+  if (!moved) return; if (S.finished) results(); else part(); });
+</script>
+<script src="../../nav.js?v=3a380dbb" defer></script>
+</body>
+</html>

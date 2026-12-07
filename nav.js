@@ -677,6 +677,17 @@
                 },
                 files: { hu: "excel/review/santa-run-hu.html" },
                 progress: { chapters: 10, keys: { hu: "santa-run-hu-v1" } }
+              },
+              {
+                id: "excel-test",
+                kind: "quiz",
+                minutes: 40,
+                title: { hu: "Témazáró: Excel", en: "Excel test" },
+                desc: {
+                  hu: "40 perc, 30 pont, 14 feladat, mindenkinek más változat: cellák, képletek, kitöltőjel, SZUM, ÁTLAG, MIN, MAX, DARAB, KEREKÍTÉS, HA és DARABTELI. A végén három feladat egy munkalapon. Automatikus pontozás, beadás Classroomba.",
+                  en: "40 minutes, 30 points, 14 parts, a different version for everyone: cells, formulas, the fill handle, SZUM, ÁTLAG, MIN, MAX, DARAB, KEREKÍTÉS, HA and DARABTELI, ending with three tasks on a worksheet. Marked automatically, handed in on Classroom."
+                },
+                files: { hu: "excel/review/test-hu.html" }
               }
             ]
           }

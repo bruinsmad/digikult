@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "e5ce2bb771";
+const VERSION = "44a780e237";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
