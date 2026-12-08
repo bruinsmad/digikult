@@ -405,6 +405,18 @@
                 },
                 files: { hu: "css/summary/filmklub-hu.html" },
                 progress: { chapters: 10, keys: { hu: "filmklub-hu-v1" } }
+              },
+              {
+                id: "filmklub-potlo",
+                kind: "story",
+                minutes: 30,
+                title: { hu: "Iskolai Filmklub – CSS-pótlás", en: "School Film Club – CSS catch-up" },
+                desc: {
+                  hu: "Azoknak, akik lemaradtak: ott kezdődik, ahol a Filmklub küldetés 6. fejezete véget ér. A honlap HTML-része már kész, csak a CSS van hátra: az oldal, a címsorok, a képek, a táblázat és a linkek stílusa, végül egy osztály.",
+                  en: "Catch-up (Hungarian only): starts at the end of chapter 6 of the Film Club mission, with the HTML done; only the CSS chapters are left."
+                },
+                files: { hu: "css/summary/filmklub-potlo-hu.html" },
+                progress: { chapters: 4, keys: { hu: "filmklub-potlo-hu-v1" } }
               }
             ]
           }
