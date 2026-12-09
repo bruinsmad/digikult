@@ -125,7 +125,7 @@ const DEFAULT_RULES_HU = [
     <section class="sec">
       <div class="sec-head"><h2>${U.build}</h2><p>${M.buildIntro || U.buildIntro}</p>
         <svg viewBox="0 0 200 12" aria-hidden="true"><path d="M3 8 C 50 2, 100 12, 150 5 S 190 5, 197 7"/></svg></div>
-      <ul class="elements">${M.elements.map(([what, how, op]) => `<li><b>${esc(what)}</b><span>${esc(how)}</span><span><em>${esc(op)}</em></span></li>`).join("")}</ul>
+      <ul class="elements">${M.elements.map(([what, how, op, col]) => `<li><b>${col ? `<span class="sw" style="background:#${col}"></span>` : ""}${esc(what)}</b><span>${esc(how)}</span><span><em>${esc(op)}</em></span></li>`).join("")}</ul>
     </section>
 
     <section class="sec" id="start">

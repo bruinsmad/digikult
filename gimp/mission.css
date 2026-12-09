@@ -173,3 +173,6 @@ details.stuck li{margin:4px 0}
 }
 @media (prefers-reduced-motion:reduce){.scribble path{animation:none;stroke-dashoffset:0}.finish.show{animation:none}.confetti{display:none}}
 @media print{.rail,.tray,.done-btn,details.stuck,.lb{display:none}.sheet{transform:none;box-shadow:none;break-inside:avoid}body{background:#fff;color:#000}}
+
+/* colour chips (6th-grade fill missions) */
+.sw,.elements span.sw{display:inline-block;width:1.05em;height:1.05em;border-radius:4px;border:1px solid rgba(0,0,0,.3);vertical-align:-.18em;margin-right:.3em}
