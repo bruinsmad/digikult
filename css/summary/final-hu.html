@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>HTML és CSS záró dolgozat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* HTML–CSS exam: one part at a time, never back. Each student gets one random variant of every part, in a random order,
+   with shuffled options. Calm page: a header with the name, progress; the part below; tables on request. */
+:root{
+  --bg:#f3f1eb; --card:#fff; --ink:#1d2232; --muted:#646b7d; --line:#e2ddd0; --accent:#2b4c9a; --accent-2:#e8eefb;
+  --warn:#9a5b00; --warn-bg:#fdf1d8; --bad:#a3243b; --bad-bg:#fbe5e8; --good:#1f7a4a;
+  --code:#1e2235; --code-ink:#eef0fa;
+  --f-body:"Atkinson Hyperlegible", system-ui, sans-serif; --f-mono:"JetBrains Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-body)}
+a{color:inherit}
+code,pre,textarea{font-family:var(--f-mono)}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button{font:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+.topline{display:flex;align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-left));font-size:14px;color:var(--muted)}
+.crumb a{text-decoration:none}.crumb a:hover{text-decoration:underline;color:var(--ink)}
+.langlink{margin-left:auto;font:700 14px var(--f-body);color:var(--ink);border:1.5px solid var(--line);border-radius:4px;padding:3px 10px;text-decoration:none;background:#fff}
+
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:880px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.bar h1{margin:0;font:700 17px var(--f-body);color:var(--accent)}
+.bar .who{color:var(--muted);font-size:14px}
+.bar .grow{flex:1}
+.prog{display:flex;gap:4px;align-items:center}
+.prog i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.done{background:var(--accent)}
+.prog i.cur{background:#f0b429}
+.prog span{font:700 13px var(--f-mono);color:var(--muted);margin-left:6px}
+.clock{font:700 18px var(--f-mono);padding:4px 10px;border-radius:8px;background:var(--accent-2);color:var(--accent);min-width:78px;text-align:center}
+.clock.low{background:var(--warn-bg);color:var(--warn)}
+.clock.crit{background:var(--bad-bg);color:var(--bad);animation:tick 1s steps(2) infinite}
+@keyframes tick{50%{opacity:.6}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:9px;padding:10px 18px;font:700 16px var(--f-body);background:var(--accent);color:#fff}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:#fff;color:var(--accent);box-shadow:inset 0 0 0 1.5px #c9d3ea}
+.btn.small{padding:6px 12px;font-size:14px}
+.btn.warn{background:#c26a00}
+
+main{max-width:880px;margin:0 auto;padding:18px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.card h2{margin:0 0 6px;font:700 28px/1.2 var(--f-body)}
+.kicker{font:700 12.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.rules{padding-left:22px;margin:12px 0 16px}
+.rules li{margin:5px 0}
+label.nm{display:block;font-weight:700;margin:12px 0 6px}
+input.nm{width:100%;max-width:380px;font:inherit;padding:10px 12px;border:1.5px solid #c9c2b0;border-radius:8px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.facts div{background:var(--accent-2);border-radius:10px;padding:8px 12px;font-size:14px}
+.facts b{display:block;font-size:20px;color:var(--accent)}
+
+.phead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pno{font:700 14px var(--f-mono);color:var(--muted)}
+.ptitle{font:700 14px var(--f-body);color:var(--accent);background:var(--accent-2);border-radius:999px;padding:2px 10px}
+.ppts{margin-left:auto;font:700 14px var(--f-body);color:var(--muted)}
+.qtext{font:700 19px/1.45 var(--f-body);margin:10px 0 14px}
+.qtext code,.opt code,.tf code{background:#efece3;padding:0 4px;border-radius:4px;font-size:.92em}
+pre.code{background:var(--code);color:var(--code-ink);border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.55;overflow:auto;margin:0 0 14px}
+.code .k{color:#ffd27a;font-weight:700}.code .f{color:#ff9fd4}.code .s{color:#a6ebbd}.code .nm{color:#9fd0ff}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+.opt:hover{border-color:#b8c4e4}
+.opt input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-2)}
+ol.order{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+ol.order li{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font:600 15px var(--f-mono)}
+ol.order .ix{color:var(--muted);width:22px;font-weight:400}
+ol.order .mv{margin-left:auto;display:flex;gap:4px}
+.mvb{width:34px;height:30px;border-radius:7px;border:1.5px solid #c9c2b0;background:#faf8f2;font-weight:700}
+.mvb[disabled]{opacity:.3}
+.num input{font:700 20px var(--f-mono);width:150px;padding:8px 12px;border:1.5px solid #c9c2b0;border-radius:8px}
+pre.code input{font:700 15px var(--f-mono);width:11ch;padding:1px 6px;border:0;border-bottom:2px dashed #ffd27a;background:#2e3350;color:#fff6d6;border-radius:4px}
+.lines{background:var(--code);border-radius:10px;padding:8px 6px;overflow:auto}
+.lines label{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--code-ink);font:15px/1.5 var(--f-mono);white-space:pre}
+.lines label:hover{background:rgba(255,255,255,.06)}
+.lines input{accent-color:#ffd27a}
+.lines .ln{color:#8f95b0;width:18px;text-align:right}
+.lines label:has(input:checked){background:rgba(255,210,122,.16);outline:1.5px solid rgba(255,210,122,.6)}
+.lines .k{color:#ffd27a;font-weight:700}.lines .f{color:#ff9fd4}.lines .s{color:#a6ebbd}.lines .nm{color:#9fd0ff}
+.sqlbox textarea{width:100%;min-height:150px;font-size:15.5px;line-height:1.55;padding:12px 14px;border-radius:10px;border:1.5px solid #c9c2b0;background:#fffefb;color:var(--ink);resize:vertical}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted)}
+.out{margin-top:10px}
+.out .meta{font:700 13px var(--f-mono);color:var(--muted);margin:6px 0}
+.out .err{background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:8px 10px;font:14px var(--f-mono)}
+.tbl{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tbl table{border-collapse:collapse;width:100%;font:14px var(--f-mono)}
+.tbl th{position:sticky;top:0;background:var(--accent-2);text-align:left;padding:5px 8px;color:var(--accent)}
+.tbl td{padding:4px 8px;border-top:1px solid #f0ece2;white-space:nowrap}
+.tbl td.n{text-align:right}
+.tbl td.null{color:#9a93b0;font-style:italic}
+details.schema{background:#faf8f3;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 16px}
+details.schema summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.erd{display:block;width:100%;height:auto;margin:10px auto 4px;max-width:820px}
+.erd.tall{display:none;max-width:340px}
+@media (max-width:640px){ .erd.wide{display:none} .erd.tall{display:block} }
+.erd text{font-family:var(--f-mono)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 18px;margin-top:6px;font-size:13px;line-height:1.4;color:#3b4152}
+.notes div{margin:2px 0}
+.notes b{font:700 13px var(--f-mono)}
+.notes h5{margin:4px 0 2px;font:700 13.5px var(--f-mono);color:var(--accent)}
+.notes code{background:#efece3;padding:0 3px;border-radius:3px}
+.lk{margin-top:8px;font-size:13.5px;display:flex;justify-content:flex-end}
+.lk .allrows{background:none;border:0;color:var(--accent);text-decoration:underline;font-size:13.5px;padding:0}
+.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.foot .grow{flex:1}
+.foot #next{margin-left:auto}
+.foot .warnline{color:var(--warn);font-weight:700;font-size:14px}
+dialog#tables{border:0;border-radius:14px;padding:0;max-width:min(1040px,96vw);width:96vw;max-height:88vh;background:#fff;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog#tables::backdrop{background:rgba(20,22,35,.45)}
+.dlg-head{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+.dlg-head h2{margin:0;font:700 19px var(--f-body);color:var(--accent)}
+.dlg-head .btn{margin-left:auto}
+.dlg-body{padding:14px 18px 20px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.dt h4{margin:0 0 6px;font:700 15px var(--f-mono);color:var(--accent);display:flex;justify-content:space-between}
+.dt h4 span{font:400 13px var(--f-body);color:var(--muted)}
+.result .big{font:700 clamp(46px,9vw,72px)/1 var(--f-body);color:var(--accent);text-align:center;margin-top:8px}
+.result .mark{text-align:center;font:700 22px var(--f-body);color:var(--ink);margin-top:10px}
+.result .sub{text-align:center;color:var(--muted);margin:6px 0 16px}
+.export h3{font:700 18px var(--f-body);margin:16px 0 6px}
+.export ol{padding-left:22px;margin:6px 0 12px}
+.banner{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 14px;font-weight:700;margin-bottom:12px}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:14px}
+@media (max-width:600px){ .card{padding:16px} .bar-in{gap:8px;flex-wrap:nowrap} .bar h1{font-size:15px} .bar .who,.prog i{display:none} .clock{min-width:0;font-size:16px} .qtext{font-size:17.5px} }
+.code .cm{color:#9aa3bf;font-style:italic}
+.given{margin:0 0 12px}.given>span{display:block;font:700 13px var(--f-mono);color:var(--muted);margin:0 0 6px}
+iframe.prev{display:block;width:100%;height:280px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.opt code{font-size:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="topline"><span class="crumb"><a href="../../index.html#web">Weboldalak – HTML és CSS</a> › <a href="../../index.html#web-summary">Összefoglaló</a></span></div>
+<div class="bar" id="bar" hidden><div class="bar-in">
+  <h1 id="barTitle"></h1><span class="who" id="who"></span><span class="grow"></span>
+  <span class="prog" id="prog"></span></div></div>
+<main id="main"></main>
+
+<script>
+const CFG = {"lang": "hu", "key": "web-final-hu-v1", "minutes": 40, "sections": [{"id": "skel", "title": "A weboldal váza", "pts": 2, "variants": [{"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Iskolai Filmklub<\/title>", "<\/head>", "<body>", "<h1>Iskolai Filmklub<\/h1>", "<\/body>", "<\/html>"], "id": "skel1"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Suli Rádió<\/title>", "<\/head>", "<body>", "<p>Minden szünetben zene szól.<\/p>", "<\/body>", "<\/html>"], "id": "skel2"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Mancs Menhely<\/title>", "<\/head>", "<body>", "<h1>Mancs Menhely<\/h1>", "<\/body>", "<\/html>"], "id": "skel3"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Robotika szakkör<\/title>", "<\/head>", "<body>", "<p>Pénteken építünk.<\/p>", "<\/body>", "<\/html>"], "id": "skel4"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Könyvtári hírek<\/title>", "<\/head>", "<body>", "<h1>Könyvtári hírek<\/h1>", "<\/body>", "<\/html>"], "id": "skel5"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Diákönkormányzat<\/title>", "<\/head>", "<body>", "<p>Csütörtökön ülésezünk.<\/p>", "<\/body>", "<\/html>"], "id": "skel6"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Kosárlabdacsapat<\/title>", "<\/head>", "<body>", "<h1>Kosárlabdacsapat<\/h1>", "<\/body>", "<\/html>"], "id": "skel7"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Énekkar<\/title>", "<\/head>", "<body>", "<p>Kedden próbálunk.<\/p>", "<\/body>", "<\/html>"], "id": "skel8"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Sakk klub<\/title>", "<\/head>", "<body>", "<h1>Sakk klub<\/h1>", "<\/body>", "<\/html>"], "id": "skel9"}, {"type": "order", "q": "Tedd helyes sorrendbe a weboldal sorait! (A nyilakkal mozgathatod őket.)", "items": ["<!DOCTYPE html>", "<html lang=\"hu\">", "<head>", "<title>Kertészkör<\/title>", "<\/head>", "<body>", "<p>Tavasszal ültetünk.<\/p>", "<\/body>", "<\/html>"], "id": "skel10"}]}, {"id": "head", "title": "A head, a body és a dokumentum", "pts": 2, "variants": [{"type": "mc", "q": "Hol jelenik meg a <code>&lt;title&gt;<\/code> elem tartalma?", "opts": ["A böngészőfülön", "Az oldal tetején, nagy betűkkel", "Az oldal alján", "Sehol, csak a kódban látszik"], "ok": 0, "id": "head1"}, {"type": "mc", "q": "Mire való a <code>&lt;meta charset=\"UTF-8\"&gt;<\/code> sor?", "opts": ["Arra, hogy az ékezetes betűk helyesen jelenjenek meg", "Arra, hogy az oldal gyorsabban betöltődjön", "Arra, hogy a képek megjelenjenek", "Arra, hogy az oldal középre kerüljön"], "ok": 0, "id": "head2"}, {"type": "mc", "q": "Mit jelöl a <code>lang=\"hu\"<\/code> a <code>&lt;html&gt;<\/code> nyitó címkéjében?", "opts": ["Az oldal nyelvét", "Az oldal karakterkódolását", "Az oldal betűtípusát", "Az oldal címét"], "ok": 0, "id": "head3"}, {"type": "mc", "q": "Melyik elem való a <code>head<\/code>-be?", "opts": ["<code>&lt;title&gt;<\/code>", "<code>&lt;h1&gt;<\/code>", "<code>&lt;p&gt;<\/code>", "<code>&lt;img&gt;<\/code>"], "ok": 0, "id": "head4"}, {"type": "mc", "q": "Melyik elem <b>nem<\/b> a <code>head<\/code>-be való?", "opts": ["<code>&lt;h1&gt;<\/code>", "<code>&lt;title&gt;<\/code>", "<code>&lt;meta&gt;<\/code>", "<code>&lt;style&gt;<\/code>"], "ok": 0, "id": "head5"}, {"type": "mc", "q": "Mi a különbség a <code>head<\/code> és a <code>h1<\/code> között?", "opts": ["A head az oldal láthatatlan része, a h1 a legnagyobb címsor", "Nincs különbség, a kettő ugyanaz", "A head a legnagyobb címsor, a h1 az oldal fejléce", "A h1 csak a head-ben használható"], "ok": 0, "id": "head6"}, {"type": "mc", "q": "Mi az első sora egy HTML5-ös weboldalnak?", "opts": ["<code>&lt;!DOCTYPE html&gt;<\/code>", "<code>&lt;html&gt;<\/code>", "<code>&lt;head&gt;<\/code>", "<code>&lt;title&gt;<\/code>"], "ok": 0, "id": "head7"}, {"type": "mc", "q": "Hova kerül a <code>&lt;style&gt;<\/code> elem?", "opts": ["A <code>head<\/code>-be", "A <code>body<\/code> végére", "A <code>title<\/code> belsejébe", "A <code>&lt;!DOCTYPE html&gt;<\/code> elé"], "ok": 0, "id": "head8"}, {"type": "mc", "q": "Melyik elem tartalmazza mindazt, ami az oldalon látszik?", "opts": ["<code>body<\/code>", "<code>head<\/code>", "<code>title<\/code>", "<code>meta<\/code>"], "ok": 0, "id": "head9"}, {"type": "mc", "q": "Mit csinál a böngésző egy HTML-megjegyzéssel (<code>&lt;!-- … --&gt;<\/code>)?", "opts": ["Nem jeleníti meg", "Dőlt betűvel jeleníti meg", "Az oldal tetejére írja", "Hibaüzenetet ír ki"], "ok": 0, "id": "head10"}]}, {"id": "text", "title": "Címsorok, bekezdések, kiemelés", "pts": 2, "variants": [{"type": "num", "q": "Hány bekezdés jelenik meg az oldalon?", "code": "<h1>Hírek<\/h1>\n<p>Holnap nincs edzés.\n\nA meccs szombaton lesz.<\/p>\n<p>Gyertek minél többen!<\/p>", "ok": 2, "id": "text1"}, {"type": "num", "q": "Hány címsor jelenik meg az oldalon?", "code": "<h1>Könyvtár<\/h1>\n<p>Nyitva hétköznap.<\/p>\n<h2>Újdonságok<\/h2>\n<p>Három új regény érkezett.<\/p>\n<h2>Kölcsönzés<\/h2>\n<!-- <h2>Pótlás<\/h2> -->", "ok": 3, "id": "text2"}, {"type": "num", "q": "Hány szó jelenik meg félkövéren?", "code": "<p>A <strong>verseny<\/strong> pénteken lesz,\na <em>nevezés<\/em> csütörtökig tart.<\/p>\n<p><strong>Ne felejtsd<\/strong> el a cipődet!<\/p>", "ok": 3, "id": "text3"}, {"type": "num", "q": "Hány bekezdés jelenik meg az oldalon?", "code": "<p>Első sor<\/p><p>Második sor<\/p>\n<p>Harmadik\nsor<\/p>\n<!-- <p>Negyedik sor<\/p> -->", "ok": 3, "id": "text4"}, {"type": "num", "q": "Hány szó jelenik meg dőlten?", "code": "<p>A <em>Vuk<\/em> című filmet <strong>csütörtökön<\/strong> vetítjük.<\/p>\n<p>Utána <em>szavazunk a következőről<\/em>.<\/p>", "ok": 4, "id": "text5"}, {"type": "num", "q": "Hány címsor jelenik meg az oldalon?", "code": "<head>\n  <title>Énekkar<\/title>\n<\/head>\n<body>\n  <h1>Énekkar<\/h1>\n  <h2>Próbák<\/h2>\n  <p>Kedden és csütörtökön.<\/p>\n  <h3>Helyszín<\/h3>\n  <p>Díszterem<\/p>\n<\/body>", "ok": 3, "id": "text6"}, {"type": "num", "q": "Hány bekezdés jelenik meg az oldalon?", "code": "<h2>Szabályok<\/h2>\n<p>A telefont némítsd le. Enni csak a szünetben szabad.<\/p>\n<p>A székeket tedd vissza.<\/p>\nEz a mondat nincs bekezdésben.", "ok": 2, "id": "text7"}, {"type": "num", "q": "Hány szó jelenik meg félkövéren?", "code": "<p>Indulás: <strong>reggel 8 órakor<\/strong><\/p>\n<p><em>Érkezés:<\/em> délután<\/p>", "ok": 3, "id": "text8"}, {"type": "num", "q": "Hány bekezdés jelenik meg az oldalon?", "code": "<p>Kosárlabdaedzés\nhétfőn és szerdán.<\/p>\n<h2>Meccsek<\/h2>\n<p>Szombaton 10-kor.<\/p><p>Vasárnap 9-kor.<\/p>", "ok": 3, "id": "text9"}, {"type": "num", "q": "Hány szó jelenik meg dőlten?", "code": "<p><em>Figyelem:<\/em> a próba <em>elmarad<\/em>.<\/p>\n<!-- <p><em>Pótlás<\/em> jövő héten.<\/p> -->", "ok": 2, "id": "text10"}]}, {"id": "lists", "title": "Listák", "pts": 2, "variants": [{"type": "num", "q": "Hány elem jelenik meg számozva?", "code": "<ul>\n  <li>Alma<\/li>\n  <li>Körte<\/li>\n<\/ul>\n<ol>\n  <li>Kenyér<\/li>\n  <li>Tej<\/li>\n  <li>Vaj<\/li>\n<\/ol>", "ok": 3, "id": "lists1"}, {"type": "num", "q": "Hány elem jelenik meg pöttyös felsorolásban?", "code": "<ol>\n  <li>Megnyitó<\/li>\n  <li>Verseny<\/li>\n<\/ol>\n<ul>\n  <li>Labda<\/li>\n  <li>Síp<\/li>\n  <li>Kapu<\/li>\n  <li>Mez<\/li>\n<\/ul>", "ok": 4, "id": "lists2"}, {"type": "num", "q": "Hány listaelem jelenik meg az oldalon?", "code": "<ol>\n  <li>Bemelegítés<\/li>\n  <li>Futás<\/li>\n  <!-- <li>Nyújtás<\/li> -->\n  <li>Levezetés<\/li>\n<\/ol>", "ok": 3, "id": "lists3"}, {"type": "mc", "q": "Melyik kód ad <b>egyetlen számozott<\/b> listát a Kenyér, Tej, Vaj elemekkel?", "opts": ["<code>&lt;ol&gt;&lt;li&gt;Kenyér&lt;/li&gt;&lt;li&gt;Tej&lt;/li&gt;&lt;li&gt;Vaj&lt;/li&gt;&lt;/ol&gt;<\/code>", "<code>&lt;ul&gt;&lt;li&gt;Kenyér&lt;/li&gt;&lt;li&gt;Tej&lt;/li&gt;&lt;li&gt;Vaj&lt;/li&gt;&lt;/ul&gt;<\/code>", "<code>&lt;ol&gt;&lt;li&gt;Kenyér&lt;/li&gt;&lt;/ol&gt;&lt;ol&gt;&lt;li&gt;Tej&lt;/li&gt;&lt;/ol&gt;&lt;ol&gt;&lt;li&gt;Vaj&lt;/li&gt;&lt;/ol&gt;<\/code>", "<code>&lt;li&gt;&lt;ol&gt;Kenyér&lt;/ol&gt;&lt;ol&gt;Tej&lt;/ol&gt;&lt;ol&gt;Vaj&lt;/ol&gt;&lt;/li&gt;<\/code>"], "ok": 0, "id": "lists4"}, {"type": "mc", "q": "Melyik kód ad helyes <b>pöttyös<\/b> felsorolást?", "opts": ["<code>&lt;ul&gt;&lt;li&gt;Piros&lt;/li&gt;&lt;li&gt;Kék&lt;/li&gt;&lt;/ul&gt;<\/code>", "<code>&lt;ol&gt;&lt;li&gt;Piros&lt;/li&gt;&lt;li&gt;Kék&lt;/li&gt;&lt;/ol&gt;<\/code>", "<code>&lt;li&gt;&lt;ul&gt;Piros&lt;/ul&gt;&lt;ul&gt;Kék&lt;/ul&gt;&lt;/li&gt;<\/code>", "<code>&lt;ul&gt;Piros, Kék&lt;/ul&gt;<\/code>"], "ok": 0, "id": "lists5"}, {"type": "mc", "q": "Mit jelent az <code>ol<\/code> elem?", "opts": ["Számozott lista", "Pöttyös felsorolás", "A lista egy eleme", "Üres sor"], "ok": 0, "id": "lists6"}, {"type": "mc", "q": "Mi jelenik meg ebből a kódból?", "opts": ["Két külön lista, egy-egy elemmel", "Egy lista, két elemmel", "Egy számozott lista", "Semmi"], "ok": 0, "code": "<ul>\n  <li>Alma<\/li>\n<\/ul>\n<ul>\n  <li>Körte<\/li>\n<\/ul>", "id": "lists7"}, {"type": "num", "q": "Hány felsorolásjel (pötty) jelenik meg az oldalon?", "code": "<ul>\n  <li>Füzet<\/li>\n  <li>Toll<\/li>\n  <li>Radír<\/li>\n<\/ul>\n<ol>\n  <li>Matek<\/li>\n  <li>Töri<\/li>\n<\/ol>", "ok": 3, "id": "lists8"}, {"type": "mc", "q": "Melyik elem a lista egy eleme?", "opts": ["<code>li<\/code>", "<code>ul<\/code>", "<code>ol<\/code>", "<code>list<\/code>"], "ok": 0, "id": "lists9"}, {"type": "num", "q": "Hány elem előtt jelenik meg szám?", "code": "<ol>\n  <li>Regisztráció<\/li>\n  <li>Feladatlap<\/li>\n  <li>Javítás<\/li>\n  <li>Eredményhirdetés<\/li>\n<\/ol>\n<ul>\n  <li>Ceruza<\/li>\n  <li>Számológép<\/li>\n<\/ul>", "ok": 4, "id": "lists10"}]}, {"id": "img", "title": "Képek", "pts": 2, "variants": [{"type": "blank", "q": "Egészítsd ki a kódot: jelenjen meg a <b>macska.jpg<\/b> kép, és legyen szöveges leírása!", "code": "<img {0}=\"img/macska.jpg\" {1}=\"Alvó cirmos macska a kanapén\">", "ok": [["src"], ["alt"]], "id": "img1"}, {"type": "blank", "q": "Egészítsd ki a kódot: a képnek legyen leírása, és <b>400 képpont<\/b> széles legyen!", "code": "<img src=\"img/terkep.png\" {0}=\"Az iskola alaprajza\" {1}=\"400\">", "ok": [["alt"], ["width"]], "id": "img2"}, {"type": "blank", "q": "Egészítsd ki a kódot, hogy megjelenjen a <b>logo.svg<\/b> kép!", "code": "<{0} {1}=\"img/logo.svg\" alt=\"A kosárlabdacsapat logója\">", "ok": [["img"], ["src"]], "id": "img3"}, {"type": "blank", "q": "Egészítsd ki a kódot: jelenjen meg a kép, <b>250 képpont<\/b> szélesen!", "code": "<img {0}=\"img/kirandulas.jpg\" alt=\"A 9.B osztály a Balaton partján\" {1}=\"250\">", "ok": [["src"], ["width"]], "id": "img4"}, {"type": "blank", "q": "A kép az <b>img<\/b> mappában van, a neve <b>napraforgo.jpg<\/b>. Mi kerüljön a hiányzó helyre?", "code": "<img src=\"{0}\" alt=\"Napraforgómező nyáron\">", "ok": [["img/napraforgo.jpg", "./img/napraforgo.jpg"]], "id": "img5"}, {"type": "blank", "q": "Mi kerüljön a hiányzó helyre, hogy a képnek szöveges leírása legyen?", "code": "<img src=\"img/robot.png\" {0}=\"Legórobot a versenyasztalon\">", "ok": [["alt"]], "id": "img6"}, {"type": "mc", "q": "Mire való az <code>alt<\/code> attribútum?", "opts": ["A kép szöveges leírása: ez jelenik meg, ha a kép nem töltődik be, és ezt olvassa fel a felolvasóprogram", "A kép fájlneve", "A kép szélessége", "A kép helye a mappában"], "ok": 0, "id": "img7"}, {"type": "mc", "q": "Mi történik, ha ez a sor szerepel a kódban?", "opts": ["A kép nem jelenik meg, mert hibás az attribútum neve", "A kép rendben megjelenik", "A kép kétszer jelenik meg", "A kép leírása félkövéren jelenik meg a kép alatt"], "ok": 0, "code": "<img scr=\"img/kutya.jpg\" alt=\"Barna kutya a fűben\">", "id": "img8"}, {"type": "mc", "q": "Melyik állítás igaz az <code>img<\/code> elemre?", "opts": ["Nincs záró címkéje", "Mindig kell hozzá <code>&lt;/img&gt;<\/code> záró címke", "A kép a nyitó és a záró címke közé kerül", "Csak a <code>head<\/code>-ben használható"], "ok": 0, "id": "img9"}, {"type": "mc", "q": "Melyik a legjobb leírás (alt) egy osztálykirándulás csoportképéhez?", "opts": ["A 9.B osztály csoportképe a Balaton partján", "kep1.jpg", "kép", "img/kirandulas.jpg"], "ok": 0, "id": "img10"}]}, {"id": "links", "title": "Linkek", "pts": 2, "variants": [{"type": "blank", "q": "Egészítsd ki a kódot: a link a megadott címre vigyen, és <b>új lapon<\/b> nyíljon meg!", "code": "<a {0}=\"https://www.nkp.hu\" {1}=\"_blank\">Tankönyvek<\/a>", "ok": [["href"], ["target"]], "id": "links1"}, {"type": "blank", "q": "Egészítsd ki a kódot: kattintásra új levél nyíljon a <b>titkarsag@suli.hu<\/b> címre!", "code": "<a href=\"{0}titkarsag@suli.hu\">Írj a titkárságnak!<\/a>", "ok": [["mailto:"]], "id": "links2"}, {"type": "blank", "q": "Egészítsd ki a kódot, hogy az <b>Órarend<\/b> szöveg link legyen!", "code": "<{0} href=\"orarend.html\">Órarend<\/{1}>", "ok": [["a"], ["a"]], "id": "links3"}, {"type": "blank", "q": "Egészítsd ki a kódot, hogy a link <b>új lapon<\/b> nyíljon meg!", "code": "<a href=\"https://hu.wikipedia.org\" target=\"{0}\">Wikipédia<\/a>", "ok": [["_blank"]], "id": "links4"}, {"type": "blank", "q": "Egészítsd ki a kódot, hogy a link a <b>menza.html<\/b> oldalra vigyen!", "code": "<a {0}=\"menza.html\">Heti menü<\/a>", "ok": [["href"]], "id": "links5"}, {"type": "mc", "q": "Mire kattinthat a látogató ennél a kódnál?", "opts": ["Az Eseménynaptár szövegre", "A naptar.html szövegre", "Az a betűre", "Semmire, mert hiányzik a target"], "ok": 0, "code": "<a href=\"naptar.html\">Eseménynaptár<\/a>", "id": "links6"}, {"type": "mc", "q": "Mit csinál a <code>target=\"_blank\"<\/code> egy linkben?", "opts": ["Új lapon nyitja meg a linket", "Üres oldalt nyit meg", "Eltünteti a link aláhúzását", "Letiltja a linket"], "ok": 0, "id": "links7"}, {"type": "mc", "q": "Mi jelenik meg ebből a kódból?", "opts": ["Az Órarend szöveg, de nem visz sehova", "Egy hibaüzenet", "Azonnal megnyílik az órarend", "Semmi"], "ok": 0, "code": "<a>Órarend<\/a>", "id": "links8"}, {"type": "mc", "q": "Mit csinál ez a link?", "opts": ["Új levelet kezd az edzo@suli.hu címre", "Megnyitja az edzo@suli.hu weboldalt", "Magától elküld egy levelet", "Letölt egy fájlt"], "ok": 0, "code": "<a href=\"mailto:edzo@suli.hu\">Írj az edzőnek<\/a>", "id": "links9"}, {"type": "mc", "q": "Melyik attribútum adja meg, hová vigyen a link?", "opts": ["<code>href<\/code>", "<code>src<\/code>", "<code>target<\/code>", "<code>alt<\/code>"], "ok": 0, "id": "links10"}]}, {"id": "table", "title": "Táblázatok", "pts": 2, "variants": [{"type": "num", "q": "Hány sora van a táblázatnak (a fejlécsorral együtt)?", "code": "<table>\n  <tr><th>Nap<\/th><th>Edzés<\/th><\/tr>\n  <tr><td>Hétfő<\/td><td>16:00<\/td><\/tr>\n  <tr><td>Szerda<\/td><td>17:00<\/td><\/tr>\n  <tr><td>Péntek<\/td><td>15:00<\/td><\/tr>\n<\/table>", "ok": 4, "id": "table1"}, {"type": "num", "q": "Hány fejléccellája van a táblázatnak?", "code": "<table>\n  <tr><th>Termék<\/th><th>Ár<\/th><th>Készlet<\/th><\/tr>\n  <tr><td>Kifli<\/td><td>80 Ft<\/td><td>40<\/td><\/tr>\n  <tr><td>Kakaó<\/td><td>250 Ft<\/td><td>25<\/td><\/tr>\n<\/table>", "ok": 3, "id": "table2"}, {"type": "num", "q": "Hány cellája van összesen a táblázatnak (a fejléccellákkal együtt)?", "code": "<table>\n  <tr><th>Szakkör<\/th><th>Terem<\/th><\/tr>\n  <tr><td>Robotika<\/td><td>12<\/td><\/tr>\n  <tr><td>Sakk<\/td><td>21<\/td><\/tr>\n  <tr><td>Énekkar<\/td><td>Díszterem<\/td><\/tr>\n<\/table>", "ok": 8, "id": "table3"}, {"type": "num", "q": "Hány sima (nem fejléc-) cellája van a táblázatnak?", "code": "<table>\n  <tr><th>Hónap<\/th><th>Olvasott könyv<\/th><\/tr>\n  <tr><td>Szeptember<\/td><td>12<\/td><\/tr>\n  <tr><td>Október<\/td><td>18<\/td><\/tr>\n  <tr><td>November<\/td><td>15<\/td><\/tr>\n  <tr><td>December<\/td><td>9<\/td><\/tr>\n<\/table>", "ok": 8, "id": "table4"}, {"type": "num", "q": "Hány oszlopa van a táblázatnak?", "code": "<table>\n  <tr><th>Név<\/th><th>Osztály<\/th><th>Pont<\/th><th>Helyezés<\/th><\/tr>\n  <tr><td>Kiss Anna<\/td><td>9.B<\/td><td>48<\/td><td>1.<\/td><\/tr>\n  <tr><td>Nagy Ádám<\/td><td>10.A<\/td><td>45<\/td><td>2.<\/td><\/tr>\n<\/table>", "ok": 4, "id": "table5"}, {"type": "num", "q": "Hány sora van a táblázatnak (a fejlécsorral együtt)?", "code": "<table>\n  <tr><th>Óra<\/th><th>Tantárgy<\/th><\/tr>\n  <tr><td>1.<\/td><td>Matek<\/td><\/tr>\n  <tr><td>2.<\/td><td>Magyar<\/td><\/tr>\n  <tr><td>3.<\/td><td>Angol<\/td><\/tr>\n  <tr><td>4.<\/td><td>Töri<\/td><\/tr>\n  <tr><td>5.<\/td><td>Tesi<\/td><\/tr>\n<\/table>", "ok": 6, "id": "table6"}, {"type": "num", "q": "Hány fejléccellája van a táblázatnak?", "code": "<table>\n  <tr><th>Dátum<\/th><th>Film<\/th><th>Helyszín<\/th><\/tr>\n  <tr><td>december 10.<\/td><td>Vuk<\/td><td>Díszterem<\/td><\/tr>\n  <tr><td>december 17.<\/td><td>Macskafogó<\/td><td>Díszterem<\/td><\/tr>\n  <tr><td>január 7.<\/td><td>A Pál utcai fiúk<\/td><td>Könyvtár<\/td><\/tr>\n<\/table>", "ok": 3, "id": "table7"}, {"type": "num", "q": "Hány cellája van összesen a táblázatnak (a fejléccellákkal együtt)?", "code": "<table>\n  <tr><th>Csapat<\/th><th>Győzelem<\/th><th>Vereség<\/th><\/tr>\n  <tr><td>Sasok<\/td><td>5<\/td><td>1<\/td><\/tr>\n  <tr><td>Farkasok<\/td><td>3<\/td><td>3<\/td><\/tr>\n<\/table>", "ok": 9, "id": "table8"}, {"type": "num", "q": "Hány sima (nem fejléc-) cellája van a táblázatnak?", "code": "<table>\n  <tr><th>Terem<\/th><th>Foglaló<\/th><\/tr>\n  <tr><td>Tornaterem<\/td><td>Kosárlabda<\/td><\/tr>\n  <tr><td>Aula<\/td><td>Énekkar<\/td><\/tr>\n<\/table>", "ok": 4, "id": "table9"}, {"type": "num", "q": "Hány oszlopa van a táblázatnak?", "code": "<table>\n  <tr><th>Busz<\/th><th>Indulás<\/th><th>Érkezés<\/th><\/tr>\n  <tr><td>Tata<\/td><td>7:30<\/td><td>8:15<\/td><\/tr>\n  <tr><td>Komárom<\/td><td>7:10<\/td><td>8:20<\/td><\/tr>\n  <tr><td>Győr<\/td><td>6:45<\/td><td>8:30<\/td><\/tr>\n<\/table>", "ok": 3, "id": "table10"}]}, {"id": "htmlbug", "title": "Keresd a hibát! (HTML)", "pts": 2, "variants": [{"type": "bug", "q": "Bodri képének kellene megjelennie. Melyik sor hibás?", "code": "<h2>A hét kutyája<\/h2>\n<p>Bodri hároméves, nagyon barátságos.<\/p>\n<img scr=\"img/bodri.jpg\" alt=\"Barna szőrű kutya a fűben\">\n<p>Szombaton lehet vele találkozni.<\/p>", "ok": 2, "id": "htmlbug1"}, {"type": "bug", "q": "Háromelemű pöttyös felsorolásnak kellene megjelennie. Melyik sor hibás?", "code": "<ul>\n  <li>Kréta<\/li>\n  <li>Szivacs<li>\n  <li>Vonalzó<\/li>\n<\/ul>", "ok": 2, "id": "htmlbug2"}, {"type": "bug", "q": "A táblázatnak két adatsora van. Melyik sor hibás?", "code": "<table>\n  <tr><th>Nap<\/th><th>Óra<\/th><\/tr>\n  <tr><td>Hétfő<\/td><td>14:00<\/td>\n  <tr><td>Csütörtök<\/td><td>15:00<\/td><\/tr>\n<\/table>", "ok": 2, "id": "htmlbug3"}, {"type": "bug", "q": "Az egyik sor rossz helyen van. Melyik?", "code": "<!DOCTYPE html>\n<html lang=\"hu\">\n<head>\n  <title>Énekkar<\/title>\n  <h1>Énekkar<\/h1>\n<\/head>\n<body>\n  <p>Próba kedden.<\/p>\n<\/body>\n<\/html>", "ok": 4, "id": "htmlbug4"}, {"type": "bug", "q": "Melyik sor hibás?", "code": "<h1>Robotika szakkör<\/h1>\n<p>Minden pénteken <strong>14 órától<\/p><\/strong>\n<p>Helyszín: informatikaterem<\/p>", "ok": 1, "id": "htmlbug5"}, {"type": "bug", "q": "Az e-mail-linknek új levelet kellene kezdenie. Melyik sor hibás?", "code": "<h2>Kapcsolat<\/h2>\n<p>Kérdésed van? Írj nekünk!<\/p>\n<a href=\"mailto info@szakkor.hu\">info@szakkor.hu<\/a>", "ok": 2, "id": "htmlbug6"}, {"type": "bug", "q": "Melyik sor hibás?", "code": "<h2>Programok<\/h2>\n<ol>\n  <li>Megnyitó<\/li>\n  <li>Kvízverseny<\/li>\n<\/ul>", "ok": 4, "id": "htmlbug7"}, {"type": "bug", "q": "Az Órarend szövegnek az orarend.html oldalra kellene vinnie. Melyik sor hibás?", "code": "<h2>Hasznos oldalak<\/h2>\n<a href=\"menza.html\">Menza<\/a>\n<a>Órarend<\/a>\n<a href=\"naptar.html\">Naptár<\/a>", "ok": 2, "id": "htmlbug8"}, {"type": "bug", "q": "Melyik sor hibás?", "code": "<h1>Kertészkör<\/h1>\n<h2>Mit ültetünk?<\/h1>\n<p>Paradicsomot és paprikát.<\/p>", "ok": 1, "id": "htmlbug9"}, {"type": "bug", "q": "A böngészőfülön a klub nevének kellene megjelennie. Melyik sor van rossz helyen?", "code": "<!DOCTYPE html>\n<html lang=\"hu\">\n<head>\n  <meta charset=\"UTF-8\">\n<\/head>\n<body>\n  <title>Sakk klub<\/title>\n  <h1>Sakk klub<\/h1>\n<\/body>\n<\/html>", "ok": 6, "id": "htmlbug10"}]}, {"id": "props", "title": "CSS-tulajdonságok", "pts": 2, "variants": [{"type": "blank", "q": "A főcím álljon középen. Mi kerüljön a két hiányzó helyre?", "code": "h1 {\n  {0}: {1};\n}", "ok": [["text-align"], ["center"]], "id": "props1"}, {"type": "blank", "q": "Az alcímek csupa nagybetűvel jelenjenek meg. Mi kerüljön a két hiányzó helyre?", "code": "h2 {\n  {0}: {1};\n}", "ok": [["text-transform"], ["uppercase"]], "id": "props2"}, {"type": "blank", "q": "A táblázat keretei olvadjanak össze. Mi kerüljön a két hiányzó helyre?", "code": "table {\n  {0}: {1};\n}", "ok": [["border-collapse"], ["collapse"]], "id": "props3"}, {"type": "blank", "q": "A linkek ne legyenek aláhúzva. Mi kerüljön a két hiányzó helyre?", "code": "a {\n  {0}: {1};\n}", "ok": [["text-decoration", "text-decoration-line"], ["none"]], "id": "props4"}, {"type": "blank", "q": "A képek sarkai legyenek 10 képpontos sugárral lekerekítve. Mi kerüljön a két hiányzó helyre?", "code": "img {\n  {0}: {1};\n}", "ok": [["border-radius"], ["10px"]], "id": "props5"}, {"type": "blank", "q": "Az oldal szövege legyen sötétkék (#1a237e). Mi kerüljön a két hiányzó helyre?", "code": "body {\n  {0}: {1};\n}", "ok": [["color"], ["#1a237e"]], "id": "props6"}, {"type": "blank", "q": "Az oldal legfeljebb 800 képpont széles legyen. Mi kerüljön a két hiányzó helyre?", "code": "body {\n  {0}: {1};\n}", "ok": [["max-width"], ["800px"]], "id": "props7"}, {"type": "blank", "q": "A bekezdések sortávolsága legyen másfélszeres. Mi kerüljön a két hiányzó helyre?", "code": "p {\n  {0}: {1};\n}", "ok": [["line-height"], ["1.5", "150%"]], "id": "props8"}, {"type": "blank", "q": "A cellákban legyen 8 képpontos belső margó. Mi kerüljön a két hiányzó helyre?", "code": "td {\n  {0}: {1};\n}", "ok": [["padding"], ["8px"]], "id": "props9"}, {"type": "blank", "q": "Az oldal háttere legyen világossárga (#fff9c4). Mi kerüljön a két hiányzó helyre?", "code": "body {\n  {0}: {1};\n}", "ok": [["background-color", "background"], ["#fff9c4"]], "id": "props10"}]}, {"id": "sel", "title": "Kijelölők és osztályok", "pts": 2, "variants": [{"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\n.fontos {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h2>Hírek<\/h2>\n<p>Holnap rövidített órák lesznek.<\/p>\n<p class=\"fontos\">Pénteken elmarad az edzés!<\/p>\n<ul>\n  <li class=\"fontos\">Kréta<\/li>\n  <li>Szivacs<\/li>\n<\/ul>", "opts": ["Hírek (alcím)", "Holnap rövidített órák lesznek. (bekezdés)", "Pénteken elmarad az edzés! (bekezdés)", "Kréta (listaelem)", "Szivacs (listaelem)"], "ok": [2, 3], "id": "sel1"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\n.kiemelt {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h1 class=\"kiemelt\">Énekkar<\/h1>\n<p>Próba kedden.<\/p>\n<p class=\"kiemelt\">A koncert elmarad!<\/p>\n<p>Új tagokat várunk.<\/p>", "opts": ["Énekkar (főcím)", "Próba kedden. (bekezdés)", "A koncert elmarad! (bekezdés)", "Új tagokat várunk. (bekezdés)"], "ok": [0, 2], "id": "sel2"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\nli {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h2>Teendők<\/h2>\n<ol>\n  <li>Bemelegítés<\/li>\n  <li class=\"fontos\">Futás<\/li>\n  <li>Nyújtás<\/li>\n<\/ol>\n<p class=\"fontos\">Hozz vizet!<\/p>", "opts": ["Teendők (alcím)", "Bemelegítés (listaelem)", "Futás (listaelem)", "Nyújtás (listaelem)", "Hozz vizet! (bekezdés)"], "ok": [1, 2, 3], "id": "sel3"}, {"type": "multi", "q": "Mely sorok kapnak szürke hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\ntr:nth-child(even) {\n  background-color: lightgray;\n}\n\n<!-- a HTML -->\n<table>\n  <tr><th>Nap<\/th><th>Edzés<\/th><\/tr>\n  <tr><td>Hétfő<\/td><td>16:00<\/td><\/tr>\n  <tr><td>Kedd<\/td><td>15:00<\/td><\/tr>\n  <tr><td>Szerda<\/td><td>17:00<\/td><\/tr>\n  <tr><td>Csütörtök<\/td><td>16:00<\/td><\/tr>\n<\/table>", "opts": ["A fejlécsor (Nap, Edzés)", "Hétfő", "Kedd", "Szerda", "Csütörtök"], "ok": [1, 3], "id": "sel4"}, {"type": "multi", "q": "Mely sorok kapnak szürke hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\ntr:nth-child(even) {\n  background-color: lightgray;\n}\n\n<!-- a HTML -->\n<table>\n  <tr><th>Hónap<\/th><th>Könyv<\/th><\/tr>\n  <tr><td>Szeptember<\/td><td>12<\/td><\/tr>\n  <tr><td>Október<\/td><td>18<\/td><\/tr>\n  <tr><td>November<\/td><td>15<\/td><\/tr>\n<\/table>", "opts": ["A fejlécsor (Hónap, Könyv)", "Szeptember", "Október", "November"], "ok": [1, 3], "id": "sel5"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\nh1, h2 {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h1>Sakk klub<\/h1>\n<h2>Edzések<\/h2>\n<p>Kedden 15 órától.<\/p>\n<h2>Verseny<\/h2>\n<p class=\"fontos\">Jövő szombaton!<\/p>", "opts": ["Sakk klub (főcím)", "Edzések (alcím)", "Kedden 15 órától. (bekezdés)", "Verseny (alcím)", "Jövő szombaton! (bekezdés)"], "ok": [0, 1, 3], "id": "sel6"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\n.hir {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h2 class=\"hir\">Kertészkör<\/h2>\n<p class=\"hir\">Idén paradicsomot ültetünk.<\/p>\n<p>Jelentkezni a tanáriban lehet.<\/p>\n<ul>\n  <li class=\"hir\">Ásó<\/li>\n  <li>Gereblye<\/li>\n<\/ul>", "opts": ["Kertészkör (alcím)", "Idén paradicsomot ültetünk. (bekezdés)", "Jelentkezni a tanáriban lehet. (bekezdés)", "Ásó (listaelem)", "Gereblye (listaelem)"], "ok": [0, 1, 3], "id": "sel7"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\np {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h2>Büfé<\/h2>\n<p class=\"akcio\">Ma a kakaó féláron!<\/p>\n<p>Nyitva 7:30-tól.<\/p>\n<p>Fizetni kártyával is lehet.<\/p>", "opts": ["Büfé (alcím)", "Ma a kakaó féláron! (bekezdés)", "Nyitva 7:30-tól. (bekezdés)", "Fizetni kártyával is lehet. (bekezdés)"], "ok": [1, 2, 3], "id": "sel8"}, {"type": "multi", "q": "Mely elemek kapnak keretet ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\nth, td {\n  border: 1px solid black;\n}\n\n<!-- a HTML -->\n<h2>Szakkörök<\/h2>\n<table>\n  <tr><th>Szakkör<\/th><th>Terem<\/th><\/tr>\n  <tr><td>Robotika<\/td><td>12<\/td><\/tr>\n<\/table>\n<p>Jelentkezés a titkárságon.<\/p>", "opts": ["Szakkörök (alcím)", "Szakkör (fejléccella)", "Terem (fejléccella)", "Robotika (cella)", "Jelentkezés a titkárságon. (bekezdés)"], "ok": [1, 2, 3], "id": "sel9"}, {"type": "multi", "q": "Mely elemek kapnak sárga hátteret ettől a CSS-től? Jelöld be mindet!", "code": "/* a CSS */\n.uj {\n  background-color: yellow;\n}\n\n<!-- a HTML -->\n<h1>Könyvtár<\/h1>\n<p class=\"uj\">Megérkeztek az új képregények!<\/p>\n<ul>\n  <li>Regények<\/li>\n  <li class=\"uj\">Képregények<\/li>\n  <li>Atlaszok<\/li>\n<\/ul>", "opts": ["Könyvtár (főcím)", "Megérkeztek az új képregények! (bekezdés)", "Regények (listaelem)", "Képregények (listaelem)", "Atlaszok (listaelem)"], "ok": [1, 3], "id": "sel10"}]}, {"id": "cssbug", "title": "Keresd a hibát! (CSS)", "pts": 2, "variants": [{"type": "bug", "q": "A főcímnek pirosnak kellene lennie. Melyik sor hibás?", "code": "h1 {\n  text-color: #c62828;\n  text-align: center;\n}", "ok": 1, "id": "cssbug1"}, {"type": "bug", "q": "A főcímnek középen kellene állnia. Melyik sor hibás?", "code": "h1 {\n  color: #1a237e;\n  text-align: middle;\n}", "ok": 2, "id": "cssbug2"}, {"type": "bug", "q": "Az oldal hátterének világosszürkének kellene lennie. Melyik sor hibás?", "code": "body {\n  background-color #f5f5f5;\n  color: #333333;\n}", "ok": 1, "id": "cssbug3"}, {"type": "bug", "q": "A bekezdések betűméretének 18 képpontnak kellene lennie. Melyik sor hibás?", "code": "p {\n  font-size: 18;\n  line-height: 1.5;\n}", "ok": 1, "id": "cssbug4"}, {"type": "bug", "q": "Az alcímeknek zöldnek kellene lenniük. Melyik sor hibás?", "code": "<h2> {\n  color: #2e7d32;\n}", "ok": 0, "id": "cssbug5"}, {"type": "bug", "q": "A fontos osztályú elemeknek sárga hátteret kellene kapniuk. Melyik sor hibás?", "code": "fontos {\n  background-color: #fff3cd;\n  padding: 8px;\n}", "ok": 0, "id": "cssbug6"}, {"type": "bug", "q": "Az oldal hátterének világoskéknek kellene lennie. Melyik sor hibás?", "code": "body {\n  background color: #e3f2fd;\n  font-family: Arial, sans-serif;\n}", "ok": 1, "id": "cssbug7"}, {"type": "bug", "q": "A képeknek 2 képpontos fekete keretet kellene kapniuk. Melyik sor hibás?", "code": "img {\n  border: 2px black;\n  border-radius: 8px;\n}", "ok": 1, "id": "cssbug8"}, {"type": "bug", "q": "Az oldalnak legfeljebb 800 képpont szélesnek kellene lennie, és középen kellene állnia. Melyik sor hibás?", "code": "body {\n  max-width: 800px;\n  margin: auto 0;\n}", "ok": 2, "id": "cssbug9"}, {"type": "bug", "q": "Az alcímek színe és alsó vonala sem jelenik meg. Melyik sor hibás?", "code": "h2 {\n  color: #00695c\n  border-bottom: 2px solid #00695c;\n}", "ok": 1, "id": "cssbug10"}]}, {"id": "effect", "title": "Mit csinál ez a CSS?", "pts": 2, "variants": [{"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["Az oldal legfeljebb 700 képpont széles, és középen áll", "Az oldal pontosan 700 képpont magas", "A szöveg középre igazodik, de az oldal szélessége nem változik", "Az oldal körül 700 képpontos margó lesz"], "ok": 0, "code": "body {\n  max-width: 700px;\n  margin: 0 auto;\n}", "id": "effect1"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A cellák keretei összeolvadnak, nem lesz dupla vonal", "A táblázat összecsukódik, és nem látszik", "A táblázat kerete eltűnik", "A cellák egymás alá kerülnek"], "ok": 0, "code": "table {\n  border-collapse: collapse;\n}", "id": "effect2"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["Minden második (páros) sor szürke hátteret kap", "Minden sor szürke hátteret kap", "Csak az első sor kap szürke hátteret", "Minden második oszlop szürke hátteret kap"], "ok": 0, "code": "tr:nth-child(even) {\n  background-color: #eeeeee;\n}", "id": "effect3"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A link piros lesz, amikor az egér fölötte van", "Minden link mindig piros", "A már meglátogatott linkek pirosak", "A link akkor lesz piros, amikor rákattintasz"], "ok": 0, "code": "a:hover {\n  color: red;\n}", "id": "effect4"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A főcím csupa nagybetűvel jelenik meg", "A főcím betűmérete megnő", "A főcím feljebb kerül az oldalon", "Csak a főcím első betűje lesz nagybetű"], "ok": 0, "code": "h1 {\n  text-transform: uppercase;\n}", "id": "effect5"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A bekezdés szövege és a széle között 20 képpont hely lesz", "A bekezdések között kívül 20 képpont hely lesz", "A bekezdések betűmérete 20 képpont lesz", "A bekezdések 20 képpont szélesek lesznek"], "ok": 0, "code": "p {\n  padding: 20px;\n}", "id": "effect6"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A négyzet alakú képek kör alakúak lesznek", "A képek a felükre kicsinyednek", "A képek félig átlátszók lesznek", "A képek a felükre forognak"], "ok": 0, "code": "img {\n  border-radius: 50%;\n}", "id": "effect7"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["Az alcímek betűi között nagyobb lesz a távolság", "Az alcímek sorai között nagyobb lesz a távolság", "Az alcímek betűmérete 3 képponttal nő", "Az alcímek alá 3 képpontos vonal kerül"], "ok": 0, "code": "h2 {\n  letter-spacing: 3px;\n}", "id": "effect8"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A képek alatt szürke árnyék jelenik meg", "A képek szürkék lesznek", "A képek 4 képponttal arrébb kerülnek", "A képek szürke keretet kapnak"], "ok": 0, "code": "img {\n  box-shadow: 4px 4px 8px gray;\n}", "id": "effect9"}, {"type": "mc", "q": "Mit csinál ez a CSS-szabály?", "opts": ["A sorok közötti távolság a betűméret másfélszerese lesz", "A betűk másfélszer nagyobbak lesznek", "Az oldal másfélszer szélesebb lesz", "A bekezdések között másfél sor kimarad"], "ok": 0, "code": "body {\n  line-height: 1.5;\n}", "id": "effect10"}]}, {"id": "writehtml", "title": "HTML-kód írása", "pts": 4, "variants": [{"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Hozzávalók<\/b><\/li><li>pöttyös felsorolás ezekkel az elemekkel: <b>Liszt, Cukor, Tojás<\/b><\/li><li>egy link <b>Recept nyomtatása<\/b> szöveggel, amely a <b>nyomtatas.html<\/b> oldalra visz<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Hozzávalók", "pts": 1}, {"k": "list", "tag": "ul", "items": ["Liszt", "Cukor", "Tojás"], "pts": 2}, {"k": "link", "text": "Recept nyomtatása", "href": "nyomtatas.html", "blank": false, "pts": 1}], "id": "writehtml1"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Teendők<\/b><\/li><li>számozott lista ezekkel az elemekkel: <b>Bemelegítés, Futás, Nyújtás<\/b><\/li><li>egy kép: <b>img/futas.jpg<\/b>, szöveges leírással<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Teendők", "pts": 1}, {"k": "list", "tag": "ol", "items": ["Bemelegítés", "Futás", "Nyújtás"], "pts": 2}, {"k": "img", "src": "img/futas.jpg", "pts": 1}], "id": "writehtml2"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Edzések<\/b><\/li><li>egy táblázat. A fejléc: <b>Nap, Kezdés<\/b>; alatta soronként: <b>Hétfő, 16:00<\/b>; <b>Szerda, 17:00<\/b><\/li><li>egy link <b>Jelentkezés<\/b> szöveggel, amely a <b>jelentkezes.html<\/b> oldalra visz, és új lapon nyílik meg<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Edzések", "pts": 1}, {"k": "table", "head": ["Nap", "Kezdés"], "rows": [["Hétfő", "16:00"], ["Szerda", "17:00"]], "pts": 2}, {"k": "link", "text": "Jelentkezés", "href": "jelentkezes.html", "blank": true, "pts": 1}], "id": "writehtml3"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Kapcsolat<\/b><\/li><li>pöttyös felsorolás ezekkel az elemekkel: <b>Telefon, E-mail, Személyesen<\/b><\/li><li>egy link <b>Írj nekünk<\/b> szöveggel, amely a <b>kor@suli.hu<\/b> címre új levelet kezd<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Kapcsolat", "pts": 1}, {"k": "list", "tag": "ul", "items": ["Telefon", "E-mail", "Személyesen"], "pts": 2}, {"k": "link", "text": "Írj nekünk", "href": "mailto:kor@suli.hu", "blank": false, "pts": 1}], "id": "writehtml4"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Büfé<\/b><\/li><li>egy táblázat. A fejléc: <b>Termék, Ár<\/b>; alatta soronként: <b>Kifli, 80 Ft<\/b>; <b>Kakaó, 250 Ft<\/b><\/li><li>egy kép: <b>img/bufe.jpg<\/b>, szöveges leírással<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Büfé", "pts": 1}, {"k": "table", "head": ["Termék", "Ár"], "rows": [["Kifli", "80 Ft"], ["Kakaó", "250 Ft"]], "pts": 2}, {"k": "img", "src": "img/bufe.jpg", "pts": 1}], "id": "writehtml5"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>A verseny menete<\/b><\/li><li>számozott lista ezekkel az elemekkel: <b>Regisztráció, Feladatlap, Eredményhirdetés<\/b><\/li><li>egy link <b>Szabályzat<\/b> szöveggel, amely a <b>szabalyzat.html<\/b> oldalra visz, és új lapon nyílik meg<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "A verseny menete", "pts": 1}, {"k": "list", "tag": "ol", "items": ["Regisztráció", "Feladatlap", "Eredményhirdetés"], "pts": 2}, {"k": "link", "text": "Szabályzat", "href": "szabalyzat.html", "blank": true, "pts": 1}], "id": "writehtml6"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Mit hozz magaddal?<\/b><\/li><li>pöttyös felsorolás ezekkel az elemekkel: <b>Tolltartó, Füzet, Tornacipő<\/b><\/li><li>egy kép: <b>img/taska.png<\/b>, szöveges leírással<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Mit hozz magaddal?", "pts": 1}, {"k": "list", "tag": "ul", "items": ["Tolltartó", "Füzet", "Tornacipő"], "pts": 2}, {"k": "img", "src": "img/taska.png", "pts": 1}], "id": "writehtml7"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Szakkörök<\/b><\/li><li>egy táblázat. A fejléc: <b>Szakkör, Terem<\/b>; alatta soronként: <b>Robotika, 12<\/b>; <b>Sakk, 21<\/b><\/li><li>egy link <b>Teljes lista<\/b> szöveggel, amely a <b>szakkorok.html<\/b> oldalra visz<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Szakkörök", "pts": 1}, {"k": "table", "head": ["Szakkör", "Terem"], "rows": [["Robotika", "12"], ["Sakk", "21"]], "pts": 2}, {"k": "link", "text": "Teljes lista", "href": "szakkorok.html", "blank": false, "pts": 1}], "id": "writehtml8"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy főcím: <b>Könyvtár<\/b><\/li><li>pöttyös felsorolás ezekkel az elemekkel: <b>Regények, Képregények, Atlaszok<\/b><\/li><li>egy link <b>Kérdésed van?<\/b> szöveggel, amely a <b>konyvtar@suli.hu<\/b> címre új levelet kezd<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h1", "text": "Könyvtár", "pts": 1}, {"k": "list", "tag": "ul", "items": ["Regények", "Képregények", "Atlaszok"], "pts": 2}, {"k": "link", "text": "Kérdésed van?", "href": "mailto:konyvtar@suli.hu", "blank": false, "pts": 1}], "id": "writehtml9"}, {"type": "html", "q": "Írd meg a HTML-kódot! Elég a <code>body<\/code> tartalma, ebben a sorrendben:<ol><li>egy alcím: <b>Menü<\/b><\/li><li>számozott lista ezekkel az elemekkel: <b>Leves, Főétel, Desszert<\/b><\/li><li>egy link <b>Heti menü<\/b> szöveggel, amely a <b>menu.html<\/b> oldalra visz, és új lapon nyílik meg<\/li><\/ol>", "checks": [{"k": "heading", "tag": "h2", "text": "Menü", "pts": 1}, {"k": "list", "tag": "ol", "items": ["Leves", "Főétel", "Desszert"], "pts": 2}, {"k": "link", "text": "Heti menü", "href": "menu.html", "blank": true, "pts": 1}], "id": "writehtml10"}]}, {"id": "writecss", "title": "CSS-kód írása", "pts": 4, "variants": [{"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A főcím álljon középen.<\/li><li>A főcím színe legyen #1565c0.<\/li><li>A <b>fontos<\/b> osztályú bekezdés háttere legyen #fff3cd (a többi bekezdés ne kapjon hátteret).<\/li><li>A link ne legyen aláhúzva.<\/li><\/ul>", "page": "<h1>Sakk klub<\/h1>\n<p>Minden kedden 15 órától.<\/p>\n<p class=\"fontos\">A verseny jövő héten lesz!<\/p>\n<a href=\"nevezes.html\">Nevezés<\/a>", "model": "h1 { text-align: center; color: #1565c0; }\n.fontos { background-color: #fff3cd; }\na { text-decoration: none; }", "checks": [{"sel": "h1", "props": ["text-align"]}, {"sel": "h1", "props": ["color"]}, {"sel": "p", "props": ["background-color"]}, {"sel": "a", "props": ["text-decoration-line"]}], "id": "writecss1"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A táblázat keretei olvadjanak össze.<\/li><li>Minden cella (fejléccella is) kapjon 1px solid #333333 keretet.<\/li><li>Minden cellában legyen 6px belső margó.<\/li><li>A fejléccellák háttere legyen #c8e6c9.<\/li><\/ul>", "page": "<h2>Edzések<\/h2>\n<table>\n  <tr><th>Nap<\/th><th>Kezdés<\/th><\/tr>\n  <tr><td>Hétfő<\/td><td>16:00<\/td><\/tr>\n  <tr><td>Szerda<\/td><td>17:00<\/td><\/tr>\n<\/table>", "model": "table { border-collapse: collapse; }\nth, td { border: 1px solid #333333; padding: 6px; }\nth { background-color: #c8e6c9; }", "checks": [{"sel": "table", "props": ["border-collapse"]}, {"sel": "th, td", "props": ["border-top-style", "border-top-width", "border-top-color", "border-left-style"]}, {"sel": "th, td", "props": ["padding-top", "padding-left"]}, {"sel": "th", "props": ["background-color"]}], "id": "writecss2"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>Az oldal háttere legyen #f3e5f5.<\/li><li>Az oldal szövegszíne legyen #4a148c.<\/li><li>Az oldal legfeljebb 700px széles legyen, és álljon középen.<\/li><li>Az alcím alatt legyen 2px solid #4a148c vonal.<\/li><\/ul>", "page": "<h1>Énekkar<\/h1>\n<h2>Próbák<\/h2>\n<p>Kedden és csütörtökön, 14 órától.<\/p>", "model": "body { background-color: #f3e5f5; color: #4a148c; max-width: 700px; margin: 0 auto; }\nh2 { border-bottom: 2px solid #4a148c; }", "checks": [{"sel": "body", "props": ["background-color"]}, {"sel": "p", "props": ["color"]}, {"sel": "body", "props": ["max-width", "margin-left", "margin-right"]}, {"sel": "h2", "props": ["border-bottom-style", "border-bottom-width", "border-bottom-color"]}], "id": "writecss3"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A képek kapjanak 3px solid #795548 keretet.<\/li><li>A képek sarkai legyenek 12px sugárral lekerekítve.<\/li><li>A képek alatt legyen árnyék: 4px 4px 8px #999999.<\/li><li>Az alcím csupa nagybetűvel jelenjen meg.<\/li><\/ul>", "page": "<h2>Galéria<\/h2>\n<img src=\"img/to.jpg\" alt=\"Tó naplementében\" width=\"200\">\n<img src=\"img/hegy.jpg\" alt=\"Havas hegycsúcs\" width=\"200\">", "model": "img { border: 3px solid #795548; border-radius: 12px; box-shadow: 4px 4px 8px #999999; }\nh2 { text-transform: uppercase; }", "checks": [{"sel": "img", "props": ["border-top-style", "border-top-width", "border-top-color"]}, {"sel": "img", "props": ["border-top-left-radius"]}, {"sel": "img", "props": ["box-shadow"]}, {"sel": "h2", "props": ["text-transform"]}], "id": "writecss4"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A linkek színe legyen #00695c.<\/li><li>A linkek ne legyenek aláhúzva.<\/li><li>Ha az egér a link fölött van, a link legyen aláhúzva.<\/li><li>A listaelemek sortávolsága legyen 2.<\/li><\/ul>", "page": "<h2>Hasznos oldalak<\/h2>\n<ul>\n  <li><a href=\"menza.html\">Menza<\/a><\/li>\n  <li><a href=\"orarend.html\">Órarend<\/a><\/li>\n<\/ul>", "model": "a { color: #00695c; text-decoration: none; }\na:hover { text-decoration: underline; }\nli { line-height: 2; }", "checks": [{"sel": "a", "props": ["color"]}, {"sel": "a", "props": ["text-decoration-line"]}, {"rule": "a:hover", "prop": "text-decoration-line", "want": "underline"}, {"sel": "li", "props": ["line-height"]}], "id": "writecss5"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A főcím csupa nagybetűvel jelenjen meg.<\/li><li>A főcím betűköze legyen 4px.<\/li><li>A bekezdések betűmérete legyen 18px.<\/li><li>A bekezdések sortávolsága legyen 1.6.<\/li><\/ul>", "page": "<h1>Kertészkör<\/h1>\n<p>Idén paradicsomot és paprikát ültetünk.<\/p>\n<p>Jelentkezni a tanáriban lehet.<\/p>", "model": "h1 { text-transform: uppercase; letter-spacing: 4px; }\np { font-size: 18px; line-height: 1.6; }", "checks": [{"sel": "h1", "props": ["text-transform"]}, {"sel": "h1", "props": ["letter-spacing"]}, {"sel": "p", "props": ["font-size"]}, {"sel": "p", "props": ["line-height"]}], "id": "writecss6"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>Az alcím színe legyen #b71c1c.<\/li><li>A <b>kiemelt<\/b> osztályú bekezdés háttere legyen #ffcdd2 (a többi bekezdés ne kapjon hátteret).<\/li><li>A kiemelt bekezdésben legyen 10px belső margó.<\/li><li>A kiemelt bekezdés sarkai legyenek 8px sugárral lekerekítve.<\/li><\/ul>", "page": "<h2>Hírek<\/h2>\n<p>Holnap rövidített órák lesznek.<\/p>\n<p class=\"kiemelt\">Pénteken elmarad az edzés!<\/p>\n<p>A menza a szokott módon működik.<\/p>", "model": "h2 { color: #b71c1c; }\n.kiemelt { background-color: #ffcdd2; padding: 10px; border-radius: 8px; }", "checks": [{"sel": "h2", "props": ["color"]}, {"sel": "p", "props": ["background-color"]}, {"sel": "p", "props": ["padding-top", "padding-left"]}, {"sel": "p", "props": ["border-top-left-radius"]}], "id": "writecss7"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A táblázat keretei olvadjanak össze.<\/li><li>A fejléccellák háttere legyen #bbdefb.<\/li><li>Minden második (páros) sor háttere legyen #f5f5f5.<\/li><li>Minden cellában legyen 5px belső margó.<\/li><\/ul>", "page": "<table>\n  <tr><th>Hónap<\/th><th>Olvasott könyv<\/th><\/tr>\n  <tr><td>Szeptember<\/td><td>12<\/td><\/tr>\n  <tr><td>Október<\/td><td>18<\/td><\/tr>\n  <tr><td>November<\/td><td>15<\/td><\/tr>\n<\/table>", "model": "table { border-collapse: collapse; }\nth { background-color: #bbdefb; }\ntr:nth-child(even) { background-color: #f5f5f5; }\nth, td { padding: 5px; }", "checks": [{"sel": "table", "props": ["border-collapse"]}, {"sel": "th", "props": ["background-color"]}, {"sel": "tr", "props": ["background-color"]}, {"sel": "th, td", "props": ["padding-top", "padding-left"]}], "id": "writecss8"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>Az oldal háttere legyen #e8f5e9.<\/li><li>A főcím álljon középen.<\/li><li>A főcím színe legyen #1b5e20.<\/li><li>Az alcím alatt legyen 1px solid #1b5e20 vonal.<\/li><\/ul>", "page": "<h1>Diákönkormányzat<\/h1>\n<h2>Következő ülés<\/h2>\n<p>Csütörtökön a könyvtárban.<\/p>", "model": "body { background-color: #e8f5e9; }\nh1 { text-align: center; color: #1b5e20; }\nh2 { border-bottom: 1px solid #1b5e20; }", "checks": [{"sel": "body", "props": ["background-color"]}, {"sel": "h1", "props": ["text-align"]}, {"sel": "h1", "props": ["color"]}, {"sel": "h2", "props": ["border-bottom-style", "border-bottom-width", "border-bottom-color"]}], "id": "writecss9"}, {"type": "css", "q": "Írd meg a CSS-t a megadott oldalhoz! Elég a szabályokat írnod, a <code>&lt;style&gt;<\/code> címke nem kell.<ul><li>A bekezdésben legyen 12px belső margó.<\/li><li>A bekezdés háttere legyen #fff8e1.<\/li><li>A link színe legyen #e65100.<\/li><li>A link ne legyen aláhúzva.<\/li><\/ul>", "page": "<h2>Kapcsolat<\/h2>\n<p>Írj nekünk bátran!<\/p>\n<a href=\"mailto:dok@suli.hu\">dok@suli.hu<\/a>", "model": "p { padding: 12px; background-color: #fff8e1; }\na { color: #e65100; text-decoration: none; }", "checks": [{"sel": "p", "props": ["padding-top", "padding-left"]}, {"sel": "p", "props": ["background-color"]}, {"sel": "a", "props": ["color"]}, {"sel": "a", "props": ["text-decoration-line"]}], "id": "writecss10"}]}], "reportTitle": "HTML-CSS ZARO DOLGOZAT - VALASZLAP", "filePrefix": "html-css-zaro-dolgozat", "ui":{"kicker":"Záró dolgozat · 40 perc","title":"HTML és CSS záró dolgozat","short":"HTML–CSS záró dolgozat","min":"perc","time":"munkaidő","parts":"feladat","oneEach":"mindenkinek más","pts":"pont","total":"összesen","rules":["Egyszerre <b>egy feladatot</b> látsz. Ha továbblépsz, <b>nem jöhetsz vissza</b>, ezért előbb nézd át a válaszod.", "Mindenki más feladatokat kap, más sorrendben.", "A kódírási feladatoknál az <b>Előnézet</b> gombbal megnézheted, mit mutat a böngésző, amennyiszer csak akarod.", "Közben nem látod, mi jó és mi rossz: a pontszámot a beadás után kapod meg."],"name":"Neved","namePh":"Vezetéknév Keresztnév","nameFirst":"Előbb írd be a neved.","start":"Kezdés","partOf":(k,n)=>`${k}. feladat / ${n}`,"ptsN":p=>`${p} pont`,"next":"Következő →","handIn":"Beadás","confirm":"Biztos? Kattints újra","sureNext":"Továbblépés után ide nem jöhetsz vissza.","sureHand":"Ez az utolsó feladat. Beadás után nem módosíthatsz.","sureEmpty":"Erre még nem válaszoltál! Ide nem jöhetsz vissza.","up":"Feljebb","down":"Lejjebb","answer":"Válasz","number":"szám","blank":i=>`${i}. hiányzó rész`,"run":"▶ Előnézet","runHint":"vagy Ctrl+Enter","given":"A megadott oldal kódja","htmlCode":"HTML-kód","cssCode":"CSS-kód","preview":"Előnézet","fiveLeft":"Még 5 perced van.","closed":"Beadva","handedIn":"Beadva","timeUp":"Lejárt az idő","timeUpNow":"Lejárt a 40 perc. Válaszolj, és add be most a dolgozatot.","over":t=>`túllépés: ${t}`,"scoreSub":(p,t)=>`${p}% · felhasznált idő: ${t}`,"handH":"A válaszlap leadása","handSteps":["Kattints a <b>Válaszok mentése (.txt)</b> gombra. A fájl a Letöltések mappába kerül.", "Nyisd meg a feladatot a <b>Google Classroomban</b>, töltsd fel a fájlt, majd kattints a <b>Beadás</b> gombra."],"save":"Válaszok mentése (.txt)","copy":"Másolás szövegként","saved":f=>`Elmentve: ${f}. Most töltsd fel a Classroomba.`,"saveBlocked":"Itt a mentés le van tiltva. Használd a Másolás gombot.","copied":"Kimásolva. Illeszd be a Classroom-feladathoz privát megjegyzésként.","copyBlocked":"Itt a másolás le van tiltva. Használd a Mentés gombot.","none":"(nincs válasz)","line":n=>`${n}. sor`,"rName":"Név","rStart":"Kezdés","rTime":"Felhasznált idő","rScore":"Pontszám","rMark":"Jegy","markLine":m=>`${m} (${['','elégtelen','elégséges','közepes','jó','jeles'][m]})`,"rAns":"Válasz"}};
+const U = CFG.ui;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const KEY = CFG.key, LIMIT = CFG.minutes * 60000, N = CFG.sections.length;
+let S = load();
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- randomness: one variant per part, parts in random order, options shuffled ---------- */
+function rnd(n){ const a = new Uint32Array(1); (self.crypto || window.msCrypto).getRandomValues(a); return a[0] % n; }
+function shuffled(n){ const p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--){ const j = rnd(i + 1); [p[i], p[j]] = [p[j], p[i]]; } return p; }
+function makePlan(){
+  return shuffled(N).map(si => {
+    const sec = CFG.sections[si], vi = rnd(sec.variants.length), q = sec.variants[vi], p = { s: si, v: vi };
+    if (q.type === "mc" || q.type === "multi") p.perm = shuffled(q.opts.length);
+    if (q.type === "order"){ let st; do { st = shuffled(q.items.length); } while (st.filter((x, i) => x === i).length > 1); p.start = st; }
+    return p;
+  });
+}
+const partOf = k => { const p = S.plan[k], sec = CFG.sections[p.s]; return { p, sec, q: sec.variants[p.v] }; };
+
+/* ---------- HTML and CSS: highlighting, rendering, marking ---------- */
+function hlLine(line){
+  const e = esc(line);
+  if (/^\s*&lt;!--.*--&gt;\s*$/.test(e)) return `<span class="cm">${e}</span>`;
+  if (e.includes("&lt;"))   // HTML: tags yellow, attribute names pink, values green
+    return e.replace(/(&lt;\/?)([a-zA-Z][a-zA-Z0-9]*|!DOCTYPE)([^]*?)(\/?&gt;)/g, (m, open, tag, attrs, close) =>
+      `<span class="k">${open}${tag}</span>` + attrs.replace(/([a-zA-Z-]+)(=)(&quot;[^&]*?&quot;)/g, '<span class="f">$1</span>$2<span class="s">$3</span>') + `<span class="k">${close}</span>`);
+  let m;
+  if (/^\s*\/\*.*\*\/\s*$/.test(e)) return `<span class="cm">${e}</span>`;
+  if ((m = /^(\s*)([^{}:]+?)(\s*\{\s*)$/.exec(e)) && !/^\s*[a-z-]+\s*:/.test(e)) return `${m[1]}<span class="k">${m[2]}</span>${m[3]}`;
+  if ((m = /^(\s*)([^{}:]+?:[a-z-]+(\([^)]*\))?)(\s*\{\s*)$/.exec(e))) return `${m[1]}<span class="k">${m[2]}</span>${m[4]}`;
+  if ((m = /^(\s*)([a-z-]+)(\s*:\s*)(.*?)(;?\s*)$/.exec(e))) return `${m[1]}<span class="f">${m[2]}</span>${m[3]}<span class="s">${m[4]}</span>${m[5]}`;
+  return e;
+}
+const hl = code => String(code).split("\n").map(hlLine).join("\n");
+const noScript = s => String(s).replace(/<script[\s\S]*?<\/script\s*>/gi, "");
+const htmlDoc = body => /<html[\s>]/i.test(body) ? noScript(body)
+  : `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>${noScript(body)}</body></html>`;
+const cssDoc = (q, css) => `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${String(css).replace(/<\/?style[^>]*>/gi, "")}</style></head><body>${q.page}</body></html>`;
+const docOf = (q, a) => q.type === "css" ? cssDoc(q, a || "") : htmlDoc(a || "");
+/* a hidden frame for marking: written synchronously, so its styles can be read at once */
+let gframe = null;
+function renderDoc(src){
+  if (!gframe){
+    gframe = document.createElement("iframe");
+    gframe.setAttribute("aria-hidden", "true"); gframe.tabIndex = -1;
+    gframe.style.cssText = "position:absolute;left:-9999px;top:0;width:800px;height:600px;border:0;visibility:hidden";
+    document.body.appendChild(gframe);
+  }
+  const d = gframe.contentDocument; d.open(); d.write(src); d.close();
+  return d;
+}
+/* text compared without accents, case and extra spaces: a missing accent is not what the task checks */
+const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+/* HTML tasks: the page the student's code makes is checked, not the wording of the code */
+function gradeHtml(q, a, P){
+  const d = renderDoc(htmlDoc(a)); let pts = 0;
+  const cells = r => [...r.cells], items = l => [...l.children].filter(x => x.tagName === "LI");
+  for (const c of q.checks){
+    if (c.k === "heading" && [...d.querySelectorAll(c.tag)].some(h => fold(h.textContent) === fold(c.text))) pts += c.pts;
+    if (c.k === "list"){
+      const fit = [...d.querySelectorAll(c.tag)].find(l => items(l).length === c.items.length);
+      if (fit){ pts += 1; if (items(fit).map(x => fold(x.textContent)).join("|") === c.items.map(fold).join("|")) pts += 1; }
+    }
+    if (c.k === "table"){
+      const t = [...d.querySelectorAll("table")].find(t => t.rows.length === c.rows.length + 1);
+      if (t){
+        const rows = [...t.rows], txt = r => cells(r).map(x => fold(x.textContent)).join("|");
+        const shape = cells(rows[0]).length === c.head.length && cells(rows[0]).every(x => x.tagName === "TH") &&
+          rows.slice(1).every((r, i) => cells(r).length === c.rows[i].length && cells(r).every(x => x.tagName === "TD"));
+        if (shape) pts += 1;   /* structure: a header row of th, data rows of td */
+        if (txt(rows[0]) === c.head.map(fold).join("|") && rows.slice(1).every((r, i) => txt(r) === c.rows[i].map(fold).join("|"))) pts += 1;   /* content */
+      }
+    }
+    if (c.k === "link" && [...d.querySelectorAll("a")].some(x => fold(x.textContent) === fold(c.text) &&
+        (x.getAttribute("href") || "").trim().toLowerCase() === c.href.toLowerCase() && (!c.blank || (x.getAttribute("target") || "").trim() === "_blank"))) pts += c.pts;
+    if (c.k === "img" && [...d.querySelectorAll("img")].some(x => (x.getAttribute("src") || "").trim().replace(/^\.\//, "") === c.src &&
+        (x.getAttribute("alt") || "").trim().length >= 3 && !/\.(jpe?g|png|svg|gif)\b|img\//i.test(x.getAttribute("alt") || ""))) pts += c.pts;
+  }
+  return Math.min(P, pts);
+}
+/* CSS tasks: the given page is styled with the student's CSS and with the model answer; every checked
+   property must come out the same. A "rule" check looks for a rule (e.g. a:hover) in the stylesheet itself. */
+function ruleHas(d, c){
+  for (const sh of d.styleSheets){ let rules = []; try { rules = [...sh.cssRules]; } catch(e){}
+    for (const r of rules) if (r.selectorText && r.selectorText.split(",").some(x => x.trim().replace(/\s+/g, "") === c.rule) &&
+      (r.style.getPropertyValue(c.prop) || "").includes(c.want)) return "1"; }
+  return "0";
+}
+function gradeCss(q, a, P){
+  const snap = (css, list) => { const d = renderDoc(cssDoc(q, css)), w = d.defaultView;
+    return list.map(c => c.rule ? ruleHas(d, c) : [...d.querySelectorAll(c.sel)].map(el => { const st = w.getComputedStyle(el); return c.props.map(p => st.getPropertyValue(p)).join(","); }).join("|")); };
+  const got = snap(a, q.checks), want = snap(q.model, q.checks);
+  let pts = q.checks.reduce((s, c, i) => s + (got[i] === want[i] && got[i] !== "" && got[i] !== "0" ? 1 : 0), 0);
+  if (q.keep && q.keep.length){ const now = snap(a, q.keep), base = snap("", q.keep); if (now.some((v, i) => v !== base[i])) pts = Math.max(0, pts - 1); }
+  return Math.min(P, pts);
+}
+
+/* ---------- answers + grading (shown to nobody during the exam) ---------- */
+const nbw = s => String(s || "").trim().replace(/\s+/g, " ").replace(/;$/, "").replace(/^["']|["']$/g, "").toLowerCase();
+const A = k => S.ans[k];
+function setA(k, v){ const n = load(); if (n && n.started === S.started && (n.pos !== k || n.finished)) return; S.ans[k] = v; save(); }
+function answered(k){
+  const { q } = partOf(k), a = A(k);
+  if (q.type === "order") return Array.isArray(a);
+  if (a == null || a === "") return false;
+  if (Array.isArray(a)) return q.type === "multi" ? a.length > 0 : a.every(x => String(x || "").trim() !== "");
+  return String(a).trim() !== "";
+}
+function grade(k){
+  const { p, sec, q } = partOf(k), a = A(k), P = sec.pts;
+  switch (q.type){
+    case "mc": case "bug": return a === q.ok ? P : 0;
+    case "multi": { if (!Array.isArray(a) || !a.length) return 0; const want = new Set(q.ok), got = new Set(a);
+      const diff = [...want].filter(x => !got.has(x)).length + [...got].filter(x => !want.has(x)).length; return diff === 0 ? P : diff === 1 ? P - 1 : 0; }
+    case "num": { const m = String(a == null ? "" : a).replace(",", ".").match(/-?\d+(\.\d+)?/); return m && Number(m[0]) === q.ok ? P : 0; }
+    case "blank": return Math.round(q.ok.reduce((s, alts, i) => s + (a && alts.some(x => nbw(x) === nbw(a[i])) ? 1 : 0), 0) * P / q.ok.length);
+    case "order": { const cur = a || p.start.map(i => q.items[i]); const right = cur.filter((x, i) => x === q.items[i]).length;
+      return right === q.items.length ? P : right >= q.items.length - 2 ? P - 1 : 0; }
+    case "html": return a && a.trim() ? gradeHtml(q, a, P) : 0;
+    case "css": return a && a.trim() ? gradeCss(q, a, P) : 0;
+  }
+  return 0;
+}
+const maxPts = () => CFG.sections.reduce((s, x) => s + x.pts, 0);
+/* grade from the exact percentage: under 40% → 1, under 50% → 2, under 70% → 3, under 90% → 4, from 90% → 5 */
+const markOf = (score, max) => { const p = score / max * 100; return p < 40 ? 1 : p < 50 ? 2 : p < 70 ? 3 : p < 90 ? 4 : 5; };
+
+/* ---------- rendering a part ---------- */
+function body(k){
+  const { p, q } = partOf(k), a = A(k);
+  switch (q.type){
+    case "mc": case "multi": {
+      const t = q.type === "mc" ? "radio" : "checkbox", sel = i => q.type === "mc" ? a === i : Array.isArray(a) && a.includes(i);
+      return `${q.code ? `<pre class="code">${hl(q.code)}</pre>` : ""}<div class="opts">${p.perm.map(i =>
+        `<label class="opt"><input type="${t}" name="o" value="${i}"${sel(i) ? " checked" : ""}><span>${q.type === "multi" ? esc(q.opts[i]) : q.opts[i]}</span></label>`).join("")}</div>`;
+    }
+    case "order": {
+      const cur = a || p.start.map(i => q.items[i]);
+      return `<ol class="order">${cur.map((it, i) => `<li><span class="ix">${i + 1}.</span>${esc(it)}<span class="mv">
+        <button type="button" class="mvb" data-i="${i}" data-d="-1" aria-label="${U.up}"${i === 0 ? " disabled" : ""}>↑</button>
+        <button type="button" class="mvb" data-i="${i}" data-d="1" aria-label="${U.down}"${i === cur.length - 1 ? " disabled" : ""}>↓</button></span></li>`).join("")}</ol>`;
+    }
+    case "num":
+      return `<pre class="code">${hl(q.code)}</pre><div class="num"><input type="text" inputmode="decimal" autocomplete="off" aria-label="${U.answer}" value="${a != null ? esc(a) : ""}" placeholder="${U.number}"></div>`;
+    case "blank": { let n = 0;
+      const code = hl(q.code.replace(/\{(\d)\}/g, (m, d) => "⟦" + "ABCDEFGHI"[d] + "⟧")).replace(/⟦[A-I]⟧/g, () => { const i = n++;
+        return `<input type="text" data-i="${i}" autocomplete="off" spellcheck="false" aria-label="${U.blank(i + 1)}" value="${a && a[i] ? esc(a[i]) : ""}">`; });
+      return `<pre class="code">${code}</pre>`; }
+    case "bug":
+      return `<div class="lines">${q.code.split("\n").map((ln, i) => `<label><input type="radio" name="o" value="${i}"${a === i ? " checked" : ""}><span class="ln">${i + 1}</span><span>${hl(ln)}</span></label>`).join("")}</div>`;
+    case "html": case "css":
+      return `${q.type === "css" ? `<div class="given"><span>${U.given}</span><pre class="code">${hl(q.page)}</pre></div>` : ""}
+        <div class="sqlbox"><textarea id="src" spellcheck="false" autocapitalize="off" aria-label="${q.type === "css" ? U.cssCode : U.htmlCode}" placeholder="${q.type === "css" ? "h1 { … }" : "&lt;h2&gt;…&lt;/h2&gt;"}">${a ? esc(a) : ""}</textarea>
+        <div class="row"><button type="button" class="btn ghost" id="run">${U.run}</button><span class="hint">${U.runHint}</span></div>
+        <div class="out" id="out" hidden><div class="meta">${U.preview}</div><iframe class="prev" id="prev" sandbox="" title="${U.preview}"></iframe></div></div>`;
+  }
+}
+function wire(k){
+  const { p, q } = partOf(k), el = $("qbody");
+  if (q.type === "mc" || q.type === "bug") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, +x.value));
+  if (q.type === "multi") el.querySelectorAll("input").forEach(x => x.onchange = () => setA(k, [...el.querySelectorAll("input:checked")].map(y => +y.value)));
+  if (q.type === "order"){ if (!Array.isArray(A(k))) setA(k, p.start.map(i => q.items[i]));
+    el.querySelectorAll(".mvb").forEach(b => b.onclick = () => { const i = +b.dataset.i, d = +b.dataset.d, cur = A(k).slice();
+      [cur[i], cur[i + d]] = [cur[i + d], cur[i]]; setA(k, cur); el.innerHTML = body(k); wire(k);
+      (el.querySelector(`.mvb[data-i="${i + d}"][data-d="${d}"]`) || el.querySelector(`.mvb[data-i="${i + d}"]`))?.focus(); }); }
+  if (q.type === "num") el.querySelector("input").oninput = e => setA(k, e.target.value);
+  if (q.type === "blank") el.querySelectorAll("input").forEach(x => x.oninput = () => { const v = (A(k) || q.ok.map(() => "")).slice(); v[+x.dataset.i] = x.value; setA(k, v); });
+  if (q.type === "html" || q.type === "css"){ const ta = $("src");
+    const run = () => { $("out").hidden = false; $("prev").srcdoc = docOf(q, ta.value); };
+    ta.oninput = () => setA(k, ta.value);
+    ta.onkeydown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); run(); }
+      if (e.key === "Tab" && !e.shiftKey){ e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); setA(k, ta.value); }
+    };
+    $("run").onclick = run;
+    if (A(k)) run(); }
+  el.querySelectorAll("input[type=text]").forEach(x => x.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); });
+}
+/* ---------- screens ---------- */
+function startScreen(){
+  $("bar").hidden = true;
+  $("main").innerHTML = `<div class="card"><div class="kicker">${U.kicker}</div><h2>${U.title}</h2>
+    <div class="facts"><div><b>${CFG.minutes} ${U.min}</b>${U.time}</div><div><b>${N} ${U.parts}</b>${U.oneEach}</div><div><b>${maxPts()} ${U.pts}</b>${U.total}</div></div>
+    <ul class="rules">${U.rules.map(r => `<li>${r}</li>`).join("")}</ul>
+    <label class="nm" for="nm">${U.name}</label><input class="nm" id="nm" autocomplete="name" placeholder="${U.namePh}">
+    <div class="row" style="margin-top:14px"><button type="button" class="btn" id="go">${U.start}</button></div><p class="note" id="startNote" style="color:var(--bad)"></p></div>`;
+  $("go").onclick = () => { const ex = load(); if (ex && ex.started && ex.plan){ S = ex; return S.finished ? results() : (part(), clock()); }
+    const n = $("nm").value.trim(); if (!n){ $("startNote").textContent = U.nameFirst; $("nm").focus(); return; }
+    S = { name: n, started: Date.now(), plan: makePlan(), pos: 0, ans: {}, finished: 0, timedOut: false, v: 1 }; save(); part(); clock(); };
+  $("nm").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+}
+let armed = false;
+function part(){
+  armed = false;
+  const k = S.pos, { sec, q } = partOf(k);
+  bar();
+  $("main").innerHTML = `<div class="card" id="pc">
+      <div class="phead"><span class="pno">${U.partOf(k + 1, N)}</span><span class="ptitle">${sec.title}</span><span class="ppts">${U.ptsN(sec.pts)}</span></div>
+      <div class="qtext">${q.q}</div>
+      <div id="qbody">${body(k)}</div>
+      <div class="foot"><span class="warnline" id="goNote" aria-live="polite"></span><span class="grow"></span>
+        <button type="button" class="btn" id="next">${k === N - 1 ? U.handIn : U.next}</button></div>
+    </div>`;
+  wire(k);
+  $("next").onclick = () => {
+    if (!armed){ armed = true;
+      $("goNote").textContent = answered(k) ? (k === N - 1 ? U.sureHand : U.sureNext) : U.sureEmpty;
+      $("next").textContent = U.confirm; $("next").classList.add("warn"); return; }
+    if (k === N - 1) return finish();
+    S.pos = k + 1; save(); part(); scrollTo({ top: 0 });
+  };
+  scrollTo({ top: 0 });
+}
+function bar(){
+  document.querySelector(".langlink")?.setAttribute("hidden", "");
+  $("bar").hidden = false; $("barTitle").textContent = U.short; $("who").textContent = S.name;
+  $("prog").innerHTML = S.plan.map((_, i) => `<i class="${i < S.pos || S.finished ? "done" : i === S.pos && !S.finished ? "cur" : ""}"></i>`).join("") + `<span>${Math.min(S.pos + 1, N)}/${N}</span>`;
+}
+/* no countdown on screen: only the time used goes on the answer sheet */
+let clockT = 0;
+function clock(){}
+function finish(){
+  if (S.finished) return;
+  S.finished = Date.now(); S.timedOut = false;
+  S.score = S.plan.reduce((s, _, k) => s + grade(k), 0); save();
+  clearInterval(clockT); results();
+}
+
+/* ---------- after handing in: the score only, and the answer sheet ---------- */
+function results(){
+  bar();
+  const max = maxPts(), pct = Math.round(S.score / max * 100);
+  $("main").innerHTML = `<div class="card result"><div class="kicker">${U.handedIn}</div><h2>${esc(S.name)}</h2>
+    <div class="big">${S.score} / ${max}</div><div class="mark">${U.rMark}: ${U.markLine(markOf(S.score, max))}</div><div class="sub">${U.scoreSub(pct, mmss(S.finished - S.started))}</div>
+    <div class="export"><h3>${U.handH}</h3><ol>${U.handSteps.map(s => `<li>${s}</li>`).join("")}</ol>
+      <div class="row"><button type="button" class="btn" id="saveTxt">${U.save}</button><button type="button" class="btn ghost" id="copyTxt">${U.copy}</button></div>
+      <p class="note" id="exNote" aria-live="polite"></p></div></div>`;
+  $("saveTxt").onclick = saveTxt; $("copyTxt").onclick = copyTxt;
+}
+const mmss = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+const plain = s => String(s).replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+function answerText(k){
+  const { p, q } = partOf(k), a = A(k);
+  if (q.type !== "order" && (a == null || a === "" || (Array.isArray(a) && !a.length))) return U.none;
+  switch (q.type){
+    case "mc": return plain(q.opts[a]);
+    case "multi": return a.map(i => q.opts[i]).join(", ");
+    case "order": return (a || p.start.map(i => q.items[i])).join(" | ");
+    case "num": return String(a).trim();
+    case "blank": return a.map(x => x || "-").join(" | ");
+    case "bug": return U.line(a + 1);
+    case "html": case "css": return "\n      " + a.trim().replace(/\n/g, "\n      ");
+  }
+}
+function report(){
+  const L = [CFG.reportTitle, "", `${U.rName}: ${S.name}`, `${U.rStart}: ${new Date(S.started).toLocaleString(CFG.lang === "hu" ? "hu-HU" : "en-GB")}`,
+    `${U.rTime}: ${mmss(S.finished - S.started)}`, `${U.rScore}: ${S.score} / ${maxPts()} (${Math.round(S.score / maxPts() * 100)}%)`, `${U.rMark}: ${U.markLine(markOf(S.score, maxPts()))}`, ""];
+  S.plan.forEach((pl, k) => { const { sec, q } = partOf(k);
+    L.push(`${k + 1}. ${plain(sec.title)} [${q.id}] ${grade(k)}/${sec.pts}`, `   ${plain(q.q)}`, `   ${U.rAns}: ${answerText(k)}`, ""); });
+  return L.join("\n");
+}
+function fileName(){ return `${CFG.filePrefix}-${S.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "valasz"}.txt`; }
+function saveTxt(){
+  try { const b = new Blob([report()], { type: "text/plain;charset=utf-8" }), u = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = u; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+    $("exNote").textContent = U.saved(fileName()); } catch(e){ $("exNote").textContent = U.saveBlocked; }
+}
+function copyTxt(){ navigator.clipboard.writeText(report()).then(() => $("exNote").textContent = U.copied, () => $("exNote").textContent = U.copyBlocked); }
+
+/* ---------- boot ---------- */
+if (!S || !S.started || !S.plan) startScreen();
+else if (S.finished) results();
+else { part(); clock(); }
+/* a second tab must not become a way back: follow whatever the other tab saved */
+addEventListener("storage", e => { if (e.key !== KEY) return; const n = load(); if (!n || !n.started) return;
+  const moved = !S || !S.started || n.started !== S.started || n.pos !== S.pos || (n.finished && !S.finished); S = n;
+  if (!moved) return; if (S.finished){ clearInterval(clockT); results(); } else { part(); clock(); } });
+</script>
+<script src="../../nav.js?v=9d4431ff" defer></script>
+</body>
+</html>
