@@ -794,6 +794,16 @@
         ]
       },
       {
+        id: "erettsegi-gyakorlas",
+        accent: "#5fd0e6",
+        title: { hu: "Érettségi gyakorlás", en: "Exam practice" },
+        blurb: {
+          hu: "Gyakorló feladatok az érettségire.",
+          en: "Practice tasks for the school-leaving exam."
+        },
+        lessons: []
+      },
+      {
         id: "word",
         accent: "#4f8fe8",
         title: { hu: "Szövegszerkesztés – Word", en: "Word processing – Word" },
