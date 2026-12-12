@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "eb26fae036";
+const VERSION = "ab34a04efa";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -235,6 +235,7 @@ const CORE = [
 "sql/where/heist.html",
 "sql/where/intro-hu.html",
 "sql/where/intro.html",
+"vendor/cm-textarea.js",
 "vendor/codemirror-html.js",
 "vendor/codemirror-python.js",
 "vendor/codemirror-sql.js",
