@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Python – 10 gondolkodtató érettségi feladat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../../python/pylab.css">
+<style>
+.src{margin:2px 0 8px;font-size:14.5px;color:var(--muted)}
+.src b{color:var(--py-ink)}
+.learn details summary{cursor:pointer;font-weight:700;color:var(--py-ink)}
+.learn details p{margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#erettsegi-gyakorlas">Érettségi gyakorlás</a> › <a href="../../index.html#erettsegi-gyakorlas-python">Python</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="10" y="16" width="76" height="60" rx="6" fill="#1b2421" stroke="#8a5532" stroke-width="4"/>
+<rect x="10" y="16" width="76" height="11" rx="5" fill="#8a5532"/><circle cx="19" cy="21.5" r="2.3" fill="#ef7d6f"/><circle cx="26" cy="21.5" r="2.3" fill="#f2d264"/><circle cx="33" cy="21.5" r="2.3" fill="#7fdc8a"/>
+<path d="M20 42h10M20 52h18M26 62h14" stroke="#7da7de" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="51" r="13" fill="none" stroke="#5fd0e6" stroke-width="3.4"/><path d="M64 51v-7M64 51l5 4" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/>
+<path d="M58 30h12" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/></svg></span>
+  <div><div class="kicker">Érettségi gyakorlás · Python, emelt szint</div><h1>10 gondolkodtató feladat</h1></div>
+  <div class="meta"><span class="pystat" id="pyStat"><i></i><span id="pyStatTxt">A Python betöltése…</span></span><span>Kész <b id="solvedCount">0 / 10</b></span><button type="button" class="mbtn" data-download-all>gondolkodtato.py letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden kód és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Tíz rövid feladat az emelt szintű érettségi programozási feladataiból, mindegyikből az a rész, ahol gondolkodni kell. Egy részük az órán és a házi feladatban megoldott feladatok (Ötszáz, Kerítés, Sorozatok, Meteorológiai jelentés, Céges autók, Sudoku) folytatása. Minden feladat egyetlen függvény, a megoldás általában 5–15 sor. A sorrend nagyjából a nehézségüket követi.</p>
+  <p>A függvényt a kezdőkódban már elnevezett néven írd meg, és <b>return</b>-nel add vissza az eredményt. <b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): lefut a programod a példaadatokkal. <b>Ellenőrzés</b>: az oldal sok más bemenettel is meghívja a függvényedet, a kényes esetekkel együtt (üres lista, határon lévő érték, holtverseny…), és ha valamelyik nem jó, megmutatja, melyik. Ha elakadsz, minden feladat alatt van egy tipp. A kódodat a böngésző automatikusan elmenti.</p>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 10</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>gondolkodtato.py</b> fájlt (benne van mind a tíz megoldásod), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>gondolkodtato.py letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Érettségi gyakorlás. A Python a böngésződben fut (Pyodide); a kódodat az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="../../vendor/codemirror-python.js"></script>
+<script src="../../python/pylab.js"></script>
+<script>
+(() => {
+"use strict";
+const { pe, same } = PYLAB_UTIL;
+const DATA = {
+ "cases": {
+  "1": [
+   {
+    "call": "max_darab(2000)",
+    "label": "max_darab(2000)",
+    "want": 4,
+    "hint": ""
+   },
+   {
+    "call": "max_darab(0)",
+    "label": "max_darab(0)",
+    "want": 0,
+    "hint": "Ha a pénz egy darabra sem elég, 0 a helyes."
+   },
+   {
+    "call": "max_darab(499)",
+    "label": "max_darab(499)",
+    "want": 0,
+    "hint": "499 Ft-ból még egy darab sem jön ki."
+   },
+   {
+    "call": "max_darab(500)",
+    "label": "max_darab(500)",
+    "want": 1,
+    "hint": ""
+   },
+   {
+    "call": "max_darab(949)",
+    "label": "max_darab(949)",
+    "want": 1,
+    "hint": "A második darabbal együtt 950 Ft lenne, ez 949 Ft-ból nem jön ki."
+   },
+   {
+    "call": "max_darab(950)",
+    "label": "max_darab(950)",
+    "want": 2,
+    "hint": ""
+   },
+   {
+    "call": "max_darab(1349)",
+    "label": "max_darab(1349)",
+    "want": 2,
+    "hint": ""
+   },
+   {
+    "call": "max_darab(1350)",
+    "label": "max_darab(1350)",
+    "want": 3,
+    "hint": "Pontosan annyi pénz, amennyibe 3 darab kerül: ez még belefér."
+   },
+   {
+    "call": "max_darab(1750)",
+    "label": "max_darab(1750)",
+    "want": 4,
+    "hint": ""
+   },
+   {
+    "call": "max_darab(10000)",
+    "label": "max_darab(10000)",
+    "want": 24,
+    "hint": "Nagyobb összegnél is működnie kell."
+   }
+  ],
+  "2": [
+   {
+    "call": "hazszam([10, 12, 8, 15], 0)",
+    "label": "hazszam([10, 12, 8, 15], 0)",
+    "want": 1,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 9)",
+    "label": "hazszam([10, 12, 8, 15], 9)",
+    "want": 1,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 10)",
+    "label": "hazszam([10, 12, 8, 15], 10)",
+    "want": 3,
+    "hint": "A telekhatáron (10 m) már a 3-as telek előtt állunk."
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 21)",
+    "label": "hazszam([10, 12, 8, 15], 21)",
+    "want": 3,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 22)",
+    "label": "hazszam([10, 12, 8, 15], 22)",
+    "want": 5,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 30)",
+    "label": "hazszam([10, 12, 8, 15], 30)",
+    "want": 7,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 44)",
+    "label": "hazszam([10, 12, 8, 15], 44)",
+    "want": 7,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 45)",
+    "label": "hazszam([10, 12, 8, 15], 45)",
+    "want": 0,
+    "hint": "Ez az utca 45 m hosszú, ennél messzebb már nincs telek: 0 a helyes."
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 100)",
+    "label": "hazszam([10, 12, 8, 15], 100)",
+    "want": 0,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([10, 12, 8, 15], 9.5)",
+    "label": "hazszam([10, 12, 8, 15], 9.5)",
+    "want": 1,
+    "hint": "A távolság tört szám is lehet."
+   },
+   {
+    "call": "hazszam([5], 4)",
+    "label": "hazszam([5], 4)",
+    "want": 1,
+    "hint": ""
+   },
+   {
+    "call": "hazszam([5], 5)",
+    "label": "hazszam([5], 5)",
+    "want": 0,
+    "hint": ""
+   }
+  ],
+  "3": [
+   {
+    "call": "godrok([0, 3, 5, 0, 0, 2, 0])",
+    "label": "godrok([0, 3, 5, 0, 0, 2, 0])",
+    "want": [
+     [
+      2,
+      3
+     ],
+     [
+      6,
+      6
+     ]
+    ],
+    "hint": ""
+   },
+   {
+    "call": "godrok([4, 0, 1, 1])",
+    "label": "godrok([4, 0, 1, 1])",
+    "want": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    "hint": "Az út gödörrel kezdődik és gödörrel is végződik."
+   },
+   {
+    "call": "godrok([0, 0, 0])",
+    "label": "godrok([0, 0, 0])",
+    "want": [],
+    "hint": "Ha nincs gödör, üres lista a helyes."
+   },
+   {
+    "call": "godrok([])",
+    "label": "godrok([])",
+    "want": [],
+    "hint": ""
+   },
+   {
+    "call": "godrok([1, 2])",
+    "label": "godrok([1, 2])",
+    "want": [
+     [
+      1,
+      2
+     ]
+    ],
+    "hint": ""
+   },
+   {
+    "call": "godrok([0, 7])",
+    "label": "godrok([0, 7])",
+    "want": [
+     [
+      2,
+      2
+     ]
+    ],
+    "hint": "Az utolsó gödröt az út vége zárja le."
+   },
+   {
+    "call": "godrok([2, 0, 3, 0, 4])",
+    "label": "godrok([2, 0, 3, 0, 4])",
+    "want": [
+     [
+      1,
+      1
+     ],
+     [
+      3,
+      3
+     ],
+     [
+      5,
+      5
+     ]
+    ],
+    "hint": ""
+   }
+  ],
+  "4": [
+   {
+    "call": "hianyzo([\"S01E01\", \"S01E03\", \"S02E02\"])",
+    "label": "hianyzo([\"S01E01\", \"S01E03\", \"S02E02\"])",
+    "want": [
+     "S01E02",
+     "S02E01"
+    ],
+    "hint": ""
+   },
+   {
+    "call": "hianyzo([\"S01E02\", \"S01E01\"])",
+    "label": "hianyzo([\"S01E02\", \"S01E01\"])",
+    "want": [],
+    "hint": ""
+   },
+   {
+    "call": "hianyzo([\"S02E03\"])",
+    "label": "hianyzo([\"S02E03\"])",
+    "want": [
+     "S02E01",
+     "S02E02"
+    ],
+    "hint": "Az 1. évadból nem néztünk egy részt sem, azt nem kell vizsgálni."
+   },
+   {
+    "call": "hianyzo([\"S10E01\", \"S09E02\", \"S10E03\"])",
+    "label": "hianyzo([\"S10E01\", \"S09E02\", \"S10E03\"])",
+    "want": [
+     "S09E01",
+     "S10E02"
+    ],
+    "hint": "Évad, azon belül rész szerint növekvő sorrend kell."
+   },
+   {
+    "call": "hianyzo([\"S01E02\", \"S01E02\"])",
+    "label": "hianyzo([\"S01E02\", \"S01E02\"])",
+    "want": [
+     "S01E01"
+    ],
+    "hint": "Egy rész többször is szerepelhet a listában."
+   },
+   {
+    "call": "hianyzo([\"S01E01\"])",
+    "label": "hianyzo([\"S01E01\"])",
+    "want": [],
+    "hint": ""
+   }
+  ],
+  "5": [
+   {
+    "call": "kozephom([('Pecs', '0115', -2), ('Pecs', '0745', 3), ('Pecs', '1300', 11), ('Pecs', '1330', 13), ('Pecs', '1900', 6), ('Pecs', '1015', 8), ('Gyor', '0100', -4), ('Gyor', '0700', -1), ('Gyor', '1300', 7), ('Gyor', '2000', 2), ('Sopron', '0130', 0), ('Sopron', '0700', 2), ('Sopron', '1300', 9), ('Sopron', '1915', 4), ('Sopron', '1945', 5)], \"Pecs\")",
+    "label": "kozephom(meresek, \"Pecs\")",
+    "want": 6,
+    "hint": "Pécsen a 10:15-ös mérés nem számít, a 13 órai két mérés viszont mindkettő igen."
+   },
+   {
+    "call": "kozephom([('Pecs', '0115', -2), ('Pecs', '0745', 3), ('Pecs', '1300', 11), ('Pecs', '1330', 13), ('Pecs', '1900', 6), ('Pecs', '1015', 8), ('Gyor', '0100', -4), ('Gyor', '0700', -1), ('Gyor', '1300', 7), ('Gyor', '2000', 2), ('Sopron', '0130', 0), ('Sopron', '0700', 2), ('Sopron', '1300', 9), ('Sopron', '1915', 4), ('Sopron', '1945', 5)], \"Gyor\")",
+    "label": "kozephom(meresek, \"Gyor\")",
+    "want": "NA",
+    "hint": "Győrben 19 órakor nem volt mérés, a 20:00-s mérés nem számít."
+   },
+   {
+    "call": "kozephom([('Pecs', '0115', -2), ('Pecs', '0745', 3), ('Pecs', '1300', 11), ('Pecs', '1330', 13), ('Pecs', '1900', 6), ('Pecs', '1015', 8), ('Gyor', '0100', -4), ('Gyor', '0700', -1), ('Gyor', '1300', 7), ('Gyor', '2000', 2), ('Sopron', '0130', 0), ('Sopron', '0700', 2), ('Sopron', '1300', 9), ('Sopron', '1915', 4), ('Sopron', '1945', 5)], \"Sopron\")",
+    "label": "kozephom(meresek, \"Sopron\")",
+    "want": 4,
+    "hint": "Sopronban 19 órakor két mérés is volt, mindkettő beleszámít."
+   },
+   {
+    "call": "kozephom([('Pecs', '0115', -2), ('Pecs', '0745', 3), ('Pecs', '1300', 11), ('Pecs', '1330', 13), ('Pecs', '1900', 6), ('Pecs', '1015', 8), ('Gyor', '0100', -4), ('Gyor', '0700', -1), ('Gyor', '1300', 7), ('Gyor', '2000', 2), ('Sopron', '0130', 0), ('Sopron', '0700', 2), ('Sopron', '1300', 9), ('Sopron', '1915', 4), ('Sopron', '1945', 5)], \"Eger\")",
+    "label": "kozephom(meresek, \"Eger\")",
+    "want": "NA",
+    "hint": "Egerből egyáltalán nincs mérés."
+   }
+  ],
+  "6": [
+   {
+    "call": "legtobben([(9, 1, 3, 'be'), (9, 2, 5, 'be'), (9, 4, 3, 'ki'), (9, 5, 7, 'be'), (9, 5, 8, 'be'), (9, 9, 5, 'ki'), (9, 12, 2, 'be'), (9, 12, 9, 'be'), (9, 20, 7, 'ki')])",
+    "label": "legtobben(esemenyek)",
+    "want": [
+     9,
+     12
+    ],
+    "hint": ""
+   },
+   {
+    "call": "legtobben([(8, 0, 1, \"be\")])",
+    "label": "legtobben([(8, 0, 1, \"be\")])",
+    "want": [
+     8,
+     0
+    ],
+    "hint": ""
+   },
+   {
+    "call": "legtobben([(8, 0, 1, \"be\"), (8, 1, 1, \"ki\"), (8, 2, 2, \"be\"), (8, 3, 3, \"be\"), (8, 3, 4, \"be\"), (8, 4, 2, \"ki\"), (8, 5, 5, \"be\")])",
+    "label": "legtobben(…), ha 8:03-kor és 8:05-kor is hárman vannak bent",
+    "want": [
+     8,
+     3
+    ],
+    "hint": "Az az időpont kell, amikor először voltak a legtöbben. Figyelj: > és >= nem ugyanaz!"
+   }
+  ],
+  "7": [
+   {
+    "call": "leghosszabb([(1, '07:30', 'CEG301', 501, 12000, 0), (1, '08:10', 'CEG302', 502, 8000, 0), (1, '16:00', 'CEG301', 501, 12085, 1), (2, '07:00', 'CEG301', 503, 12085, 0), (2, '18:20', 'CEG302', 502, 8210, 1), (3, '09:00', 'CEG302', 504, 8210, 0), (3, '12:00', 'CEG301', 503, 12400, 1), (4, '10:00', 'CEG303', 505, 500, 0)])",
+    "label": "leghosszabb(esemenyek)",
+    "want": [
+     503,
+     315
+    ],
+    "hint": "A CEG303 még nem jött vissza, az ő útja nem számít."
+   },
+   {
+    "call": "leghosszabb([(1, \"08:00\", \"A\", 1, 100, 0), (1, \"09:00\", \"B\", 2, 50, 0), (1, \"10:00\", \"A\", 1, 130, 1), (2, \"08:00\", \"B\", 2, 90, 1)])",
+    "label": "leghosszabb(…), ha egyszerre két autó is kint van",
+    "want": [
+     2,
+     40
+    ],
+    "hint": "Egyszerre több autó is lehet kint: autónként kell tudnod, hány km-rel indult."
+   },
+   {
+    "call": "leghosszabb([(1, \"08:00\", \"A\", 7, 10, 0), (30, \"20:00\", \"A\", 7, 999, 0)])",
+    "label": "leghosszabb(…), ha egyik autót sem hozták vissza",
+    "want": null,
+    "hint": "Ha egyetlen befejezett út sincs, None a helyes."
+   }
+  ],
+  "8": [
+   {
+    "call": "dijazottak([('Anna', 50), ('Bence', 60), ('Csaba', 60), ('Dora', 40), ('Emma', 30), ('Feri', 40)])",
+    "label": "dijazottak(eredmenyek)",
+    "want": [
+     [
+      1,
+      "Bence",
+      60
+     ],
+     [
+      1,
+      "Csaba",
+      60
+     ],
+     [
+      2,
+      "Anna",
+      50
+     ],
+     [
+      3,
+      "Dora",
+      40
+     ],
+     [
+      3,
+      "Feri",
+      40
+     ]
+    ],
+    "hint": ""
+   },
+   {
+    "call": "dijazottak([(\"X\", 10), (\"Y\", 20)])",
+    "label": "dijazottak([(\"X\", 10), (\"Y\", 20)])",
+    "want": [
+     [
+      1,
+      "Y",
+      20
+     ],
+     [
+      2,
+      "X",
+      10
+     ]
+    ],
+    "hint": "Ha háromnál kevesebb különböző pontszám van, mindenki díjazott."
+   },
+   {
+    "call": "dijazottak([])",
+    "label": "dijazottak([])",
+    "want": [],
+    "hint": ""
+   },
+   {
+    "call": "dijazottak([(\"P\", 5), (\"Q\", 5), (\"R\", 5)])",
+    "label": "dijazottak([(\"P\", 5), (\"Q\", 5), (\"R\", 5)])",
+    "want": [
+     [
+      1,
+      "P",
+      5
+     ],
+     [
+      1,
+      "Q",
+      5
+     ],
+     [
+      1,
+      "R",
+      5
+     ]
+    ],
+    "hint": ""
+   },
+   {
+    "call": "dijazottak([(\"a\", 1), (\"b\", 2), (\"c\", 3), (\"d\", 4), (\"e\", 4)])",
+    "label": "dijazottak([(\"a\", 1), (\"b\", 2), (\"c\", 3), (\"d\", 4), (\"e\", 4)])",
+    "want": [
+     [
+      1,
+      "d",
+      4
+     ],
+     [
+      1,
+      "e",
+      4
+     ],
+     [
+      2,
+      "c",
+      3
+     ],
+     [
+      3,
+      "b",
+      2
+     ]
+    ],
+    "hint": "Holtverseny után a következő pontszám a következő helyezés (1., 1., 2., 3.)."
+   }
+  ],
+  "9": [
+   {
+    "call": "ervenyes([[5, 3, 0, 0, 7, 0, 0, 0, 0], [6, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]])",
+    "label": "ervenyes(tabla)",
+    "want": true,
+    "hint": ""
+   },
+   {
+    "call": "ervenyes([[5, 3, 7, 0, 7, 0, 0, 0, 0], [6, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]])",
+    "label": "ervenyes(tabla), ha az 1. sor 3. mezőjébe 7-est írunk",
+    "want": false,
+    "hint": "Az 1. sorban így két 7-es van."
+   },
+   {
+    "call": "ervenyes([[5, 3, 0, 0, 7, 0, 0, 0, 0], [6, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 1, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]])",
+    "label": "ervenyes(tabla), ha a 3. sor 5. mezőjébe 1-est írunk",
+    "want": false,
+    "hint": "Az 5. oszlopban így két 1-es van."
+   },
+   {
+    "call": "ervenyes([[5, 3, 0, 0, 7, 0, 0, 0, 0], [6, 8, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]])",
+    "label": "ervenyes(tabla), ha a 2. sor 2. mezőjébe 8-ast írunk",
+    "want": false,
+    "hint": "Két 8-as lesz a bal felső 3×3-as résztáblában, pedig a sorukban és az oszlopukban nincs ismétlődés."
+   },
+   {
+    "call": "ervenyes([[5, 3, 0, 0, 7, 0, 0, 0, 0], [6, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 0, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 8, 7, 9]])",
+    "label": "ervenyes(tabla), ha a 9. sor 7. mezőjébe 8-ast írunk",
+    "want": false,
+    "hint": "A 9. sorban így két 8-as van."
+   },
+   {
+    "call": "ervenyes([[5, 3, 0, 0, 7, 0, 0, 0, 0], [6, 0, 0, 1, 9, 5, 0, 0, 0], [0, 9, 8, 0, 0, 0, 0, 6, 0], [8, 0, 0, 0, 6, 0, 0, 0, 3], [4, 0, 0, 8, 5, 3, 0, 0, 1], [7, 0, 0, 0, 2, 0, 0, 0, 6], [0, 6, 0, 0, 0, 0, 2, 8, 0], [0, 0, 0, 4, 1, 9, 0, 0, 5], [0, 0, 0, 0, 8, 0, 0, 7, 9]])",
+    "label": "ervenyes(tabla), ha az 5. sor 5. mezőjébe 5-öst írunk",
+    "want": true,
+    "hint": "Ez szabályos lépés: True a helyes."
+   }
+  ],
+  "10": [
+   {
+    "call": "leghosszabb_varakozas([('08:00:00', 120), ('08:01:00', 60), ('08:01:30', 90), ('08:10:00', 30)])",
+    "label": "leghosszabb_varakozas(hivasok)",
+    "want": 90,
+    "hint": ""
+   },
+   {
+    "call": "leghosszabb_varakozas([(\"09:00:00\", 10)])",
+    "label": "leghosszabb_varakozas([(\"09:00:00\", 10)])",
+    "want": 0,
+    "hint": ""
+   },
+   {
+    "call": "leghosszabb_varakozas([(\"09:59:50\", 30), (\"10:00:00\", 5)])",
+    "label": "leghosszabb_varakozas([(\"09:59:50\", 30), (\"10:00:00\", 5)])",
+    "want": 20,
+    "hint": "Az óraváltásnál is jól kell számolni: válts mindent másodpercre."
+   },
+   {
+    "call": "leghosszabb_varakozas([(\"08:00:00\", 60), (\"08:01:00\", 60)])",
+    "label": "leghosszabb_varakozas([(\"08:00:00\", 60), (\"08:01:00\", 60)])",
+    "want": 0,
+    "hint": "A második hívó pontosan akkor hív, amikor az első beszélgetés véget ér: nem vár."
+   },
+   {
+    "call": "leghosszabb_varakozas([(\"11:00:00\", 3600), (\"11:30:00\", 10), (\"11:59:59\", 1)])",
+    "label": "leghosszabb_varakozas([(\"11:00:00\", 3600), (\"11:30:00\", 10), (\"11:59:59\", 1)])",
+    "want": 1800,
+    "hint": ""
+   }
+  ]
+ },
+ "starters": {
+  "1": "# Az ertek(db) függvényt megírhatod segítségnek: mennyibe kerül db darab.\n\ndef max_darab(penz):\n    pass  # ide jön a megoldás\n\n\nprint(max_darab(2000))   # 4\nprint(max_darab(949))    # 1\n",
+  "2": "szelessegek = [10, 12, 8, 15, 10, 11]   # az 1, 3, 5, ... házszámú telkek szélessége (m)\n\ndef hazszam(szelessegek, tav):\n    pass  # ide jön a megoldás\n\n\nprint(hazszam(szelessegek, 25))   # 5\nprint(hazszam(szelessegek, 10))   # 3\n",
+  "3": "melyseg = [0, 0, 4, 6, 3, 0, 0, 2, 0, 5, 8, 8, 1, 0]   # cm, méterenként\n\ndef godrok(m):\n    pass  # ide jön a megoldás\n\n\nprint(godrok(melyseg))   # [(3, 5), (8, 8), (10, 13)]\n",
+  "4": "kodok = [\"S01E01\", \"S01E02\", \"S01E05\", \"S02E03\", \"S01E02\", \"S02E01\"]\n\ndef hianyzo(kodok):\n    pass  # ide jön a megoldás\n\n\nprint(hianyzo(kodok))   # ['S01E03', 'S01E04', 'S02E02']\n",
+  "5": "# (település, mérés ideje óópp alakban, hőmérséklet °C)\nmeresek = [\n    ('Pecs', '0115', -2),\n    ('Pecs', '0745', 3),\n    ('Pecs', '1300', 11),\n    ('Pecs', '1330', 13),\n    ('Pecs', '1900', 6),\n    ('Pecs', '1015', 8),\n    ('Gyor', '0100', -4),\n    ('Gyor', '0700', -1),\n    ('Gyor', '1300', 7),\n    ('Gyor', '2000', 2),\n    ('Sopron', '0130', 0),\n    ('Sopron', '0700', 2),\n    ('Sopron', '1300', 9),\n    ('Sopron', '1915', 4),\n    ('Sopron', '1945', 5),\n]\n\ndef kozephom(meresek, varos):\n    pass  # ide jön a megoldás\n\n\nfor varos in [\"Pecs\", \"Gyor\", \"Sopron\"]:\n    print(varos, kozephom(meresek, varos))\n",
+  "6": "# (óra, perc, személy azonosítója, \"be\" vagy \"ki\"), időrendben\nesemenyek = [\n    (9, 1, 3, 'be'),\n    (9, 2, 5, 'be'),\n    (9, 4, 3, 'ki'),\n    (9, 5, 7, 'be'),\n    (9, 5, 8, 'be'),\n    (9, 9, 5, 'ki'),\n    (9, 12, 2, 'be'),\n    (9, 12, 9, 'be'),\n    (9, 20, 7, 'ki'),\n]\n\ndef legtobben(esemenyek):\n    pass  # ide jön a megoldás\n\n\nora, perc = legtobben(esemenyek)\nprint(f\"{ora}:{perc:02}\")   # 9:12\n",
+  "7": "# (nap, idő, rendszám, dolgozó, km-óra állása, 0 = ki / 1 = be), időrendben\nesemenyek = [\n    (1, '07:30', 'CEG301', 501, 12000, 0),\n    (1, '08:10', 'CEG302', 502, 8000, 0),\n    (1, '16:00', 'CEG301', 501, 12085, 1),\n    (2, '07:00', 'CEG301', 503, 12085, 0),\n    (2, '18:20', 'CEG302', 502, 8210, 1),\n    (3, '09:00', 'CEG302', 504, 8210, 0),\n    (3, '12:00', 'CEG301', 503, 12400, 1),\n    (4, '10:00', 'CEG303', 505, 500, 0),\n]\n\ndef leghosszabb(esemenyek):\n    pass  # ide jön a megoldás\n\n\nprint(leghosszabb(esemenyek))   # (503, 315)\n",
+  "8": "eredmenyek = [\n    ('Anna', 50),\n    ('Bence', 60),\n    ('Csaba', 60),\n    ('Dora', 40),\n    ('Emma', 30),\n    ('Feri', 40),\n]\n\ndef dijazottak(eredmenyek):\n    pass  # ide jön a megoldás\n\n\nfor helyezes, nev, pont in dijazottak(eredmenyek):\n    print(f\"{helyezes}. {nev} ({pont} pont)\")\n",
+  "9": "tabla = [\n    [5, 3, 0, 0, 7, 0, 0, 0, 0],\n    [6, 0, 0, 1, 9, 5, 0, 0, 0],\n    [0, 9, 8, 0, 0, 0, 0, 6, 0],\n    [8, 0, 0, 0, 6, 0, 0, 0, 3],\n    [4, 0, 0, 8, 0, 3, 0, 0, 1],\n    [7, 0, 0, 0, 2, 0, 0, 0, 6],\n    [0, 6, 0, 0, 0, 0, 2, 8, 0],\n    [0, 0, 0, 4, 1, 9, 0, 0, 5],\n    [0, 0, 0, 0, 8, 0, 0, 7, 9],\n]\n\ndef ervenyes(tabla):\n    pass  # ide jön a megoldás\n\n\nprint(ervenyes(tabla))   # True\ntabla[0][2] = 7\nprint(ervenyes(tabla))   # False: két 7-es az 1. sorban\ntabla[0][2] = 0\n",
+  "10": "# (érkezés óó:pp:mm, a beszélgetés hossza másodpercben), érkezési sorrendben\nhivasok = [\n    ('08:00:00', 120),\n    ('08:01:00', 60),\n    ('08:01:30', 90),\n    ('08:10:00', 30),\n]\n\ndef mp(ido):\n    pass  # \"08:01:30\" -> 28890\n\n\ndef leghosszabb_varakozas(hivasok):\n    pass  # ide jön a megoldás\n\n\nprint(leghosszabb_varakozas(hivasok))   # 90\n"
+ },
+ "fn": {
+  "1": "max_darab",
+  "2": "hazszam",
+  "3": "godrok",
+  "4": "hianyzo",
+  "5": "kozephom",
+  "6": "legtobben",
+  "7": "leghosszabb",
+  "8": "dijazottak",
+  "9": "ervenyes",
+  "10": "leghosszabb_varakozas"
+ },
+ "tabla": [
+  [
+   5,
+   3,
+   0,
+   0,
+   7,
+   0,
+   0,
+   0,
+   0
+  ],
+  [
+   6,
+   0,
+   0,
+   1,
+   9,
+   5,
+   0,
+   0,
+   0
+  ],
+  [
+   0,
+   9,
+   8,
+   0,
+   0,
+   0,
+   0,
+   6,
+   0
+  ],
+  [
+   8,
+   0,
+   0,
+   0,
+   6,
+   0,
+   0,
+   0,
+   3
+  ],
+  [
+   4,
+   0,
+   0,
+   8,
+   0,
+   3,
+   0,
+   0,
+   1
+  ],
+  [
+   7,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   6
+  ],
+  [
+   0,
+   6,
+   0,
+   0,
+   0,
+   0,
+   2,
+   8,
+   0
+  ],
+  [
+   0,
+   0,
+   0,
+   4,
+   1,
+   9,
+   0,
+   0,
+   5
+  ],
+  [
+   0,
+   0,
+   0,
+   0,
+   8,
+   0,
+   0,
+   7,
+   9
+  ]
+ ]
+};
+
+/* the tasks: where the idea comes from, the text, and a tip that nudges without solving it */
+const TASKS = {
+  1: { step: "Ötszáz", title: "Mennyit vehetünk?", src: "Ötlet: <b>Ötszáz</b> (emelt szintű érettségi). A csütörtöki házi 9. feladatában (büfé) már számoltál ilyen árakat.",
+       html: "Egy boltban ugyanabból a termékből az első darab 500 Ft, a második 450 Ft, a harmadik és minden további 400 Ft. Készíts egy <code>max_darab(penz)</code> függvényt, amely megadja, legfeljebb hány darabot vehetünk ugyanabból a termékből a paraméterként kapott pénzből!",
+       tip: "Ne képlettel kezdd: növeld a darabszámot addig, amíg a következő darab még belefér a pénzbe. Gondold végig, mi a helyes eredmény 0, 499 és 949 Ft esetén." },
+  2: { step: "Kerítés", title: "Melyik telek előtt állok?", src: "Ötlet: <b>Kerítés</b> (emelt szintű érettségi). A házi 10. feladatában azt számoltad ki, hol kezdődik egy telek; most fordítva kérdezünk.",
+       html: "Az utca páratlan oldalán a telkek az utca elejétől sorban következnek, a házszámuk 1, 3, 5, … A <code>szelessegek</code> lista a telkek szélességét tartalmazza méterben. Készíts egy <code>hazszam(szelessegek, tav)</code> függvényt, amely megadja, melyik házszámú telek előtt áll az, aki az utca elejétől <code>tav</code> méterre van! Egy telek határán állva már a következő telek előtt állunk: ha az 1-es telek 10 méter széles, a 10 méter már a 3-as telek. Ha az utca ennél rövidebb, a függvény 0-t adjon vissza.",
+       tip: "Járd be a telkeket, és tartsd nyilván, hány méternél kezdődik az aktuális telek. Az i-edik (0-tól számolt) telek házszáma 2·i + 1." },
+  3: { step: "Gödrök", title: "Gödrök az úton", src: "Ötlet: <b>Gödrök</b> (emelt szintű érettségi).",
+       html: "Egy úton méterenként megmérték, milyen mély ott az úttest (cm-ben); a 0 ép utat jelent. Gödörnek az egymás utáni, 0-nál nagyobb mérések egy-egy olyan szakaszát nevezzük, amelyet mindkét oldalról ép út vagy az út vége határol. Készíts egy <code>godrok(m)</code> függvényt, amely visszaadja a gödrök kezdő és záró helyének sorszámát (a mérések 1-től számozva) párok listájaként, az út elejétől kezdve! Például <code>[0, 3, 5, 0, 0, 2, 0]</code> esetén az eredmény <code>[(2, 3), (6, 6)]</code>.",
+       tip: "Egy változóban jegyezd meg, hol kezdődött az éppen tartó gödör (vagy hogy most nem vagyunk gödörben). Ne felejtsd el az út két végét: mi van, ha az út gödörrel kezdődik vagy végződik?" },
+  4: { step: "Sorozatok", title: "Kihagyott részek", src: "Ötlet: <b>Sorozatok</b> (emelt szintű érettségi), a házi 11. feladatának folytatása.",
+       html: "A <code>kodok</code> lista egy sorozat megnézett részeinek kódjait tartalmazza, tetszőleges sorrendben; egy rész többször is szerepelhet. A kód <code>SxxEyy</code> alakú, ahol <code>xx</code> az évad, <code>yy</code> a rész sorszáma, mindkettő kétjegyű. Készíts egy <code>hianyzo(kodok)</code> függvényt, amely visszaadja a kihagyott részek kódjait! Kihagyott rész: minden olyan évadban, amelyből néztünk részt, az 1. résztől az abból az évadból megnézett legnagyobb sorszámú részig az, amelyik nincs a listában. A kódok ugyanilyen alakban, évad, azon belül rész szerint növekvő sorrendben legyenek.",
+       tip: "Egy szótárban évadonként jegyezd fel a legnagyobb részszámot, egy halmazban pedig azt, amit láttál. A kódot így rakhatod össze: <code>f\"S{evad:02}E{resz:02}\"</code>." },
+  5: { step: "Meteo", title: "Középhőmérséklet", src: "Ötlet: <b>Meteorológiai jelentés</b> (emelt szintű érettségi), a házi B részének folytatása.",
+       html: "A <code>meresek</code> lista elemei: a település, a mérés ideje <code>óópp</code> alakban és a hőmérséklet. Egy település napi középhőmérsékletét csak akkor lehet kiszámítani, ha ott 1, 7, 13 és 19 órakor (azaz az <code>01</code>, <code>07</code>, <code>13</code> és <code>19</code> kezdetű időpontokban) is volt legalább egy mérés. Ilyenkor a középhőmérséklet az ezekben az órákban végzett összes mérés átlaga, egészre kerekítve (<code>round</code>). Készíts egy <code>kozephom(meresek, varos)</code> függvényt, amely visszaadja a település középhőmérsékletét, vagy az <code>\"NA\"</code> szöveget, ha az nem számítható ki!",
+       tip: "Az óra az idő első két karaktere: <code>int(ido[:2])</code>. Gyűjtsd egy halmazba, melyik órákban volt mérés, egy listába pedig a beleszámító hőmérsékleteket." },
+  6: { step: "Társalgó", title: "Mikor voltak a legtöbben?", src: "Ötlet: <b>Társalgó</b> (emelt szintű érettségi).",
+       html: "A társalgó ajtajánál rögzítették, ki mikor lépett be vagy ki. Az <code>esemenyek</code> lista elemei időrendben: óra, perc, a személy azonosítója és a <code>\"be\"</code> vagy <code>\"ki\"</code> szöveg. Kezdetben a társalgó üres. Készíts egy <code>legtobben(esemenyek)</code> függvényt, amely <code>(óra, perc)</code> párként visszaadja azt az időpontot, amikor először voltak a legtöbben a társalgóban!",
+       tip: "Elég egyetlen számláló, amely belépéskor nő, kilépéskor csökken. Gondold végig, mikor kell a legjobb eredményt felülírni: ha nagyobb, vagy ha nagyobb vagy egyenlő?" },
+  7: { step: "Céges autók", title: "A leghosszabb út", src: "Ötlet: <b>Céges autók</b> (emelt szintű érettségi), a csütörtöki órán megoldott feladat folytatása.",
+       html: "Egy cég autóinak ki- és behajtásait tartalmazza az <code>esemenyek</code> lista, időrendben: nap, idő, rendszám, a dolgozó azonosítója, a km-óra állása, és 0 (kihajtás) vagy 1 (behajtás). Egy autót mindig az hoz vissza, aki elvitte. Készíts egy <code>leghosszabb(esemenyek)</code> függvényt, amely <code>(dolgozó azonosítója, megtett km)</code> párként megadja, ki tette meg a leghosszabb utat egy elvitel során! A még vissza nem hozott autók útja nem számít. Ha egyetlen befejezett út sincs, a függvény <code>None</code>-t adjon vissza.",
+       tip: "Egy szótárban (rendszám → km-óra állása) tárold, melyik autó hány km-rel indult el. Behajtáskor ebből számolhatod ki az utat." },
+  8: { step: "Tesztverseny", title: "Díjazottak", src: "Ötlet: <b>Tesztverseny</b> (emelt szintű érettségi).",
+       html: "Az <code>eredmenyek</code> lista elemei: a versenyző neve és a pontszáma. Az első három helyezett díjat kap. Az azonos pontszámú versenyzők azonos helyezést érnek el, a következő pontszám pedig a következő helyezés (60, 60, 50 pont esetén a helyezések: 1., 1., 2.). Készíts egy <code>dijazottak(eredmenyek)</code> függvényt, amely <code>(helyezés, név, pontszám)</code> hármasok listájaként visszaadja a díjazottakat, helyezés szerint, azonos helyezésen belül a listabeli sorrendben!",
+       tip: "Először határozd meg a különböző pontszámokat csökkenő sorrendben (halmaz, majd <code>sorted</code>), és ezek közül az első hármat. Ezután minden pontszámhoz válogasd ki a versenyzőket." },
+  9: { step: "Sudoku", title: "Szabályos-e a tábla?", src: "Ötlet: <b>Sudoku</b> (emelt szintű érettségi), a házi D részének folytatása.",
+       html: "A <code>tabla</code> lista egy részben kitöltött 9×9-es Sudoku-táblát tárol, a 0 üres mezőt jelöl. Készíts egy <code>ervenyes(tabla)</code> függvényt, amely <code>True</code> értéket ad vissza, ha egyik sorban, oszlopban és 3×3-as résztáblában sem szerepel kétszer ugyanaz a szám, különben pedig <code>False</code>-t! Az üres mezők nem számítanak. A függvény ne módosítsa a táblát.",
+       tip: "Írj egy segédfüggvényt, amely egy 9 elemű listáról eldönti, van-e benne ismétlődés (a 0-kat kihagyva). A 3×3-as résztáblák bal felső mezője: (0, 0), (0, 3), (0, 6), (3, 0), …, (6, 6)." },
+  10: { step: "Várakozás", title: "Ki várt a legtovább?", src: "Ötlet: az emelt szintű feladatokban gyakran kell időpontokat másodpercre váltani és egymás utáni eseményeket szimulálni.",
+       html: "Egy ügyfélszolgálatra beérkező hívásokat érkezési sorrendben tartalmazza a <code>hivasok</code> lista: az érkezés ideje <code>óó:pp:mm</code> alakban és a beszélgetés hossza másodpercben. Egyetlen ügyintéző van, aki a hívásokat érkezési sorrendben veszi fel: ha szabad, azonnal, különben amint az előző beszélgetés véget ér. Készíts egy <code>leghosszabb_varakozas(hivasok)</code> függvényt, amely visszaadja, hány másodpercet várt a legtovább várakozó hívó! Ha senkinek sem kellett várnia, az eredmény 0. Segítségnek írd meg az <code>mp(ido)</code> függvényt is, amely az időpontot az éjfél óta eltelt másodpercekre váltja.",
+       tip: "Tartsd nyilván, hány másodperckor lesz legközelebb szabad az ügyintéző. Egy hívás akkor kezdődik, amikor ő hív, vagy amikor az ügyintéző szabad lesz, a kettő közül a későbbi." },
+};
+const HEIGHTS = { 5: 420, 6: 380, 7: 380, 9: 420, 10: 360 };
+const TUPLE = { 6: true, 7: true };
+
+/* Python-like display of a value: True/False/None, pairs in parentheses */
+function py(v, top, n) {
+  if (v === null || v === undefined) return "None";
+  if (v === true) return "True";
+  if (v === false) return "False";
+  if (typeof v === "string") return JSON.stringify(v);
+  if (Array.isArray(v)) {
+    const inner = v.map(x => py(x, false, n)).join(", ");
+    return (top && !TUPLE[n]) ? `[${inner}]` : `(${inner})`;
+  }
+  return String(v);
+}
+const show = (v, n) => py(v, true, n);
+
+function checkFor(n) {
+  return R => {
+    const r = R[0], fn = DATA.fn[n], cs = DATA.cases[n];
+    if (!new RegExp("def\\s+" + fn + "\\s*\\(").test(r.code.replace(/#.*$/gm, ""))) return `Nincs ${fn} nevű függvény. A kezdőkódban kapott nevet ne változtasd meg!`;
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i], p = r.probes[i], tip = c.hint ? " " + c.hint : "";
+      if (!p) return "A függvényt nem sikerült kipróbálni.";
+      if (!p.ok) return /NameError/.test(p.err) && i === 0 && r.error
+        ? `A program hibával leállt, mielőtt a ${fn} függvény létrejött volna (lásd a kimenetnél).`
+        : `${c.label}: a függvény hibával leállt (${p.err}).${tip}`;
+      if (p.value === null && c.want !== null) {
+        return p.out.trim() ? `${c.label}: a függvény kiírja az eredményt, de return-nel vissza kellene adnia.`
+                            : `${c.label}: a függvény nem ad vissza semmit (None). Hiányzik a return, vagy nem minden ágon van?`;
+      }
+      if (!same(p.value, c.want)) return `${c.label}: ${show(p.value, n)} jött ki, pedig ${show(c.want, n)} a helyes.${tip}`;
+    }
+    if (n === 9) {   /* the table must stay as it was */
+      const k = cs.length;
+      if (r.probes[k] && r.probes[k].ok && !same(r.probes[k].value, DATA.tabla)) return "Az ervenyes függvény megváltoztatta a táblát, pedig ezt nem szabad.";
+    }
+    return "";
+  };
+}
+
+PYLAB_START({
+  key: "eg-python-gondolkodtato-hu-v1",
+  title: "Érettségi gyakorlás – Python, 10 gondolkodtató feladat",
+  file: "gondolkodtato.py",
+  sections: Object.keys(TASKS).map(Number).map(n => {
+    const T = TASKS[n];
+    const probes = DATA.cases[n].map(c => c.call).concat(n === 9 ? ["(ervenyes(tabla), tabla)[1]"] : []);
+    return {
+      id: "f" + n, chap: `${n}. feladat · ${T.step}`, title: T.title, noInput: true, height: HEIGHTS[n] || 300,
+      lead: `<span class="src">${T.src}</span>`,
+      starter: DATA.starters[n],
+      tasks: [{ n, step: T.step, html: T.html }],
+      tipTitle: "Ha elakadtál",
+      tip: `<details><summary>Mutasd a tippet</summary><p>${T.tip}</p></details>`,
+      runs: [{ inputs: [], probes }],
+      check: { [n]: checkFor(n) }
+    };
+  })
+});
+})();
+</script>
+<script src="../../nav.js?v=9d4431ff" defer></script>
+</body>
+</html>

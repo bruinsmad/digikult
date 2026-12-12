@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "9b4307bbc7";
+const VERSION = "b28e64f323";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -39,6 +39,7 @@ const CORE = [
 "css/summary/test.html",
 "dk6/elmelet/osszefoglalo-hu.html",
 "erettsegi-gyakorlas/index.html",
+"erettsegi-gyakorlas/python/gondolkodtato-hu.html",
 "erettsegi/exam.css",
 "erettsegi/exam.js",
 "erettsegi/index.html",
@@ -230,6 +231,7 @@ const CORE = [
 "sql/where/intro-hu.html",
 "sql/where/intro.html",
 "vendor/codemirror-html.js",
+"vendor/codemirror-python.js",
 "vendor/xlsx.full.min.js",
 "word/doc.css",
 "word/doc.js",

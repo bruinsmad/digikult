@@ -281,6 +281,10 @@ function buildSteps() {
   $("#steps").innerHTML = allTasks.map(t => `<button type="button" class="step" data-n="${t.n}"><span class="n">${t.n}. feladat</span><span class="t">${esc(t.step)}</span></button>`).join("");
   $("#steps").addEventListener("click", e => { const b = e.target.closest(".step"); if (b) document.getElementById("t" + b.dataset.n).scrollIntoView({ behavior: "smooth", block: "start" }); });
 }
+/* the shortcuts line above each editor */
+const KEYS = window.CMPY
+  ? `<kbd>Ctrl</kbd>+<kbd>Enter</kbd> futtatás · <kbd>Ctrl</kbd>+<kbd>Space</kbd> javaslatok · <kbd>Ctrl</kbd>+<kbd>F</kbd> keresés · <kbd>Ctrl</kbd>+<kbd>/</kbd> megjegyzés`
+  : `<kbd>Ctrl</kbd>+<kbd>Enter</kbd> futtat`;
 function buildSections() {
   $("#sections").innerHTML = P.sections.map(S => `
   <section class="sec" id="sec${S.id}">
@@ -290,10 +294,10 @@ function buildSections() {
       ${S.lead ? `<p>${S.lead}</p>` : ""}
       ${S.data ? `<pre class="data">${esc(S.data)}</pre>` : ""}
       <ol class="goals">${S.tasks.map(t => `<li id="t${t.n}"><span class="tn">${t.n}. feladat${t.tag ? ` – ${t.tag}` : ""}</span>${t.opt ? `<span class="opt">szorgalmi</span>` : ""}<p>${t.html}</p><p class="fb" hidden></p></li>`).join("")}</ol>
-      ${S.tip ? `<div class="learn"><h3>Emlékeztető</h3>${S.tip}</div>` : ""}
+      ${S.tip ? `<div class="learn"><h3>${S.tipTitle || "Emlékeztető"}</h3>${S.tip}</div>` : ""}
     </article>
     <div class="card ed-card">
-      <div class="ed-head"><h3>A programod</h3><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> futtat</span></div>
+      <div class="ed-head"><h3>A programod</h3><span>${KEYS}</span></div>
       <div class="editor" style="height:${S.height || 360}px"><pre class="gutter" aria-hidden="true"></pre><textarea class="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(S.title)}: Python kód"></textarea></div>
       <div class="io"${S.noInput ? " hidden" : ""}><label for="in${S.id}">Bemenet: amit az input() kap, soronként egy érték</label><textarea id="in${S.id}" class="stdin" spellcheck="false"></textarea></div>
       <div class="btns">
@@ -311,25 +315,37 @@ function buildSections() {
     const root = document.getElementById("sec" + S.id);
     const ta = root.querySelector(".code"), gut = root.querySelector(".gutter"), inp = root.querySelector(".stdin");
     S.el = { root, ta, gut, inp, out: root.querySelector(".out"), files: root.querySelector(".files"), sum: root.querySelector(".sum") };
-    ta.value = state.code[S.id] != null ? state.code[S.id] : S.starter;
-    inp.value = state.input[S.id] != null ? state.input[S.id] : (S.input || "");
-    paintGutter(S);
+    const initial = state.code[S.id] != null ? state.code[S.id] : S.starter;
     let tmr;
-    ta.addEventListener("input", () => { paintGutter(S); clearTimeout(tmr); tmr = setTimeout(() => { state.code[S.id] = ta.value; save(); }, 300); });
-    ta.addEventListener("scroll", () => { gut.scrollTop = ta.scrollTop; });
-    ta.addEventListener("keydown", e => editorKeys(e, S));
+    const store = v => { clearTimeout(tmr); tmr = setTimeout(() => { state.code[S.id] = v; save(); }, 300); };
+    if (window.CMPY) {
+      /* the full editor: highlighting, completion, brackets, search, folding, several cursors */
+      const box = root.querySelector(".editor");
+      box.classList.add("cm");
+      ta.remove(); gut.remove();
+      S.ed = window.CMPY.create({ parent: box, doc: initial, onChange: store, onRun: () => runSection(S), label: S.title + ": Python kód" });
+    } else {
+      /* fallback: a plain text box with line numbers */
+      ta.value = initial;
+      S.ed = { get value() { return ta.value; }, set value(v) { ta.value = v; paintGutter(S); }, setError: (line) => paintGutter(S, line), focus: () => ta.focus() };
+      paintGutter(S);
+      ta.addEventListener("input", () => { paintGutter(S); store(ta.value); });
+      ta.addEventListener("scroll", () => { gut.scrollTop = ta.scrollTop; });
+      ta.addEventListener("keydown", e => editorKeys(e, S));
+    }
+    inp.value = state.input[S.id] != null ? state.input[S.id] : (S.input || "");
     inp.addEventListener("input", () => { state.input[S.id] = inp.value; save(); });
     inp.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runSection(S); } });
     root.querySelector('[data-act="run"]').addEventListener("click", () => runSection(S));
     root.querySelector('[data-act="check"]').addEventListener("click", () => checkSection(S));
     root.querySelector('[data-act="reset"]').addEventListener("click", () => {
       if (!confirm("Biztosan visszaállítod a kezdőkódot? A mostani kódod elvész.")) return;
-      ta.value = S.starter; delete state.code[S.id]; save(); paintGutter(S);
+      S.ed.value = S.starter; clearTimeout(tmr); delete state.code[S.id]; save(); S.ed.setError(null);
     });
   });
 }
 function paintGutter(S, errLine) {
-  const n = S.el.ta.value.split("\n").length;
+  const n = S.ed.value.split("\n").length;
   let h = "";
   for (let i = 1; i <= n; i++) h += `<b${i === errLine ? ' class="err"' : ""}>${i}</b>`;
   S.el.gut.innerHTML = h;
@@ -384,7 +400,7 @@ function showResult(S, r) {
     h += `<span class="err"><b>${e.line ? `Hiba ${art(e.line)} ${e.line}. sorban` : "Hiba"}</b> – ${esc(e.type)}: ${esc(e.msg)}${e.hint ? "\n" + esc(e.hint) : ""}</span>`;
   }
   S.el.out.innerHTML = h || '<span class="muted">(A program nem írt ki semmit.)</span>';
-  paintGutter(S, r.error && r.error.line);
+  S.ed.setError(r.error && r.error.line, r.error && `${r.error.type}: ${r.error.msg}${r.error.hint ? "\n" + r.error.hint : ""}`);
   S.el.files.innerHTML = Object.keys(r.written || {}).map(n => {
     const url = URL.createObjectURL(new Blob([r.written[n]], { type: "text/plain;charset=utf-8" }));
     return `<details><summary>A program által létrehozott fájl: ${esc(n)}</summary><pre>${esc(r.written[n]) || "(üres fájl)"}</pre><a href="${url}" download="${esc(n)}">Letöltés</a></details>`;
@@ -395,7 +411,7 @@ async function runSection(S) {
   S.el.out.innerHTML = '<span class="muted">Fut…</span>';
   const inputs = S.el.inp.value.replace(/\r/g, "").split("\n");
   if (inputs.length && inputs[inputs.length - 1] === "") inputs.pop();
-  const r = await Runner.run({ code: S.el.ta.value, inputs, files: S.files || {}, probes: [], echo: true });
+  const r = await Runner.run({ code: S.ed.value, inputs, files: S.files || {}, probes: [], echo: true });
   busy(S, false);
   if (r) showResult(S, r);
 }
@@ -405,15 +421,15 @@ async function checkSection(S) {
   const R = [];
   let renamed = "";
   for (const run of S.runs) {
-    let code = S.el.ta.value;
+    let code = S.ed.value;
     if (run.transform) {
       const c = run.transform(code);
-      if (c == null) { renamed = run.renamed || "A kezdőkódban kapott adatokat ne nevezd át."; code = S.el.ta.value; }
+      if (c == null) { renamed = run.renamed || "A kezdőkódban kapott adatokat ne nevezd át."; code = S.ed.value; }
       else code = c;
     }
     const r = await Runner.run({ code, inputs: run.inputs || [], files: run.files || S.files || {}, probes: run.probes || [], echo: false });
     if (!r) { busy(S, false); return; }
-    r.code = S.el.ta.value;
+    r.code = S.ed.value;
     r.tasks = splitTasks(r.out);
     if (S.tasks.length === 1 && r.tasks[S.tasks[0].n] == null) r.tasks[S.tasks[0].n] = r.out;
     r.inputsUsed = !r.noinput && (run.inputs || []).length > 0;
@@ -462,7 +478,7 @@ function paintProgress() {
 }
 function downloadAll() {
   const head = `# ${P.title}\n# Név: ${state.name || "(nincs megadva)"}\n# Kész feladatok: ${state.solved.join(", ") || "-"}\n`;
-  const body = P.sections.map(S => `\n# ============================== ${S.chap.replace(/<[^>]+>/g, "")}: ${S.title} ==============================\n` + S.el.ta.value.replace(/\s+$/, "") + "\n").join("");
+  const body = P.sections.map(S => `\n# ============================== ${S.chap.replace(/<[^>]+>/g, "")}: ${S.title} ==============================\n` + S.ed.value.replace(/\s+$/, "") + "\n").join("");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([head + body], { type: "text/x-python;charset=utf-8" }));
   a.download = P.file;

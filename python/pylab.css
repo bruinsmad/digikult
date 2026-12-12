@@ -37,6 +37,9 @@
 .gutter b{display:block;font-weight:400}
 .gutter b.err{color:#fff;background:#b3362f;border-radius:2px;margin:0 -4px;padding:0 4px}
 .code{margin:0;border:0;outline:none;resize:none;padding:10px 12px;font:14px/1.55 var(--f-mono);color:#e9efe9;background:transparent;white-space:pre;overflow:auto;tab-size:4;caret-color:#f2d264;width:100%;height:100%}
+.editor.cm{display:block;padding:0}
+.editor.cm .cm-editor{height:100%}
+.ed-head span kbd{font-size:12px}
 .code:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--yellow)}
 .io{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:10px}
 .io label{font:700 13.5px var(--f-body);color:var(--muted)}
