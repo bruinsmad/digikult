@@ -812,11 +812,11 @@
                 minutes: 120,
                 title: { hu: "10 gondolkodtató feladat", en: "10 tasks that make you think" },
                 desc: {
-                  hu: "Az érettségi feladatok nehezebb részei, kicsiben: Ötszáz, Kerítés, Gödrök, Sorozatok, Meteorológiai jelentés, Társalgó, Céges autók, Tesztverseny, Sudoku és egy hívássor. Mindegyik egy függvény, amelyet az oldal a kényes esetekkel is kipróbál.",
+                  hu: "Az érettségi feladatok nehezebb részei, kicsiben: Ötszáz, Kerítés, Gödrök, Sorozatok, Meteorológiai jelentés, Társalgó, Céges autók, Tesztverseny, Sudoku és egy hívássor. Négyben osztályt is kell írni. Az oldal minden megoldást a kényes esetekkel is kipróbál.",
                   en: "The harder parts of past exam tasks in miniature, one function each, checked against the tricky cases too (Hungarian only)."
                 },
                 files: { hu: "erettsegi-gyakorlas/python/gondolkodtato-hu.html" },
-                progress: { chapters: 10, keys: { hu: "eg-python-gondolkodtato-hu-v1" } }
+                progress: { chapters: 10, keys: { hu: "eg-python-gondolkodtato-hu-v2" } }
               }
             ]
           }
