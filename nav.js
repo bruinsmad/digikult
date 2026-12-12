@@ -837,6 +837,24 @@
                 progress: { chapters: 10, keys: { hu: "eg-sql-turak-hu-v1" } }
               }
             ]
+          },
+          {
+            id: "excel",
+            title: { hu: "Táblázatkezelés: gondolkodtató érettségi feladatok a böngészőben", en: "Spreadsheets: exam tasks that make you think, in the browser" },
+            pages: [
+              {
+                id: "eg-excel-gondolkodtato",
+                kind: "practice",
+                minutes: 90,
+                title: { hu: "10 gondolkodtató Excel-feladat", en: "10 spreadsheet tasks that make you think" },
+                desc: {
+                  hu: "Rögzítés, HA és ÉS, DARABHATÖBB, ÁTLAGHA, FKERES, INDEX és HOL.VAN, holtversenyes helyezés, szövegfüggvények, segédoszlop és győzelmi sorozat, egy magyar Excelként működő munkalapon. Az oldal más adatokkal is kiszámolja a képleteidet.",
+                  en: "Absolute references, nested IF, lookups, ranks with ties, text functions, helper columns and streaks, on a worksheet that works like Hungarian Excel (Hungarian only)."
+                },
+                files: { hu: "erettsegi-gyakorlas/excel/gondolkodtato-hu.html" },
+                progress: { chapters: 10, keys: { hu: "eg-excel-gondolkodtato-hu-v1" } }
+              }
+            ]
           }
         ]
       },

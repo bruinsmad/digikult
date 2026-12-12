@@ -6,7 +6,7 @@
    The file list below is written by tools/build-sw.py: run it before pushing. */
 
 /* FILES:BEGIN (written by tools/build-sw.py, don't edit by hand) */
-const VERSION = "a2ab4d952f";
+const VERSION = "eb26fae036";
 const CORE = [
 "./",
 "css/basics/first-steps.html",
@@ -38,6 +38,7 @@ const CORE = [
 "css/summary/test-hu.html",
 "css/summary/test.html",
 "dk6/elmelet/osszefoglalo-hu.html",
+"erettsegi-gyakorlas/excel/gondolkodtato-hu.html",
 "erettsegi-gyakorlas/index.html",
 "erettsegi-gyakorlas/python/gondolkodtato-hu.html",
 "erettsegi-gyakorlas/sql/turak-hu.html",
@@ -71,8 +72,10 @@ const CORE = [
 "excel/review/mikulas-futas.xlsx",
 "excel/review/santa-run-hu.html",
 "excel/review/test-hu.html",
+"excel/sheet-plus.js",
 "excel/sheet.css",
 "excel/sheet.js",
+"excel/xlab.js",
 "favicon.svg",
 "gimp/exam/mirrorlake-source-files.zip",
 "gimp/exam/tukorto-forrasfajlok.zip",

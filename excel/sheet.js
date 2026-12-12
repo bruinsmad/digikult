@@ -964,4 +964,6 @@
   }
 
   window.XL = { guardFormulas, hideFormulas, grid, Sheet, parse, tokenize, evaluate, shiftFormula, tidy, check, rangeOf, cellsOf, parseA, A, colName, FN, FORMATS, fmtGeneral, textOf, isErr, az, Az, ERR_HELP };
+  /* the building blocks, for pages that add their own functions (excel/sheet-plus.js) */
+  window.XL._util = { XErr, E, toNum, toBool, matcher, compare, numbersOf, roundHalf, parseNum, low, ALIAS, def, orZero };
 })();
