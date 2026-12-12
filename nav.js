@@ -819,6 +819,24 @@
                 progress: { chapters: 10, keys: { hu: "eg-python-gondolkodtato-hu-v2" } }
               }
             ]
+          },
+          {
+            id: "sql",
+            title: { hu: "SQL: gondolkodtató lekérdezések egy érettségi jellegű adatbázison", en: "SQL: queries that make you think, on an exam-style database" },
+            pages: [
+              {
+                id: "eg-sql-turak",
+                kind: "practice",
+                minutes: 90,
+                title: { hu: "10 gondolkodtató lekérdezés", en: "10 queries that make you think" },
+                desc: {
+                  hu: "Egy kerékpáros egyesület három táblája: allekérdezés, NOT IN, HAVING, COUNT(DISTINCT), IS NULL, holtverseny, MONTH() és kapcsolt allekérdezés. Az oldal egy másik adatbázison is lefuttatja a lekérdezésedet, és a tipikus hibákra célzott tippet ad.",
+                  en: "A cycling club's three tables: subqueries, NOT IN, HAVING, COUNT(DISTINCT), IS NULL, ties, MONTH() and a correlated subquery, checked on a second database too (Hungarian only)."
+                },
+                files: { hu: "erettsegi-gyakorlas/sql/turak-hu.html" },
+                progress: { chapters: 10, keys: { hu: "eg-sql-turak-hu-v1" } }
+              }
+            ]
           }
         ]
       },

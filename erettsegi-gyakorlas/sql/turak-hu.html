@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>SQL – 10 gondolkodtató lekérdezés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../../python/pylab.css">
+<style>
+.src{margin:2px 0 8px;font-size:14.5px;color:var(--muted)}
+.src b{color:var(--py-ink)}
+.learn details summary{cursor:pointer;font-weight:700;color:var(--py-ink)}
+.learn details p{margin:6px 0 0}
+.cols{font-size:14px;color:var(--muted)}
+.cols span{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:3px;background:var(--py-soft);color:var(--py-ink);font-weight:700}
+.cols em{font-style:normal}
+.schema{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 18px;margin:8px 0 6px}
+.schema .tbl{border:1.5px solid var(--line);border-radius:5px;padding:8px 12px;background:#fff}
+.schema h3{margin:0 0 4px;font:700 16px var(--f-mono);color:var(--py-ink)}
+.schema ul{margin:0;padding-left:18px;font-size:14.5px}
+.schema code{font-weight:700}
+.out.res{white-space:normal;max-height:none}
+.rescount{color:#9fb3aa;font-size:12.5px;margin-bottom:6px}
+.restable{max-height:300px;overflow:auto;border-radius:4px}
+.restable table{border-collapse:collapse;width:100%;font:13.5px/1.4 var(--f-mono)}
+.restable th{position:sticky;top:0;background:#24312c;color:#f2d264;text-align:left;font-weight:700;padding:5px 10px;border-bottom:1px solid #3a4a44}
+.restable td{padding:4px 10px;border-bottom:1px solid #22302b;color:#e2ece5}
+.restable td.num{text-align:right}
+.restable .null{color:#7d8f86}
+.out.res .err{display:block;padding:8px 10px;border-radius:4px;background:#3a1714;color:#ffd7d1;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#erettsegi-gyakorlas">Érettségi gyakorlás</a> › <a href="../../index.html#erettsegi-gyakorlas-sql">SQL</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="8" y="18" width="34" height="46" rx="3" fill="#fffdf6" stroke="#3b6fb6" stroke-width="3"/><path d="M8 30h34M8 42h34M8 54h34" stroke="#3b6fb6" stroke-width="2"/>
+<rect x="54" y="26" width="34" height="38" rx="3" fill="#fffdf6" stroke="#3b6fb6" stroke-width="3"/><path d="M54 38h34M54 50h34" stroke="#3b6fb6" stroke-width="2"/>
+<path d="M42 36c8 0 6 8 12 8M42 48c8 0 6-4 12-4" fill="none" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/>
+<circle cx="70" cy="74" r="9" fill="none" stroke="#5fd0e6" stroke-width="3"/><path d="M70 74v-5M70 74l4 2" stroke="#5fd0e6" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+  <div><div class="kicker">Érettségi gyakorlás · SQL</div><h1>10 gondolkodtató lekérdezés</h1></div>
+  <div class="meta"><span class="pystat" id="pyStat"><i></i><span id="pyStatTxt">Az adatbázis betöltése…</span></span><span>Kész <b id="solvedCount">0 / 10</b></span><button type="button" class="mbtn" data-download-all>lekerdezesek.sql letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden lekérdezés és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Az adatbázis</p>
+  <p>Egy kerékpáros egyesület adatbázisa három táblából áll. A tagok túrákon indulnak; aki végigtekerte a túrát, annak az idejét percben rögzítették, aki feladta, annak az ideje üres (NULL). Minden túrát egy tag vezet.</p>
+  <div class="schema"><div class="tbl"><h3>tag</h3><ul><li><code>id</code> – a tag azonosítója</li><li><code>nev</code> – név</li><li><code>szulev</code> – születési év</li><li><code>varos</code> – település</li></ul></div><div class="tbl"><h3>tura</h3><ul><li><code>id</code> – a túra azonosítója</li><li><code>nev</code> – a túra neve</li><li><code>datum</code> – dátum, pl. 2026-04-12</li><li><code>hossz</code> – km</li><li><code>vezeto_id</code> – a túrát vezető tag azonosítója</li></ul></div><div class="tbl"><h3>reszvetel</h3><ul><li><code>tura_id</code> – melyik túrán</li><li><code>tag_id</code> – melyik tag indult</li><li><code>ido</code> – a teljesítés ideje percben; üres (NULL), ha feladta</li></ul></div></div>
+  <p>Kapcsolatok: <code>reszvetel.tura_id = tura.id</code>, <code>reszvetel.tag_id = tag.id</code>, <code>tura.vezeto_id = tag.id</code>. <b>Indult</b> az, aki szerepel a reszvetel táblában; <b>teljesítette</b> a túrát az, akinek az ideje nem üres. A dátumból a <code>YEAR()</code>, <code>MONTH()</code> és <code>DAY()</code> függvény adja az évet, a hónapot és a napot, ahogy az érettségin is.</p>
+</div></section>
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Tíz lekérdezés, mindegyikben van egy csapda vagy egy gondolkodtató lépés: allekérdezés, NULL, holtverseny, csoportosítás, három tábla. A feladatok az SQL-órák témáira épülnek, és nagyjából nehézség szerint követik egymást. Bármikor kipróbálhatod a táblákat is, például: <code>SELECT * FROM tura;</code></p>
+  <p><b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): megjelenik a lekérdezés eredménye. <b>Ellenőrzés</b>: az oldal egy másik, más adatokat tartalmazó adatbázison is lefuttatja a lekérdezésedet, így nem elég kézzel beírni a jó értékeket. Az oszlopok nevét szabadon adhatod meg, csak a számuk és a sorrendjük számít. Ha elakadsz, minden feladatnál van egy tipp. A lekérdezéseidet a böngésző automatikusan elmenti, a végén pedig egy <b>.sql</b> fájlba le is töltheted őket, ahogy az érettségin beadnád.</p>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 10</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>lekerdezesek.sql</b> fájlt (benne van mind a tíz lekérdezésed), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>lekerdezesek.sql letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Érettségi gyakorlás. Az adatbázis a böngésződben fut (sql.js); a lekérdezéseidet az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script src="../../vendor/codemirror-sql.js"></script>
+<script src="../../sql/sqlab.js"></script>
+<script>
+(() => {
+"use strict";
+const CONF = {
+ "key": "eg-sql-turak-hu-v1",
+ "title": "Érettségi gyakorlás – SQL, 10 gondolkodtató lekérdezés",
+ "file": "lekerdezesek.sql",
+ "dbs": [
+  "CREATE TABLE tag (id INTEGER PRIMARY KEY, nev TEXT, szulev INTEGER, varos TEXT);\nCREATE TABLE tura (id INTEGER PRIMARY KEY, nev TEXT, datum TEXT, hossz REAL, vezeto_id INTEGER);\nCREATE TABLE reszvetel (tura_id INTEGER, tag_id INTEGER, ido INTEGER);\nINSERT INTO tag VALUES (1, 'Kovács Anna', 1985, 'Budapest');\nINSERT INTO tag VALUES (2, 'Szabó Bence', 1992, 'Szentendre');\nINSERT INTO tag VALUES (3, 'Tóth Csilla', 1978, 'Budapest');\nINSERT INTO tag VALUES (4, 'Nagy Dániel', 2001, 'Vác');\nINSERT INTO tag VALUES (5, 'Horváth Emese', 1999, 'Szentendre');\nINSERT INTO tag VALUES (6, 'Varga Ferenc', 1969, 'Budakeszi');\nINSERT INTO tag VALUES (7, 'Kiss Gréta', 2004, 'Budapest');\nINSERT INTO tag VALUES (8, 'Molnár Henrik', 1988, 'Vác');\nINSERT INTO tag VALUES (9, 'Németh Ilona', 1995, 'Pomáz');\nINSERT INTO tag VALUES (10, 'Farkas János', 1975, 'Budakeszi');\nINSERT INTO tag VALUES (11, 'Balogh Kata', 2002, 'Budapest');\nINSERT INTO tag VALUES (12, 'Papp László', 1983, 'Pomáz');\nINSERT INTO tag VALUES (13, 'Takács Mária', 1990, 'Szentendre');\nINSERT INTO tag VALUES (14, 'Juhász Norbert', 1997, 'Vác');\nINSERT INTO tag VALUES (15, 'Lakatos Olga', 1987, 'Budakeszi');\nINSERT INTO tura VALUES (1, 'Pilis-kör', '2026-04-12', 62.5, 3);\nINSERT INTO tura VALUES (2, 'Dunakanyar', '2026-04-26', 48.0, 6);\nINSERT INTO tura VALUES (3, 'Börzsöny-hágó', '2026-05-10', 71.5, 3);\nINSERT INTO tura VALUES (4, 'Szentendrei-sziget', '2026-05-24', 35.0, 10);\nINSERT INTO tura VALUES (5, 'Budai-hegyek', '2026-06-07', 54.0, 1);\nINSERT INTO tura VALUES (6, 'Gödöllői-dombság', '2026-06-21', 66.0, 6);\nINSERT INTO tura VALUES (7, 'Mátra-csúcs', '2026-07-05', 88.5, 10);\nINSERT INTO tura VALUES (8, 'Velencei-tó', '2026-07-19', 41.0, 1);\nINSERT INTO tura VALUES (9, 'Zebegény', '2026-08-30', 57.5, 8);\nINSERT INTO tura VALUES (10, 'Gerecse', '2026-09-13', 79.0, 3);\nINSERT INTO reszvetel VALUES (1, 3, 151);\nINSERT INTO reszvetel VALUES (1, 1, 162);\nINSERT INTO reszvetel VALUES (1, 2, 170);\nINSERT INTO reszvetel VALUES (1, 5, 128);\nINSERT INTO reszvetel VALUES (1, 7, NULL);\nINSERT INTO reszvetel VALUES (1, 11, 183);\nINSERT INTO reszvetel VALUES (2, 6, 118);\nINSERT INTO reszvetel VALUES (2, 2, 124);\nINSERT INTO reszvetel VALUES (2, 4, 109);\nINSERT INTO reszvetel VALUES (2, 8, 131);\nINSERT INTO reszvetel VALUES (2, 9, 140);\nINSERT INTO reszvetel VALUES (3, 3, 182);\nINSERT INTO reszvetel VALUES (3, 1, 190);\nINSERT INTO reszvetel VALUES (3, 6, 176);\nINSERT INTO reszvetel VALUES (3, 10, 171);\nINSERT INTO reszvetel VALUES (3, 12, NULL);\nINSERT INTO reszvetel VALUES (4, 1, 88);\nINSERT INTO reszvetel VALUES (4, 2, 81);\nINSERT INTO reszvetel VALUES (4, 5, 92);\nINSERT INTO reszvetel VALUES (4, 7, 86);\nINSERT INTO reszvetel VALUES (4, 9, 97);\nINSERT INTO reszvetel VALUES (4, 11, 90);\nINSERT INTO reszvetel VALUES (4, 4, 75);\nINSERT INTO reszvetel VALUES (5, 1, 141);\nINSERT INTO reszvetel VALUES (5, 3, 133);\nINSERT INTO reszvetel VALUES (5, 8, 150);\nINSERT INTO reszvetel VALUES (6, 6, 160);\nINSERT INTO reszvetel VALUES (6, 4, NULL);\nINSERT INTO reszvetel VALUES (6, 10, 155);\nINSERT INTO reszvetel VALUES (6, 12, 172);\nINSERT INTO reszvetel VALUES (6, 2, 163);\nINSERT INTO reszvetel VALUES (7, 10, 228);\nINSERT INTO reszvetel VALUES (7, 3, 228);\nINSERT INTO reszvetel VALUES (7, 6, 236);\nINSERT INTO reszvetel VALUES (7, 1, 241);\nINSERT INTO reszvetel VALUES (7, 8, NULL);\nINSERT INTO reszvetel VALUES (7, 12, NULL);\nINSERT INTO reszvetel VALUES (8, 2, 96);\nINSERT INTO reszvetel VALUES (8, 5, 101);\nINSERT INTO reszvetel VALUES (8, 7, 99);\nINSERT INTO reszvetel VALUES (8, 9, 110);\nINSERT INTO reszvetel VALUES (8, 11, 104);\nINSERT INTO reszvetel VALUES (9, 8, NULL);\nINSERT INTO reszvetel VALUES (9, 4, 131);\nINSERT INTO reszvetel VALUES (9, 9, 149);\nINSERT INTO reszvetel VALUES (9, 12, 142);\nINSERT INTO reszvetel VALUES (9, 14, NULL);\nINSERT INTO reszvetel VALUES (10, 3, 201);\nINSERT INTO reszvetel VALUES (10, 1, 207);\nINSERT INTO reszvetel VALUES (10, 6, 195);\nINSERT INTO reszvetel VALUES (10, 10, 199);\n",
+  "CREATE TABLE tag (id INTEGER PRIMARY KEY, nev TEXT, szulev INTEGER, varos TEXT);\nCREATE TABLE tura (id INTEGER PRIMARY KEY, nev TEXT, datum TEXT, hossz REAL, vezeto_id INTEGER);\nCREATE TABLE reszvetel (tura_id INTEGER, tag_id INTEGER, ido INTEGER);\nINSERT INTO tag VALUES (1, 'Nagy Judit', 1989, 'Vác');\nINSERT INTO tag VALUES (2, 'Lakatos Márton', 2003, 'Dunakeszi');\nINSERT INTO tag VALUES (3, 'Fekete Márton', 1965, 'Érd');\nINSERT INTO tag VALUES (4, 'Szabó Nóra', 1993, 'Gödöllő');\nINSERT INTO tag VALUES (5, 'Kiss Lili', 1979, 'Szentendre');\nINSERT INTO tag VALUES (6, 'Nagy Anna', 1971, 'Gödöllő');\nINSERT INTO tag VALUES (7, 'Takács Olivér', 1966, 'Budapest');\nINSERT INTO tag VALUES (8, 'Fekete Károly', 1966, 'Érd');\nINSERT INTO tag VALUES (9, 'Papp Lili', 1999, 'Budapest');\nINSERT INTO tag VALUES (10, 'Takács Bence', 1989, 'Érd');\nINSERT INTO tag VALUES (11, 'Oláh Olivér', 1978, 'Vác');\nINSERT INTO tag VALUES (12, 'Farkas Petra', 1966, 'Szentendre');\nINSERT INTO tag VALUES (13, 'Varga István', 1979, 'Dunakeszi');\nINSERT INTO tag VALUES (14, 'Tóth Judit', 1993, 'Vác');\nINSERT INTO tag VALUES (15, 'Takács Károly', 2000, 'Esztergom');\nINSERT INTO tag VALUES (16, 'Kovács Petra', 1987, 'Esztergom');\nINSERT INTO tura VALUES (1, 'Visegrádi-hegység', '2025-03-10', 75.0, 10);\nINSERT INTO tura VALUES (2, 'Cserhát', '2025-04-24', 50.5, 12);\nINSERT INTO tura VALUES (3, 'Bakony-szél', '2025-04-25', 39.0, 7);\nINSERT INTO tura VALUES (4, 'Dobogókő', '2025-05-12', 65.0, 12);\nINSERT INTO tura VALUES (5, 'Szentendrei-sziget', '2025-06-01', 79.5, 9);\nINSERT INTO tura VALUES (6, 'Tápió-vidék', '2025-06-10', 47.0, 8);\nINSERT INTO tura VALUES (7, 'Pilisvörösvár', '2025-06-24', 81.5, 7);\nINSERT INTO tura VALUES (8, 'Martonvásár', '2025-08-03', 57.5, 9);\nINSERT INTO tura VALUES (9, 'Sóskút', '2025-08-16', 77.0, 8);\nINSERT INTO tura VALUES (10, 'Ócsa', '2025-09-17', 83.5, 11);\nINSERT INTO tura VALUES (11, 'Tata', '2025-09-19', 85.0, 8);\nINSERT INTO tura VALUES (12, 'Naszály', '2025-09-21', 39.5, 9);\nINSERT INTO reszvetel VALUES (1, 4, 185);\nINSERT INTO reszvetel VALUES (1, 7, 208);\nINSERT INTO reszvetel VALUES (1, 9, 158);\nINSERT INTO reszvetel VALUES (1, 6, 194);\nINSERT INTO reszvetel VALUES (1, 10, NULL);\nINSERT INTO reszvetel VALUES (1, 11, 231);\nINSERT INTO reszvetel VALUES (1, 8, 197);\nINSERT INTO reszvetel VALUES (2, 12, 143);\nINSERT INTO reszvetel VALUES (2, 9, 123);\nINSERT INTO reszvetel VALUES (2, 4, 134);\nINSERT INTO reszvetel VALUES (2, 13, NULL);\nINSERT INTO reszvetel VALUES (2, 7, 158);\nINSERT INTO reszvetel VALUES (3, 3, 89);\nINSERT INTO reszvetel VALUES (3, 2, 115);\nINSERT INTO reszvetel VALUES (3, 9, 121);\nINSERT INTO reszvetel VALUES (3, 5, 123);\nINSERT INTO reszvetel VALUES (3, 1, 82);\nINSERT INTO reszvetel VALUES (3, 13, 94);\nINSERT INTO reszvetel VALUES (3, 12, 92);\nINSERT INTO reszvetel VALUES (4, 12, 213);\nINSERT INTO reszvetel VALUES (4, 2, 168);\nINSERT INTO reszvetel VALUES (4, 1, 160);\nINSERT INTO reszvetel VALUES (4, 5, 226);\nINSERT INTO reszvetel VALUES (4, 7, NULL);\nINSERT INTO reszvetel VALUES (4, 6, NULL);\nINSERT INTO reszvetel VALUES (5, 3, 242);\nINSERT INTO reszvetel VALUES (5, 8, 219);\nINSERT INTO reszvetel VALUES (5, 12, 228);\nINSERT INTO reszvetel VALUES (5, 9, 269);\nINSERT INTO reszvetel VALUES (5, 7, 166);\nINSERT INTO reszvetel VALUES (5, 11, 230);\nINSERT INTO reszvetel VALUES (5, 4, 230);\nINSERT INTO reszvetel VALUES (5, 6, 183);\nINSERT INTO reszvetel VALUES (6, 8, 101);\nINSERT INTO reszvetel VALUES (6, 5, 104);\nINSERT INTO reszvetel VALUES (6, 3, 106);\nINSERT INTO reszvetel VALUES (6, 1, 161);\nINSERT INTO reszvetel VALUES (6, 9, 155);\nINSERT INTO reszvetel VALUES (6, 11, 101);\nINSERT INTO reszvetel VALUES (7, 4, 224);\nINSERT INTO reszvetel VALUES (7, 8, 258);\nINSERT INTO reszvetel VALUES (7, 2, 182);\nINSERT INTO reszvetel VALUES (7, 11, 262);\nINSERT INTO reszvetel VALUES (7, 7, 242);\nINSERT INTO reszvetel VALUES (7, 5, NULL);\nINSERT INTO reszvetel VALUES (7, 13, 207);\nINSERT INTO reszvetel VALUES (8, 9, 176);\nINSERT INTO reszvetel VALUES (8, 8, 142);\nINSERT INTO reszvetel VALUES (8, 14, 161);\nINSERT INTO reszvetel VALUES (8, 4, 168);\nINSERT INTO reszvetel VALUES (8, 2, 142);\nINSERT INTO reszvetel VALUES (8, 1, 124);\nINSERT INTO reszvetel VALUES (8, 10, NULL);\nINSERT INTO reszvetel VALUES (8, 13, 189);\nINSERT INTO reszvetel VALUES (9, 7, 171);\nINSERT INTO reszvetel VALUES (9, 2, 189);\nINSERT INTO reszvetel VALUES (9, 14, 214);\nINSERT INTO reszvetel VALUES (10, 11, 222);\nINSERT INTO reszvetel VALUES (10, 4, 189);\nINSERT INTO reszvetel VALUES (10, 10, 292);\nINSERT INTO reszvetel VALUES (10, 2, 276);\nINSERT INTO reszvetel VALUES (10, 5, NULL);\nINSERT INTO reszvetel VALUES (10, 6, 286);\nINSERT INTO reszvetel VALUES (10, 12, 173);\nINSERT INTO reszvetel VALUES (11, 3, NULL);\nINSERT INTO reszvetel VALUES (11, 2, 236);\nINSERT INTO reszvetel VALUES (11, 8, 182);\nINSERT INTO reszvetel VALUES (11, 14, 254);\nINSERT INTO reszvetel VALUES (11, 4, 280);\nINSERT INTO reszvetel VALUES (11, 11, 291);\nINSERT INTO reszvetel VALUES (12, 9, 114);\nINSERT INTO reszvetel VALUES (12, 5, NULL);\nINSERT INTO reszvetel VALUES (12, 12, 82);\n"
+ ],
+ "schema": {
+  "tag": [
+   {
+    "name": "id",
+    "info": "a tag azonosítója"
+   },
+   {
+    "name": "nev",
+    "info": "név"
+   },
+   {
+    "name": "szulev",
+    "info": "születési év"
+   },
+   {
+    "name": "varos",
+    "info": "település"
+   }
+  ],
+  "tura": [
+   {
+    "name": "id",
+    "info": "a túra azonosítója"
+   },
+   {
+    "name": "nev",
+    "info": "a túra neve"
+   },
+   {
+    "name": "datum",
+    "info": "dátum, pl. 2026-04-12"
+   },
+   {
+    "name": "hossz",
+    "info": "km"
+   },
+   {
+    "name": "vezeto_id",
+    "info": "a túrát vezető tag azonosítója"
+   }
+  ],
+  "reszvetel": [
+   {
+    "name": "tura_id",
+    "info": "melyik túrán"
+   },
+   {
+    "name": "tag_id",
+    "info": "melyik tag indult"
+   },
+   {
+    "name": "ido",
+    "info": "a teljesítés ideje percben; üres (NULL), ha feladta"
+   }
+  ]
+ },
+ "tasks": [
+  {
+   "n": 1,
+   "step": "Allekérdezés",
+   "title": "Az átlagnál hosszabb túrák",
+   "src": "Kapcsolódó óra: <b>Allekérdezések</b> (az átlaghoz hasonlítás).",
+   "html": "Készíts lekérdezést, amely megadja azoknak a túráknak a nevét és hosszát, amelyek hosszabbak az összes túra átlagos hosszánál! A lista hossz szerint csökkenő sorrendben jelenjen meg!",
+   "cols": [
+    "túra neve",
+    "hossz"
+   ],
+   "tip": "<code>(SELECT AVG(hossz) FROM tura)</code> egyetlen számot ad: ezzel hasonlíthatsz a WHERE-ben. Ne írd be kézzel az átlagot!",
+   "ref": "SELECT nev, hossz FROM tura WHERE hossz > (SELECT AVG(hossz) FROM tura) ORDER BY hossz DESC;",
+   "wrong": [
+    [
+     "SELECT nev, hossz FROM tura WHERE hossz > 60 ORDER BY hossz DESC;",
+     "Ne írd be kézzel az átlagot: számold ki egy allekérdezéssel, így más adatokkal is jó lesz."
+    ],
+    [
+     "SELECT nev, hossz FROM tura WHERE hossz >= (SELECT AVG(hossz) FROM tura) ORDER BY hossz;",
+     "Csökkenő sorrend kell: ORDER BY … DESC."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 2,
+   "step": "NOT IN",
+   "title": "Akik még nem indultak",
+   "src": "Kapcsolódó óra: <b>Allekérdezések</b> (IN és NOT IN).",
+   "html": "Készíts lekérdezést, amely megadja azoknak a tagoknak a nevét, akik még egyetlen túrán sem indultak el!",
+   "cols": [
+    "név"
+   ],
+   "tip": "Aki elindult egy túrán, annak az azonosítója szerepel a reszvetel tábla <code>tag_id</code> oszlopában. A <code>NOT IN (SELECT …)</code> azokat adja, akiké nem.",
+   "ref": "SELECT nev FROM tag WHERE id NOT IN (SELECT tag_id FROM reszvetel);",
+   "wrong": [
+    [
+     "SELECT DISTINCT nev FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id;",
+     "Ez azokat adja, akik elindultak. Akik nem indultak, azoknak az azonosítója NINCS benne a reszvetel táblában: NOT IN (SELECT …)."
+    ],
+    [
+     "SELECT nev FROM tag WHERE id NOT IN (SELECT tag_id FROM reszvetel WHERE ido IS NOT NULL);",
+     "Aki feladta, az is elindult. Az indulók mind szerepelnek a reszvetel táblában, akár üres az idejük, akár nem."
+    ]
+   ],
+   "height": 190
+  },
+  {
+   "n": 3,
+   "step": "HAVING",
+   "title": "Népszerű túrák",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b> (GROUP BY és HAVING) és <b>Táblák összekapcsolása</b>.",
+   "html": "Készíts lekérdezést, amely megadja azoknak a túráknak a nevét és az indulók számát, amelyeken legalább hatan indultak el!",
+   "cols": [
+    "túra neve",
+    "indulók száma"
+   ],
+   "tip": "Kösd össze a tura és a reszvetel táblát, és csoportosíts túránként. A csoportokra vonatkozó feltétel a HAVING-be kerül. Gondold végig, melyik COUNT számolja azt is, aki feladta.",
+   "ref": "SELECT tura.nev, COUNT(*) FROM tura, reszvetel WHERE tura.id = reszvetel.tura_id GROUP BY tura.id, tura.nev HAVING COUNT(*) >= 6;",
+   "wrong": [
+    [
+     "SELECT tura.nev, COUNT(ido) FROM tura, reszvetel WHERE tura.id = reszvetel.tura_id GROUP BY tura.id, tura.nev HAVING COUNT(ido) >= 6;",
+     "A COUNT(ido) kihagyja az üres értékeket, így nem számolja azt, aki feladta. Az indulókhoz COUNT(*) kell."
+    ],
+    [
+     "SELECT tura.nev, COUNT(*) FROM tura, reszvetel WHERE tura.id = reszvetel.tura_id GROUP BY tura.id, tura.nev HAVING COUNT(*) > 6;",
+     "„Legalább 6”: a 6 is beleszámít, tehát >= kell."
+    ]
+   ],
+   "height": 190
+  },
+  {
+   "n": 4,
+   "step": "DISTINCT",
+   "title": "Hány településről?",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b> (COUNT DISTINCT) és <b>Táblák összekapcsolása</b> (három tábla).",
+   "html": "Hány különböző településről érkeztek a Szentendrei-sziget nevű túra indulói? A lekérdezés egyetlen számot adjon!",
+   "cols": [
+    "települések száma"
+   ],
+   "tip": "Három táblát kell összekapcsolni: tag, reszvetel, tura. Egy település csak egyszer számít: <code>COUNT(DISTINCT varos)</code>.",
+   "ref": "SELECT COUNT(DISTINCT varos) FROM tag, reszvetel, tura WHERE tag.id = reszvetel.tag_id AND tura.id = reszvetel.tura_id AND tura.nev = 'Szentendrei-sziget';",
+   "wrong": [
+    [
+     "SELECT COUNT(varos) FROM tag, reszvetel, tura WHERE tag.id = reszvetel.tag_id AND tura.id = reszvetel.tura_id AND tura.nev = 'Szentendrei-sziget';",
+     "Ez a résztvevőket számolja meg, nem a városokat. Ugyanaz a város csak egyszer számít: COUNT(DISTINCT varos)."
+    ],
+    [
+     "SELECT COUNT(DISTINCT varos) FROM tag;",
+     "Csak a Szentendrei-sziget túra résztvevőinek városai kellenek: kösd össze a három táblát."
+    ]
+   ],
+   "height": 190
+  },
+  {
+   "n": 5,
+   "step": "Kifejezés",
+   "title": "A leggyorsabb teljesítés",
+   "src": "Kapcsolódó óra: <b>Záradékok</b> (kiszámolt oszlop, rendezés, LIMIT).",
+   "html": "Melyik teljesítés során volt a legnagyobb az átlagsebesség? Add meg a tag nevét, a túra nevét és az átlagsebességet km/órában, egy tizedesjegyre kerekítve! (Az idő percben van megadva.)",
+   "cols": [
+    "tag neve",
+    "túra neve",
+    "átlagsebesség (km/h)"
+   ],
+   "tip": "Az átlagsebesség km/órában: <code>hossz / (ido / 60)</code>. Akinek üres az ideje, az nem teljesítette. Rendezd a sebesség szerint csökkenően, és vedd az első sort; a <code>ROUND(…, 1)</code> csak a kiíráshoz kell.",
+   "ref": "SELECT tag.nev, tura.nev, ROUND(hossz / (ido / 60.0), 1) FROM tag, tura, reszvetel WHERE tag.id = reszvetel.tag_id AND tura.id = reszvetel.tura_id AND ido IS NOT NULL ORDER BY hossz / ido DESC LIMIT 1;",
+   "wrong": [
+    [
+     "SELECT tag.nev, tura.nev, ROUND(hossz / ido, 1) FROM tag, tura, reszvetel WHERE tag.id = reszvetel.tag_id AND tura.id = reszvetel.tura_id AND ido IS NOT NULL ORDER BY hossz / ido DESC LIMIT 1;",
+     "Az idő percben van, a sebesség km/órában kell: hossz / (ido / 60)."
+    ],
+    [
+     "SELECT tag.nev, tura.nev, ROUND(hossz / (ido / 60.0), 1) FROM tag, tura, reszvetel WHERE tag.id = reszvetel.tag_id AND tura.id = reszvetel.tura_id AND ido IS NOT NULL ORDER BY ido LIMIT 1;",
+     "Nem a legrövidebb idő kell, hanem a legnagyobb sebesség: egy rövid túra gyors ideje még nem gyors tempó."
+    ]
+   ],
+   "height": 220
+  },
+  {
+   "n": 6,
+   "step": "IS NULL",
+   "title": "Akik feladták",
+   "src": "Kapcsolódó óra: <b>Szűrés</b> (NULL) és <b>Csoportosítás</b>.",
+   "html": "Készíts lekérdezést, amely megadja azoknak a tagoknak a nevét, akik legalább egyszer feladtak egy túrát, és azt is, hányszor! A lista a feladások száma szerint csökkenő, azonos számnál név szerint ábécérendben jelenjen meg!",
+   "cols": [
+    "név",
+    "feladások száma"
+   ],
+   "tip": "Feladás: üres az idő, tehát <code>ido IS NULL</code> (az <code>= NULL</code> soha nem igaz). Rendezés két szempont szerint: <code>ORDER BY COUNT(*) DESC, nev</code>.",
+   "ref": "SELECT nev, COUNT(*) FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id AND ido IS NULL GROUP BY tag.id, nev ORDER BY COUNT(*) DESC, nev;",
+   "wrong": [
+    [
+     "SELECT nev, COUNT(*) FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id AND ido = NULL GROUP BY tag.id, nev ORDER BY COUNT(*) DESC, nev;",
+     "Az üres értéket nem lehet = jellel vizsgálni: ido IS NULL kell."
+    ],
+    [
+     "SELECT nev, COUNT(*) FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id GROUP BY tag.id, nev ORDER BY COUNT(*) DESC, nev;",
+     "Ez minden indulást megszámol. Csak azokat kell, ahol az idő üres (ido IS NULL)."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1,
+    0
+   ]
+  },
+  {
+   "n": 7,
+   "step": "Holtverseny",
+   "title": "A leghosszabb túra legjobbja",
+   "src": "Kapcsolódó óra: <b>Allekérdezések</b> (egymásba ágyazva).",
+   "html": "Ki teljesítette a leghosszabb túrát a legrövidebb idő alatt? Add meg a nevét és az idejét! Ha többen is ugyanannyi idő alatt teljesítették, mindegyikük jelenjen meg!",
+   "cols": [
+    "név",
+    "idő (perc)"
+   ],
+   "tip": "Lépésenként: a leghosszabb túra azonosítója egy allekérdezés (<code>MAX(hossz)</code>), a legjobb idő ezen a túrán egy másik (<code>MIN(ido)</code>). Végül azokat kérd le, akiknek ezen a túrán ennyi az idejük. A LIMIT 1 holtversenynél csak egyet ad!",
+   "ref": "SELECT nev, ido FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id AND tura_id = (SELECT id FROM tura WHERE hossz = (SELECT MAX(hossz) FROM tura)) AND ido = (SELECT MIN(ido) FROM reszvetel WHERE tura_id = (SELECT id FROM tura WHERE hossz = (SELECT MAX(hossz) FROM tura)));",
+   "wrong": [
+    [
+     "SELECT nev, ido FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id AND tura_id = (SELECT id FROM tura WHERE hossz = (SELECT MAX(hossz) FROM tura)) AND ido IS NOT NULL ORDER BY ido LIMIT 1;",
+     "Holtverseny is lehet: ha ketten ugyanannyi idő alatt teljesítették, mindkettőjüket ki kell írni. A LIMIT 1 helyett hasonlíts a legkisebb időhöz (MIN) egy allekérdezéssel."
+    ],
+    [
+     "SELECT nev, ido FROM tag, reszvetel WHERE tag.id = reszvetel.tag_id AND ido = (SELECT MIN(ido) FROM reszvetel);",
+     "Ez az összes túra legjobb ideje. Csak a leghosszabb túra teljesítései közül kell a leggyorsabb."
+    ]
+   ],
+   "height": 260
+  },
+  {
+   "n": 8,
+   "step": "MONTH()",
+   "title": "Havi teljesítések",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b>; a dátumfüggvények az érettségin is így működnek.",
+   "html": "Készíts lekérdezést, amely hónaponként megadja a teljesítések számát és a teljesítők által összesen megtett kilométereket! A hónapot a túra dátumából a <code>MONTH()</code> függvénnyel kaphatod meg. A lista hónap szerint növekvő sorrendben jelenjen meg!",
+   "cols": [
+    "hónap",
+    "teljesítések száma",
+    "összes km"
+   ],
+   "tip": "Kösd össze a tura és a reszvetel táblát, csak a teljesítéseket vedd (<code>ido IS NOT NULL</code>), és csoportosíts <code>MONTH(datum)</code> szerint.",
+   "ref": "SELECT MONTH(datum), COUNT(*), SUM(hossz) FROM tura, reszvetel WHERE tura.id = reszvetel.tura_id AND ido IS NOT NULL GROUP BY MONTH(datum) ORDER BY MONTH(datum);",
+   "wrong": [
+    [
+     "SELECT MONTH(datum), COUNT(*), SUM(hossz) FROM tura, reszvetel WHERE tura.id = reszvetel.tura_id GROUP BY MONTH(datum) ORDER BY MONTH(datum);",
+     "Csak a teljesítések számítanak: aki feladta (üres idő), az nem."
+    ],
+    [
+     "SELECT MONTH(datum), COUNT(*), SUM(hossz) FROM tura GROUP BY MONTH(datum) ORDER BY MONTH(datum);",
+     "Ez a túrák számát és hosszát adja. A teljesítések kellenek: kösd össze a túrákat a reszvetel táblával."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    0
+   ]
+  },
+  {
+   "n": 9,
+   "step": "Életkor",
+   "title": "Átlagéletkor túránként",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b> és <b>Táblák összekapcsolása</b> (három tábla).",
+   "html": "Túránként mennyi volt az indulók átlagos életkora a túra évében? Az életkor a túra évének és a születési évnek a különbsége. Add meg a túra nevét és az átlagos életkort egy tizedesjegyre kerekítve, átlagos életkor szerint csökkenő sorrendben!",
+   "cols": [
+    "túra neve",
+    "átlagos életkor"
+   ],
+   "tip": "Az életkor egy indulásnál: <code>YEAR(datum) - szulev</code>. Ennek az átlaga kell túránként; minden induló számít, az is, aki feladta.",
+   "ref": "SELECT tura.nev, ROUND(AVG(YEAR(datum) - szulev), 1) FROM tura, reszvetel, tag WHERE tura.id = reszvetel.tura_id AND tag.id = reszvetel.tag_id GROUP BY tura.id, tura.nev ORDER BY AVG(YEAR(datum) - szulev) DESC;",
+   "wrong": [
+    [
+     "SELECT tura.nev, ROUND(AVG(2026 - szulev), 1) FROM tura, reszvetel, tag WHERE tura.id = reszvetel.tura_id AND tag.id = reszvetel.tag_id GROUP BY tura.id, tura.nev ORDER BY AVG(2026 - szulev) DESC;",
+     "Az életkor a túra évében számít: YEAR(datum) - szulev. Ne írj be konkrét évszámot."
+    ],
+    [
+     "SELECT tura.nev, ROUND(AVG(YEAR(datum) - szulev), 1) FROM tura, reszvetel, tag WHERE tura.id = reszvetel.tura_id AND tag.id = reszvetel.tag_id AND ido IS NOT NULL GROUP BY tura.id, tura.nev ORDER BY AVG(YEAR(datum) - szulev) DESC;",
+     "Minden induló számít, az is, aki feladta."
+    ]
+   ],
+   "height": 220,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 10,
+   "step": "Kapcsolt allekérdezés",
+   "title": "A vezető nem indult",
+   "src": "Kapcsolódó óra: <b>Allekérdezések</b>; itt az allekérdezés a külső lekérdezés túrájára hivatkozik.",
+   "html": "Melyik túrán nem indult el a túra vezetője? Add meg a túra nevét és a vezető nevét!",
+   "cols": [
+    "túra neve",
+    "vezető neve"
+   ],
+   "tip": "A vezető neve a tag táblában van (<code>tag.id = tura.vezeto_id</code>). Az allekérdezés hivatkozhat a külső lekérdezés táblájára: <code>NOT IN (SELECT tag_id FROM reszvetel WHERE tura_id = tura.id)</code>.",
+   "ref": "SELECT tura.nev, tag.nev FROM tura, tag WHERE tag.id = tura.vezeto_id AND tura.vezeto_id NOT IN (SELECT tag_id FROM reszvetel WHERE tura_id = tura.id);",
+   "wrong": [
+    [
+     "SELECT tura.nev, tag.nev FROM tura, tag WHERE tag.id = tura.vezeto_id AND tura.vezeto_id NOT IN (SELECT tag_id FROM reszvetel);",
+     "Ez azokat a vezetőket keresi, akik egyetlen túrán sem indultak. Csak az adott túra indulói közt kell keresni: az allekérdezésben szűrj a külső túra azonosítójára (WHERE tura_id = tura.id)."
+    ],
+    [
+     "SELECT tura.nev, tag.nev FROM tura, tag WHERE tag.id = tura.vezeto_id AND tura.vezeto_id NOT IN (SELECT tag_id FROM reszvetel WHERE tura_id = tura.id AND ido IS NOT NULL);",
+     "Aki feladta, az is elindult. Csak azok a túrák kellenek, amelyeken a vezető egyáltalán nem szerepel az indulók között."
+    ]
+   ],
+   "height": 220
+  }
+ ]
+};
+SQLAB_START(CONF);
+})();
+</script>
+<script src="../../nav.js?v=9d4431ff" defer></script>
+</body>
+</html>
