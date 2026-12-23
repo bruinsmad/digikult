@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Python – témazáró gyakorló, 25 kis feladat mintamegoldással</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../pylab.css">
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#python">Programozás – Python</a> › <a href="../../index.html#python-temazaro">Témazáró</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="10" y="16" width="76" height="60" rx="6" fill="#1b2421" stroke="#8a5532" stroke-width="4"/>
+<rect x="10" y="16" width="76" height="11" rx="5" fill="#8a5532"/><circle cx="19" cy="21.5" r="2.3" fill="#ef7d6f"/><circle cx="26" cy="21.5" r="2.3" fill="#f2d264"/><circle cx="33" cy="21.5" r="2.3" fill="#7fdc8a"/>
+<path d="M20 64h10M20 56h20M20 48h30M20 40h40" stroke="#7da7de" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M64 56l5 5 10-12" fill="none" stroke="#7fdc8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <div><div class="kicker">Témazáró gyakorló · Python</div><h1>25 kis feladat mintamegoldással</h1></div>
+  <div class="meta"><span class="pystat" id="pyStat"><i></i><span id="pyStatTxt">A Python betöltése…</span></span><span>Kész <b id="solvedCount">0 / 25</b></span><button type="button" class="mbtn" data-download-all>temazaro.py letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden kód és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Huszonöt rövid feladat a Python-összefoglaló (osszefoglalo.ipynb) sorrendjében: kiírás és változók, bekérés, elágazások, ciklusok, listák, a programozási tételek, mátrixok, függvények, fájlkezelés és osztályok. Minden feladat egy kicsit nehezebb az előzőnél, a későbbiek az előző témákat is használják. A fájlkezelési feladatok a jegyzetben szereplő <code>autok.txt</code> fájllal dolgoznak.</p>
+  <p>A témazárón nem lesznek kéznél „kész” függvények, ezért itt is <b>logikával</b> dolgozz: ciklussal, elágazással, számlálóval. A tételeket (összegzés, megszámolás, eldöntés, kiválogatás, maximum, keresés) magad valósítsd meg: a <code>sum()</code>, <code>max()</code>, <code>min()</code>, <code>sorted()</code>, <code>count()</code>, <code>index()</code> és a keresésre használt <code>in</code> helyett. Az ellenőrzés ezt is figyeli.</p>
+  <p><b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): lefut a programod, az <code>input()</code> a <i>Bemenet</i> mező sorait kapja. <b>Ellenőrzés</b>: az oldal más bemenetekkel és más adatokkal is lefuttatja, és megmondja, jó-e. Minden feladatnál van egy <b>mintamegoldás</b> is; először próbáld meg nélküle, utána hasonlítsd össze a tiédet vele.</p>
+  <p><a id="autokDl" download="autok.txt" href="#">autok.txt letöltése</a> (ha otthon, a saját gépeden is ki szeretnéd próbálni a fájlkezelési feladatokat)</p>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 25</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>temazaro.py</b> fájlt (benne van mind a 25 programod), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>temazaro.py letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Programozás – Python. A Python a böngésződben fut (Pyodide); a kódodat az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="../../vendor/codemirror-python.js"></script>
+<script src="../pylab.js"></script>
+<script>
+(() => {
+"use strict";
+const DATA = {
+ "starters": {
+  "1": "a = 17\nb = 5\n\n# Írd ki a két szám összegét, különbségét és szorzatát!\n",
+  "2": "x = \"12\"\ny = 3\n\n",
+  "3": "# Kérd be a nevet és a születési évet!\n",
+  "4": "szam = int(input(\"Szám: \"))\n\n",
+  "5": "kor = int(input(\"Életkor: \"))\n\n",
+  "6": "a = int(input(\"Első szám: \"))\nb = int(input(\"Második szám: \"))\nc = int(input(\"Harmadik szám: \"))\n\n",
+  "7": "n = int(input(\"Honnan számoljak vissza? \"))\n\n",
+  "8": "# Kérj be számokat, amíg 0-t nem kapsz!\n",
+  "9": "szam = int(input(\"Melyik szám szorzótábláját írjam ki? \"))\n\n",
+  "10": "n = int(input(\"Hány sor legyen? \"))\n\n",
+  "11": "lista = [\"kenyér\", \"tej\", \"alma\"]\n\n",
+  "12": "kiadasok = [1200, 3500, 800, 2600, 1900, 4000, 700]\n\n",
+  "13": "jegyek = [5, 3, 4, 5, 2, 5, 1, 4, 5, 3]\n\n",
+  "14": "pontok = [34, 41, 0, 28, 45]\n\n",
+  "15": "magassagok = [172, 165, 180, 158, 191, 168, 175]\n\n",
+  "16": "homersekletek = [12, 15, 11, 19, 17, 19, 14]\n\n",
+  "17": "szamok = [45, 12, 103, 87, 250, 64, 99, 18]\n\n",
+  "18": "# 1: foglalt, 0: szabad\nterem = [\n    [0, 1, 1, 0],\n    [1, 1, 1, 1],\n    [0, 0, 1, 0]\n]\n\n",
+  "19": "# sor: versenyző, oszlop: forduló\npontok = [\n    [12, 18, 9],\n    [20, 7, 15],\n    [11, 20, 19]\n]\n\n",
+  "20": "def atlag(lista):\n    pass  # ide jön a megoldás\n\n\ndef van_benne(lista, ertek):\n    pass  # ide jön a megoldás\n\n\nprint(atlag([2, 4, 9]))          # 5.0\nprint(van_benne([1, 2, 3], 2))   # True\nprint(van_benne([1, 2, 3], 5))   # False\n",
+  "21": "def paros_szamok(lista):\n    pass  # ide jön a megoldás\n\n\ndef elso_negativ(lista):\n    pass  # ide jön a megoldás\n\n\nprint(paros_szamok([1, 2, 3, 4, 6]))   # [2, 4, 6]\nprint(elso_negativ([3, -1, -5]))       # -1\nprint(elso_negativ([1, 2]))            # None\n",
+  "22": "# Olvasd be az autok.txt fájlt az adatok listába!\n",
+  "23": "f = open(\"autok.txt\", \"r\")\nsorok = []\nfor x in f:\n    sorok.append(x.rstrip(\"\\n\"))\nf.close()\n\nadatok = []\nfor sor in sorok:\n    bontott_sor = sor.split(\" \")\n    adat = []\n    adat.append(int(bontott_sor[0]))\n    adat.append(bontott_sor[1])\n    adat.append(bontott_sor[2])\n    adat.append(int(bontott_sor[3]))\n    adat.append(int(bontott_sor[4]))\n    adat.append(int(bontott_sor[5]))\n    adatok.append(adat)\n\n# A beolvasás kész. Keresd meg a legnagyobb km-óra állást!\n",
+  "24": "class Suti:\n    pass  # ide jön az osztály\n\n\n",
+  "25": "class Esemeny:\n    pass  # ide jön az osztály\n\n\n"
+ },
+ "solutions": {
+  "1": "a = 17\nb = 5\n\nprint(a, \"+\", b, \"=\", a + b)\nprint(a, \"-\", b, \"=\", a - b)\nprint(a, \"*\", b, \"=\", a * b)\n",
+  "2": "x = \"12\"\ny = 3\n\nprint(type(x))\nprint(type(y))\nprint(int(x) + y)      # számként: 15\nprint(x + str(y))      # szövegként: 123\n",
+  "3": "nev = input(\"Mi a neved? \")\nev = int(input(\"Melyik évben születtél? \"))\n\nkor = 2027 - ev\nprint(\"Szia \" + nev + \"! 2027-ben\", kor, \"éves leszel.\")\n",
+  "4": "szam = int(input(\"Szám: \"))\n\nif szam % 2 == 0:\n    print(\"A szám páros.\")\nelse:\n    print(\"A szám páratlan.\")\n",
+  "5": "kor = int(input(\"Életkor: \"))\n\nif kor < 6:\n    ar = 0\nelif kor < 18:\n    ar = 800\nelif kor < 65:\n    ar = 1500\nelse:\n    ar = 600\n\nprint(\"Jegyár:\", ar, \"Ft\")\n",
+  "6": "a = int(input(\"Első szám: \"))\nb = int(input(\"Második szám: \"))\nc = int(input(\"Harmadik szám: \"))\n\n# az első szám az eddigi legnagyobb, aztán összehasonlítjuk a többivel\nlegnagyobb = a\nif b > legnagyobb:\n    legnagyobb = b\nif c > legnagyobb:\n    legnagyobb = c\n\nprint(\"A legnagyobb:\", legnagyobb)\n",
+  "7": "n = int(input(\"Honnan számoljak vissza? \"))\n\nwhile n >= 1:\n    print(n)\n    n -= 1\nprint(\"Start!\")\n",
+  "8": "osszeg = 0\ndarab = 0\n\nszam = int(input(\"Szám (0 = vége): \"))\nwhile szam != 0:\n    osszeg += szam\n    darab += 1\n    szam = int(input(\"Szám (0 = vége): \"))\n\nprint(\"Összeg:\", osszeg)\nprint(\"Darab:\", darab)\n",
+  "9": "szam = int(input(\"Melyik szám szorzótábláját írjam ki? \"))\n\nfor i in range(1, 11):\n    print(szam, \"x\", i, \"=\", szam * i)\n",
+  "10": "n = int(input(\"Hány sor legyen? \"))\n\nfor i in range(1, n + 1):          # sorok: 1-től n-ig\n    for j in range(1, i + 1):      # az i. sorban 1-től i-ig\n        print(j, end=\" \")\n    print()                        # sor vége\n",
+  "11": "lista = [\"kenyér\", \"tej\", \"alma\"]\n\nlista.append(\"sajt\")\nlista[1] = \"kakaó\"\nlista.remove(\"alma\")\n\nprint(lista)\nprint(lista[0])\nprint(lista[len(lista) - 1])\n",
+  "12": "kiadasok = [1200, 3500, 800, 2600, 1900, 4000, 700]\n\nosszeg = 0\ndarab = 0\nfor kiadas in kiadasok:\n    osszeg += kiadas\n    darab += 1\n\nprint(\"Összesen:\", osszeg, \"Ft\")\nprint(\"Átlag:\", osszeg / darab, \"Ft\")\n",
+  "13": "jegyek = [5, 3, 4, 5, 2, 5, 1, 4, 5, 3]\n\notos = 0\nelegtelen = 0\nfor jegy in jegyek:\n    if jegy == 5:\n        otos += 1\n    if jegy == 1:\n        elegtelen += 1\n\nprint(\"Ötös:\", otos)\nprint(\"Elégtelen:\", elegtelen)\n",
+  "14": "pontok = [34, 41, 0, 28, 45]\n\ntalalt = False\nfor pont in pontok:\n    if pont == 0:\n        talalt = True\n        break          # megvan, nem kell tovább keresni\n\nif talalt:\n    print(\"Van hiányzó dolgozat.\")\nelse:\n    print(\"Mindenki megírta.\")\n",
+  "15": "magassagok = [172, 165, 180, 158, 191, 168, 175]\n\n# először az átlag (összegzés)\nosszeg = 0\ndarab = 0\nfor m in magassagok:\n    osszeg += m\n    darab += 1\natlag = osszeg / darab\n\n# aztán a kiválogatás\nmagasak = []\nfor m in magassagok:\n    if m > atlag:\n        magasak.append(m)\n\nprint(magasak)\n",
+  "16": "homersekletek = [12, 15, 11, 19, 17, 19, 14]\n\nmaximum = homersekletek[0]\nhely = 0\nfor i in range(len(homersekletek)):\n    if homersekletek[i] > maximum:     # >, mert az első ilyen nap kell\n        maximum = homersekletek[i]\n        hely = i\n\nprint(f\"Legmelegebb: {maximum} fok, a(z) {hely + 1}. napon.\")\n",
+  "17": "szamok = [45, 12, 103, 87, 250, 64, 99, 18]\n\n# első 100-nál nagyobb: az első találatnál kilépünk\nelso = None\nfor szam in szamok:\n    if szam > 100:\n        elso = szam\n        break\n\n# utolsó páros: végigmegyünk, és mindig felülírjuk\nutolso = None\nfor szam in szamok:\n    if szam % 2 == 0:\n        utolso = szam\n\nif elso is not None:\n    print(\"Első 100 feletti:\", elso)\nelse:\n    print(\"Első 100 feletti: nincs ilyen\")\nif utolso is not None:\n    print(\"Utolsó páros:\", utolso)\nelse:\n    print(\"Utolsó páros: nincs ilyen\")\n",
+  "18": "# 1: foglalt, 0: szabad\nterem = [\n    [0, 1, 1, 0],\n    [1, 1, 1, 1],\n    [0, 0, 1, 0]\n]\n\nterem[2][0] = 1          # 3. sor (index 2), 1. szék (index 0)\n\nsorszam = 1\nfor sor in terem:\n    foglalt = 0\n    for szek in sor:\n        if szek == 1:\n            foglalt += 1\n    print(f\"{sorszam}. sor: {foglalt} foglalt\")\n    sorszam += 1\n",
+  "19": "# sor: versenyző, oszlop: forduló\npontok = [\n    [12, 18, 9],\n    [20, 7, 15],\n    [11, 20, 19]\n]\n\nmaximum = pontok[0][0]\nsor_hely = 0\noszlop_hely = 0\nfor i in range(len(pontok)):\n    for j in range(len(pontok[i])):\n        if pontok[i][j] > maximum:\n            maximum = pontok[i][j]\n            sor_hely = i\n            oszlop_hely = j\n\nprint(f\"Legtöbb pont: {maximum}, {sor_hely + 1}. versenyző, {oszlop_hely + 1}. forduló\")\n",
+  "20": "def atlag(lista):\n    osszeg = 0\n    darab = 0\n    for x in lista:\n        osszeg += x\n        darab += 1\n    return osszeg / darab\n\n\ndef van_benne(lista, ertek):\n    for x in lista:\n        if x == ertek:\n            return True       # a return azonnal befejezi a függvényt\n    return False\n\n\nprint(atlag([2, 4, 9]))          # 5.0\nprint(van_benne([1, 2, 3], 2))   # True\nprint(van_benne([1, 2, 3], 5))   # False\n",
+  "21": "def paros_szamok(lista):\n    parosak = []\n    for x in lista:\n        if x % 2 == 0:\n            parosak.append(x)\n    return parosak\n\n\ndef elso_negativ(lista):\n    for x in lista:\n        if x < 0:\n            return x\n    return None\n\n\nprint(paros_szamok([1, 2, 3, 4, 6]))   # [2, 4, 6]\nprint(elso_negativ([3, -1, -5]))       # -1\nprint(elso_negativ([1, 2]))            # None\n",
+  "22": "f = open(\"autok.txt\", \"r\")\nsorok = []\nfor x in f:\n    sorok.append(x.rstrip(\"\\n\"))\nf.close()\n\nadatok = []\nfor sor in sorok:\n    bontott_sor = sor.split(\" \")\n    adat = []\n    adat.append(int(bontott_sor[0]))\n    adat.append(bontott_sor[1])\n    adat.append(bontott_sor[2])\n    adat.append(int(bontott_sor[3]))\n    adat.append(int(bontott_sor[4]))\n    adat.append(int(bontott_sor[5]))\n    adatok.append(adat)\n\ndarab = 0\nsofor_586 = 0\nfor adat in adatok:\n    darab += 1\n    if adat[3] == 586:\n        sofor_586 += 1\n\nprint(\"Sorok száma:\", darab)\nprint(\"Az 586-os sofőr bejegyzései:\", sofor_586)\n",
+  "23": "f = open(\"autok.txt\", \"r\")\nsorok = []\nfor x in f:\n    sorok.append(x.rstrip(\"\\n\"))\nf.close()\n\nadatok = []\nfor sor in sorok:\n    bontott_sor = sor.split(\" \")\n    adat = []\n    adat.append(int(bontott_sor[0]))\n    adat.append(bontott_sor[1])\n    adat.append(bontott_sor[2])\n    adat.append(int(bontott_sor[3]))\n    adat.append(int(bontott_sor[4]))\n    adat.append(int(bontott_sor[5]))\n    adatok.append(adat)\n\nlegnagyobb = adatok[0][4]\nrendszam = adatok[0][2]\nfor adat in adatok:\n    if adat[4] > legnagyobb:\n        legnagyobb = adat[4]\n        rendszam = adat[2]\n\nprint(f\"Legnagyobb km: {legnagyobb} ({rendszam})\")\n",
+  "24": "class Suti:\n    def __init__(self, nev, ar, csokiszoras):\n        self.nev = nev\n        self.ar = ar\n        self.csokiszoras = csokiszoras\n\n\nsutik = []\nsutik.append(Suti(\"Muffin\", 450, True))\nsutik.append(Suti(\"Fánk\", 300, False))\nsutik.append(Suti(\"Krémes\", 650, True))\nsutik.append(Suti(\"Linzer\", 350, False))\n\n# kiválogatás: a csokiszórásosak neve\nfor suti in sutik:\n    if suti.csokiszoras:\n        print(suti.nev)\n\n# maximum kiválasztás: a legdrágább süti\nlegdragabb = sutik[0]\nfor suti in sutik:\n    if suti.ar > legdragabb.ar:\n        legdragabb = suti\nprint(\"A legdrágább:\", legdragabb.nev)\n",
+  "25": "class Esemeny:\n    def __init__(self, sor):\n        adatok = sor.split(\" \")\n        self.nap = int(adatok[0])\n        self.ido = adatok[1]\n        self.rendszam = adatok[2]\n        self.sofor = int(adatok[3])\n        self.km = int(adatok[4])\n        self.kibe = int(adatok[5])\n\n\nesemenyek = []\nf = open(\"autok.txt\", \"r\")\nfor x in f:\n    esemenyek.append(Esemeny(x.rstrip(\"\\n\")))\nf.close()\n\n# megszámolás\nkihajtas = 0\nfor e in esemenyek:\n    if e.kibe == 0:\n        kihajtas += 1\nprint(\"Kihajtások száma:\", kihajtas)\n\n# utolsó elem keresése\nutolso = None\nfor e in esemenyek:\n    if e.rendszam == \"CEG306\":\n        utolso = e\nif utolso is not None:\n    print(\"A CEG306 utolsó bejegyzése:\", utolso.ido)\nelse:\n    print(\"A CEG306 nem szerepel a fájlban.\")\n"
+ },
+ "autok": "1 08:45 CEG306 501 23989 0\n1 09:04 CEG304 583 8477 0\n1 11:37 CEG302 500 25385 0\n1 12:02 CEG308 586 26496 0\n1 12:23 CEG307 514 26508 0\n1 14:42 CEG309 518 12734 0\n1 15:39 CEG303 573 4289 0\n1 16:09 CEG308 586 26738 1\n1 16:41 CEG306 501 24287 1\n1 17:03 CEG306 523 24287 0\n1 17:34 CEG308 552 26738 0\n1 19:34 CEG302 500 25945 1\n1 21:58 CEG309 518 13123 1\n1 22:55 CEG303 573 4844 1\n",
+ "autok2": "2 07:10 CEG301 586 1000 0\n2 08:00 CEG305 512 5400 0\n2 09:30 CEG301 586 1090 1\n2 10:15 CEG306 586 30200 0\n2 12:40 CEG305 512 5530 1\n2 13:05 CEG302 540 8800 0\n2 18:20 CEG306 586 30410 1\n2 19:00 CEG302 540 8950 1\n",
+ "parsed": {
+  "autok": [
+   [
+    1,
+    "08:45",
+    "CEG306",
+    501,
+    23989,
+    0
+   ],
+   [
+    1,
+    "09:04",
+    "CEG304",
+    583,
+    8477,
+    0
+   ],
+   [
+    1,
+    "11:37",
+    "CEG302",
+    500,
+    25385,
+    0
+   ],
+   [
+    1,
+    "12:02",
+    "CEG308",
+    586,
+    26496,
+    0
+   ],
+   [
+    1,
+    "12:23",
+    "CEG307",
+    514,
+    26508,
+    0
+   ],
+   [
+    1,
+    "14:42",
+    "CEG309",
+    518,
+    12734,
+    0
+   ],
+   [
+    1,
+    "15:39",
+    "CEG303",
+    573,
+    4289,
+    0
+   ],
+   [
+    1,
+    "16:09",
+    "CEG308",
+    586,
+    26738,
+    1
+   ],
+   [
+    1,
+    "16:41",
+    "CEG306",
+    501,
+    24287,
+    1
+   ],
+   [
+    1,
+    "17:03",
+    "CEG306",
+    523,
+    24287,
+    0
+   ],
+   [
+    1,
+    "17:34",
+    "CEG308",
+    552,
+    26738,
+    0
+   ],
+   [
+    1,
+    "19:34",
+    "CEG302",
+    500,
+    25945,
+    1
+   ],
+   [
+    1,
+    "21:58",
+    "CEG309",
+    518,
+    13123,
+    1
+   ],
+   [
+    1,
+    "22:55",
+    "CEG303",
+    573,
+    4844,
+    1
+   ]
+  ]
+ }
+};
+const { norm, has, num, lines, lineWith, need, first, pv, pe, same, replaceAssign } = PYLAB_UTIL;
+const out = (R, i = 0) => R[i].out;
+const clean = s => s.replace(/[,;]/g, " ").replace(/\s+/g, " ").trim();
+const exact = (R, i, s) => lines(out(R, i)).some(l => clean(l) === norm(s));
+/* these lines, one after the other, somewhere in the output */
+const seq = (R, i, arr) => { const L = lines(out(R, i)).map(clean), A = arr.map(x => norm(String(x))); return L.some((_, k) => A.every((a, j) => L[k + j] === a)); };
+const pre = s => `<pre>${s.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`;
+/* the code without comments and string contents, to look for shortcuts */
+const bare = R => R[0].code.replace(/#.*$/gm, "").replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, '""');
+const SHORT = [
+  [/\bsum\s*\(/, "a sum() függvény", "összegzés"], [/\bmax\s*\(/, "a max() függvény", "maximumkiválasztás"], [/\bmin\s*\(/, "a min() függvény", "minimumkiválasztás"],
+  [/\bsorted\s*\(|\.sort\s*\(/, "a rendezés", "a feladat logikája"], [/\.count\s*\(/, "a count() metódus", "megszámolás"], [/\.index\s*\(/, "az index() metódus", "keresés"],
+  [/\benumerate\s*\(/, "az enumerate()", "range(len(…)) vagy számláló"], [/\[[^\]\n]*\bfor\b/, "a listaértelmezés ([x for x in …])", "ciklus és append()"],
+];
+/* no ready-made shortcuts: the point is the algorithm */
+function logicOnly(R) {
+  const c = bare(R);
+  for (const [re, what, how] of SHORT) if (re.test(c)) return `Ebben a feladatban ${what} nem használható: oldd meg logikával (${how}).`;
+  if (c.split("\n").some(l => /\bin\b/.test(l) && !/^\s*for\b/.test(l)))
+    return "Az in operátort itt csak a for ciklusban használd. Hogy valami benne van-e egy listában, azt ciklussal döntsd el (eldöntés tétele).";
+  return "";
+}
+const ran = R => R[0].error ? "A programod hibával leállt, nézd meg a kimenetet." : "";
+
+const T = [
+/* ======================= 1. Kiírás, változók ======================= */
+{ n: 1, theme: "Kiírás, változók", title: "Számolás változókkal", noInput: true, height: 180,
+  html: "A kezdőkódban két változó van. A változók felhasználásával írd ki a két szám összegét, különbségét és szorzatát, mindegyiket külön sorba, így: <code>17 + 5 = 22</code>, <code>17 - 5 = 12</code>, <code>17 * 5 = 85</code>",
+  tip: `<p>A <code>print()</code> vesszővel elválasztva több értéket is kiírhat, közéjük szóközt tesz. Számítás eredményét is kiírhatja.</p>${pre('nev = "Béla"\nkor = 30\nprint("Név:", nev, "Kor:", kor)\nprint(5 + 3)')}`,
+  runs: [{}, { transform: c => { if (!/^a\s*=.*$/m.test(c) || !/^b\s*=.*$/m.test(c)) return null; return c.replace(/^a\s*=.*$/m, "a = 9").replace(/^b\s*=.*$/m, "b = -4"); }, renamed: "Az a és b változót ne nevezd át." }],
+  check: R => first(ran(R),
+    need(exact(R, 0, "17 + 5 = 22"), "Hiányzik ez a sor: 17 + 5 = 22"), need(exact(R, 0, "17 - 5 = 12"), "Hiányzik ez a sor: 17 - 5 = 12"), need(exact(R, 0, "17 * 5 = 85"), "Hiányzik ez a sor: 17 * 5 = 85"),
+    need(exact(R, 1, "9 + -4 = 5") && exact(R, 1, "9 - -4 = 13") && exact(R, 1, "9 * -4 = -36"), "A sorokat a változókból állítsd össze, ne írd be kézzel a számokat: ha a = 9 és b = -4, akkor 9 + -4 = 5 és így tovább.")) },
+
+{ n: 2, theme: "Típusok", title: "Szöveg és szám", noInput: true, height: 180,
+  html: "Az <code>x</code> változó szöveget, az <code>y</code> egész számot tárol. Írd ki a <code>type()</code> függvénnyel mindkét változó típusát! Ezután a típusátalakító függvények segítségével írd ki <code>x</code> és <code>y</code> összegét <b>számként</b> (15), majd a kettő összefűzését <b>szövegként</b> (123)!",
+  tip: `<p>Az <code>int()</code>, <code>float()</code>, <code>str()</code> nem a változót alakítja át, hanem visszaadja az átalakított értéket. Szám + szám: összeadás; szöveg + szöveg: összefűzés.</p>${pre('a = "5"\nprint(int(a) + 1)    # 6\nprint(a + str(1))    # 51')}`,
+  runs: [{}, { transform: c => { if (!/^x\s*=.*$/m.test(c) || !/^y\s*=.*$/m.test(c)) return null; return c.replace(/^x\s*=.*$/m, 'x = "40"').replace(/^y\s*=.*$/m, "y = 2"); }, renamed: "Az x és y változót ne nevezd át." }],
+  check: R => first(ran(R),
+    need(has(out(R), "<class 'str'>") && has(out(R), "<class 'int'>"), "Írd ki mindkét változó típusát: print(type(x)) és print(type(y))."),
+    need(exact(R, 0, "15"), "Hiányzik a 15: alakítsd számmá a szöveget, int(x) + y."),
+    need(exact(R, 0, "123"), "Hiányzik a 123: alakítsd szöveggé a számot, x + str(y)."),
+    need(exact(R, 1, "42") && exact(R, 1, "402"), "A változókkal számolj, ne írd be kézzel az eredményt: ha x = \"40\" és y = 2, akkor 42 és 402 a helyes.")) },
+
+/* ======================= 2. Input ======================= */
+{ n: 3, theme: "Bekérés", title: "Hány éves leszel?", input: "Anna\n2010", height: 180,
+  html: "Kérd be a felhasználó nevét és születési évét, majd írd ki, hány éves lesz 2027-ben, így: <code>Szia Anna! 2027-ben 17 éves leszel.</code>",
+  tip: `<p>Az <code>input()</code> mindig <b>szöveget</b> ad vissza. Ha számolni akarsz vele, alakítsd számmá: <code>int(input(…))</code>.</p>${pre('nev = input("Mi a neved? ")\nprint("Hello, " + nev + "!")')}`,
+  runs: [{ inputs: ["Anna", "2010"] }, { inputs: ["Bence", "2008"] }],
+  check: R => first(ran(R), need(R[0].inputsUsed, "Kérd be a nevet és a születési évet az input() függvénnyel."),
+    need(lineWith(out(R), "anna", 17), "Anna, 2010 esetén ezt kellene kiírnia: Szia Anna! 2027-ben 17 éves leszel."),
+    need(lineWith(out(R, 1), "bence", 19), "Bence, 2008 esetén 19 év jön ki: a kort számold ki, ne írd be.")) },
+
+/* ======================= 3. Elágazások ======================= */
+{ n: 4, theme: "Elágazás", title: "Páros vagy páratlan?", input: "7", height: 180,
+  html: "Kérj be egy egész számot, és írd ki, hogy páros vagy páratlan! (A <code>%</code> az osztás maradékát adja: ha <code>szam % 2 == 0</code>, a szám páros.)",
+  tip: `<p>Az <code>if</code> feltétele egy igaz vagy hamis érték; az <code>else</code> ág akkor fut le, ha a feltétel hamis. Egyenlőség vizsgálata: <code>==</code>.</p>${pre('if szam % 2 == 0:\n    print("…")\nelse:\n    print("…")')}`,
+  runs: [["8", "páros"], ["7", "páratlan"], ["0", "páros"], ["-3", "páratlan"]].map(([x, w]) => ({ inputs: [x], want: w })),
+  check: R => { if (!R[0].inputsUsed) return "Kérd be a számot az input() függvénnyel.";
+    const v = ["8", "7", "0", "-3"], w = ["páros", "páratlan", "páros", "páratlan"];
+    for (let i = 0; i < 4; i++) { const o = norm(out(R, i)), ok = w[i] === "páros" ? (o.includes("páros") && !o.includes("páratlan")) : o.includes("páratlan");
+      if (!ok) return `${v[i]} esetén ezt kell kiírni: ${w[i]}.`; }
+    return ""; } },
+
+{ n: 5, theme: "Többágú elágazás", title: "Belépőjegy", input: "17", height: 220,
+  html: "Egy múzeumban 6 éves kor alatt ingyenes a belépés, 6–17 éves korig 800 Ft, 18–64 éves korig 1500 Ft, 65 évtől pedig 600 Ft a jegy. Kérd be a látogató életkorát, és írd ki a jegy árát, például: <code>Jegyár: 800 Ft</code> (ingyenes belépésnél: <code>Jegyár: 0 Ft</code>).",
+  tip: `<p>Az <code>elif</code> csak akkor vizsgálódik, ha az előző feltételek mind hamisak voltak, ezért elég a korhatárok felső értékét nézni, sorban.</p>${pre('if kor < 13:\n    print("Gyerek vagy")\nelif kor < 20:\n    print("Tinédzser vagy")\nelse:\n    print("Felnőtt vagy")')}`,
+  runs: [["5", 0], ["6", 800], ["17", 800], ["18", 1500], ["64", 1500], ["65", 600], ["0", 0], ["90", 600]].map(([x, w]) => ({ inputs: [x], want: w })),
+  check: R => { if (!R[0].inputsUsed) return "Kérd be az életkort az input() függvénnyel.";
+    const k = [5, 6, 17, 18, 64, 65, 0, 90], w = [0, 800, 800, 1500, 1500, 600, 0, 600];
+    for (let i = 0; i < k.length; i++) { const l = lineWith(out(R, i), "jegy"); const nums = l ? (l.match(/-?\d+/g) || []).map(Number) : [];
+      if (!l || !nums.includes(w[i]) || nums.some(x => [0, 600, 800, 1500].includes(x) && x !== w[i])) return `${k[i]} éves látogatónak ez a helyes: Jegyár: ${w[i]} Ft. Nézd meg a korhatárokat (< vagy <=?).`; }
+    return ""; } },
+
+{ n: 6, theme: "Összehasonlítás", title: "A legnagyobb a három közül", input: "3\n9\n5", height: 240,
+  html: "Kérj be három egész számot, és írd ki a legnagyobbat, így: <code>A legnagyobb: 9</code>. A <code>max()</code> függvényt ne használd: összehasonlításokkal döntsd el!",
+  tip: `<p>Tegyük fel, hogy az első szám a legnagyobb, és tegyük el egy változóba. Utána a másik kettőt egyenként hasonlítsd össze vele: ha valamelyik nagyobb, az lesz az új legnagyobb. (Ez már a maximumkiválasztás gondolata.)</p>`,
+  runs: [["3", "9", "5"], ["9", "3", "5"], ["3", "5", "9"], ["7", "7", "2"], ["-1", "-5", "-3"], ["4", "4", "4"]].map(x => ({ inputs: x })),
+  check: R => { const s = logicOnly(R); if (s) return s; if (!R[0].inputsUsed) return "Kérd be a három számot az input() függvénnyel.";
+    const w = [9, 9, 9, 7, -1, 4], v = ["3, 9, 5", "9, 3, 5", "3, 5, 9", "7, 7, 2", "-1, -5, -3", "4, 4, 4"];
+    for (let i = 0; i < w.length; i++) if (!lineWith(out(R, i), "legnagyobb", w[i])) return `${v[i]} esetén ez a helyes: A legnagyobb: ${w[i]}`;
+    return ""; } },
+
+/* ======================= 4. While ======================= */
+{ n: 7, theme: "While ciklus", title: "Visszaszámlálás", input: "5", height: 200,
+  html: "Kérj be egy pozitív egész számot, és egy <b>while ciklussal</b> számolj vissza belőle 1-ig, minden számot külön sorba írva! A végén írd ki: <code>Start!</code>",
+  tip: `<p>A while ciklus minden ismétlés előtt megnézi a feltételt. A ciklusmagban változtasd a ciklusváltozót, különben végtelen ciklust kapsz.</p>${pre('index = 1\nwhile index <= 5:\n    print(index)\n    index += 1')}`,
+  runs: [{ inputs: ["5"] }, { inputs: ["1"] }, { inputs: ["3"] }],
+  check: R => first(ran(R), need(/\bwhile\b/.test(bare(R)), "Ehhez a feladathoz while ciklust használj."),
+    need(seq(R, 0, [5, 4, 3, 2, 1, "Start!"]), "5 esetén ezt várom, soronként: 5, 4, 3, 2, 1, Start!"),
+    need(seq(R, 1, [1, "Start!"]) && !exact(R, 1, "0"), "1 esetén csak az 1 és a Start! kell (a 0 már nem)."),
+    need(seq(R, 2, [3, 2, 1, "Start!"]), "3 esetén: 3, 2, 1, Start!")) },
+
+{ n: 8, theme: "While és bekérés", title: "Összeadás 0-ig", input: "5\n10\n8\n0", height: 240,
+  html: "Kérj be egymás után egész számokat, amíg a felhasználó 0-t nem ír be! A végén írd ki a beírt számok összegét és darabszámát (a 0 nélkül), így: <code>Összeg: 23</code> és <code>Darab: 3</code>",
+  tip: `<p>Ez tipikus while-feladat: nem tudjuk előre, hány szám jön. Kérd be az első számot a ciklus előtt, a következőt pedig a ciklusmag végén. Az összeghez és a darabszámhoz kell egy-egy változó, amely 0-ról indul.</p>${pre('szam = int(input())\nwhile szam != 0:\n    # … feldolgozás …\n    szam = int(input())')}`,
+  runs: [{ inputs: ["5", "10", "8", "0"] }, { inputs: ["0"] }, { inputs: ["-2", "7", "0"] }],
+  check: R => first(ran(R), need(/\bwhile\b/.test(bare(R)), "Ehhez a feladathoz while ciklust használj."),
+    need(lineWith(out(R), "összeg", 23) && lineWith(out(R), "darab", 3), "5, 10, 8, 0 esetén: Összeg: 23, Darab: 3"),
+    need(lineWith(out(R, 1), "összeg", 0) && lineWith(out(R, 1), "darab", 0), "Ha rögtön 0 jön: Összeg: 0, Darab: 0"),
+    need(lineWith(out(R, 2), "összeg", 5) && lineWith(out(R, 2), "darab", 2), "-2, 7, 0 esetén: Összeg: 5, Darab: 2")) },
+
+/* ======================= 5. For, range ======================= */
+{ n: 9, theme: "For ciklus, range()", title: "Szorzótábla", input: "7", height: 180,
+  html: "Kérj be egy egész számot, és egy <b>for ciklussal</b> írd ki a szorzótábláját 1-től 10-ig, soronként így: <code>7 x 1 = 7</code>, <code>7 x 2 = 14</code> … <code>7 x 10 = 70</code>",
+  tip: `<p><code>range(mettől, meddig)</code>: a <i>meddig</i> érték már nem kerül bele, ezért 1-től 10-ig: <code>range(1, 11)</code>.</p>${pre('for i in range(1, 6):\n    print(i)')}`,
+  runs: [{ inputs: ["7"] }, { inputs: ["3"] }],
+  check: R => { if (!R[0].inputsUsed) return "Kérd be a számot az input() függvénnyel."; if (!/\bfor\b/.test(bare(R))) return "Ehhez a feladathoz for ciklust használj.";
+    for (const [i, a] of [[0, 7], [1, 3]]) for (let k = 1; k <= 10; k++) if (!exact(R, i, `${a} x ${k} = ${a * k}`)) return `${a} esetén hiányzik ez a sor: ${a} x ${k} = ${a * k}`;
+    if (exact(R, 0, "7 x 11 = 77") || exact(R, 0, "7 x 0 = 0")) return "Csak 1-től 10-ig kell.";
+    return ""; } },
+
+{ n: 10, theme: "Beágyazott ciklus", title: "Számháromszög", input: "4", height: 200,
+  html: "Kérj be egy <code>n</code> számot, és két egymásba ágyazott for ciklussal írd ki a következő háromszöget (n = 4 esetén):<br><code>1</code><br><code>1 2</code><br><code>1 2 3</code><br><code>1 2 3 4</code>",
+  tip: `<p>A külső ciklus a sorokon megy végig, a belső az adott sor számain. Az i. sorban 1-től i-ig vannak a számok. Egy sorba: <code>print(j, end=" ")</code>; a sor végén egy üres <code>print()</code>.</p>${pre('for i in range(1, 4):\n    for j in range(1, 4):\n        print(i, j)')}`,
+  runs: [{ inputs: ["4"] }, { inputs: ["1"] }, { inputs: ["6"] }],
+  check: R => { if (!R[0].inputsUsed) return "Kérd be n-t az input() függvénnyel."; if ((bare(R).match(/\bfor\b/g) || []).length < 2) return "Két egymásba ágyazott for ciklussal oldd meg.";
+    for (const [i, n] of [[0, 4], [1, 1], [2, 6]]) { const rows = Array.from({ length: n }, (_, r) => Array.from({ length: r + 1 }, (_, k) => k + 1).join(" "));
+      if (!seq(R, i, rows)) return `n = ${n} esetén ${n} sor kell, az utolsó: ${rows[n - 1]}`;
+      if (exact(R, i, Array.from({ length: n + 1 }, (_, k) => k + 1).join(" "))) return `n = ${n} esetén csak ${n} sor kell.`; }
+    return ""; } },
+
+/* ======================= 6. Listák ======================= */
+{ n: 11, theme: "Listák", title: "Bevásárlólista", noInput: true, height: 200,
+  html: "Végezd el a <code>lista</code> nevű listán a következőket, ebben a sorrendben: fűzd a végére a <code>\"sajt\"</code> elemet; a második elemet cseréld <code>\"kakaó\"</code>-ra; töröld belőle az <code>\"alma\"</code> elemet! Ezután írd ki a listát, majd külön sorba indexeléssel az első és az utolsó elemét.",
+  tip: `<p>Az első elem indexe 0. Az <code>append</code> a lista végére fűz, a <code>remove</code> a megadott értékű elemet törli, a <code>len()</code> a lista hosszát adja, így az utolsó elem indexe <code>len(lista) - 1</code>.</p>${pre('fruits = ["apple", "banana", "cherry"]\nfruits[1] = "orange"\nfruits.append("grape")\nfruits.remove("apple")')}`,
+  runs: [{ probes: ["lista"] }, { probes: ["lista"], transform: c => replaceAssign(c, "lista", '["víz", "tej", "alma", "só"]'), renamed: "A lista nevű változót ne nevezd át." }],
+  check: R => first(ran(R),
+    need(same(pv(R[0], 0), ["kenyér", "kakaó", "sajt"]), `A lista végül ez legyen: ['kenyér', 'kakaó', 'sajt']. Most ez: ${JSON.stringify(pv(R[0], 0))}`),
+    need(exact(R, 0, "kenyér") && exact(R, 0, "sajt"), "Írd ki külön sorba az első (kenyér) és az utolsó (sajt) elemet."),
+    need(same(pv(R[1], 0), ["víz", "kakaó", "só", "sajt"]) && exact(R, 1, "víz") && exact(R, 1, "sajt"), "Más listával is működjön: a második elemet indexeléssel cseréld (lista[1]), az utolsót a len() segítségével érd el, ne írd be kézzel.")) },
+
+/* ======================= 7. Tételek ======================= */
+{ n: 12, theme: "Összegzés", title: "Heti kiadások", noInput: true, height: 200,
+  html: "A <code>kiadasok</code> lista egy hét napi kiadásait tárolja. Az <b>összegzés tételével</b> (ciklussal, a <code>sum()</code> nélkül) számold ki és írd ki a heti összes kiadást és a napi átlagot: <code>Összesen: 14700 Ft</code>, <code>Átlag: 2100.0 Ft</code>",
+  tip: `<p>Az összeg változója 0-ról indul, és a ciklus minden lépésben hozzáadja az aktuális elemet. Az átlaghoz az elemek számát is megszámolhatod ugyanebben a ciklusban.</p>${pre('osszeg = 0\nfor szam in szamok:\n    osszeg += szam')}`,
+  runs: [{}, { transform: c => replaceAssign(c, "kiadasok", "[100, 200, 300]"), renamed: "A kiadasok listát ne nevezd át." }],
+  check: R => first(logicOnly(R), ran(R), need(/\bfor\b|\bwhile\b/.test(bare(R)), "Ciklussal add össze az elemeket."),
+    need(lineWith(out(R), "összes", 14700), "Az összes kiadás 14700 Ft."), need(lineWith(out(R), "átlag", 2100), "Az átlag 2100 Ft."),
+    need(lineWith(out(R, 1), "összes", 600) && lineWith(out(R, 1), "átlag", 200), "Más listával is működjön: [100, 200, 300] esetén 600 és 200. Ne írd be kézzel az elemek számát.")) },
+
+{ n: 13, theme: "Megszámolás", title: "Ötösök és elégtelenek", noInput: true, height: 220,
+  html: "A <code>jegyek</code> listában egy osztály dolgozatjegyei vannak. A <b>megszámolás tételével</b>, egyetlen ciklussal számold meg, hány ötös és hány elégtelen (1-es) van: <code>Ötös: 4</code>, <code>Elégtelen: 1</code>",
+  tip: `<p>Minden számolt dologhoz kell egy darabszám-változó, amely 0-ról indul; a ciklusban, ha a feltétel teljesül, eggyel nő.</p>${pre('darab = 0\nfor szam in szamok:\n    if szam == keresett_szam:\n        darab += 1')}`,
+  runs: [{}, { transform: c => replaceAssign(c, "jegyek", "[1, 1, 5, 2, 1]"), renamed: "A jegyek listát ne nevezd át." }],
+  check: R => first(logicOnly(R), ran(R), need(lineWith(out(R), "ötös", 4) && lineWith(out(R), "elégtelen", 1), "Ezt kell kiírnia: Ötös: 4 és Elégtelen: 1"),
+    need(lineWith(out(R, 1), "ötös", 1) && lineWith(out(R, 1), "elégtelen", 3), "Más listával is működjön: [1, 1, 5, 2, 1] esetén Ötös: 1, Elégtelen: 3.")) },
+
+{ n: 14, theme: "Eldöntés", title: "Van hiányzó dolgozat?", noInput: true, height: 220,
+  html: "A <code>pontok</code> lista a dolgozatok pontszámait tárolja; a 0 azt jelenti, hogy a tanuló nem írta meg. Az <b>eldöntés tételével</b> döntsd el, van-e hiányzó dolgozat! Ha van: <code>Van hiányzó dolgozat.</code>, ha nincs: <code>Mindenki megírta.</code>",
+  tip: `<p>Egy logikai változó jelzi, megtaláltuk-e: <code>False</code>-ról indul, és ha megvan, <code>True</code> lesz. A <code>break</code> kilép a ciklusból, ha már nincs mit keresni.</p>${pre('talalt = False\nfor szam in szamok:\n    if szam == keresett_szam:\n        talalt = True\n        break')}`,
+  runs: [{}, { transform: c => replaceAssign(c, "pontok", "[12, 30, 5]"), renamed: "A pontok listát ne nevezd át." }, { transform: c => replaceAssign(c, "pontok", "[0]") }],
+  check: R => first(logicOnly(R), ran(R), need(has(out(R), "van hiányzó") && !has(out(R), "mindenki"), "Ebben a listában van 0 pont: Van hiányzó dolgozat."),
+    need(has(out(R, 1), "mindenki") && !has(out(R, 1), "van hiányzó"), "[12, 30, 5] esetén nincs 0: Mindenki megírta. (Az eredményt csak a ciklus után írd ki.)"),
+    need(has(out(R, 2), "van hiányzó"), "[0] esetén is van hiányzó dolgozat.")) },
+
+{ n: 15, theme: "Kiválogatás", title: "Az átlagnál magasabbak", noInput: true, height: 240,
+  html: "A <code>magassagok</code> lista tanulók magasságát tárolja centiméterben. Válogasd ki egy <code>magasak</code> nevű új listába az átlagnál magasabb tanulók magasságát, és írd ki az új listát! Az átlagot is ciklussal számold ki.",
+  tip: `<p>Két lépés: előbb összegzéssel az átlag, aztán egy újabb ciklussal a kiválogatás: az új lista üresen indul, és <code>append</code>-del kerülnek bele a megfelelő elemek.</p>${pre('paros_szamok = []\nfor szam in szamok:\n    if szam % 2 == 0:\n        paros_szamok.append(szam)')}`,
+  runs: [{ probes: ["magasak"] }, { probes: ["magasak"], transform: c => replaceAssign(c, "magassagok", "[150, 160, 170]"), renamed: "A magassagok listát ne nevezd át." }],
+  check: R => first(logicOnly(R), ran(R), need(pe(R[0], 0) === "" && pv(R[0], 0) !== undefined, "Nincs magasak nevű lista. Ebbe válogasd ki az elemeket."),
+    need(same(pv(R[0], 0), [180, 191, 175]), `A magasak lista ez legyen: [180, 191, 175]. Most ez: ${JSON.stringify(pv(R[0], 0))}`),
+    need(same(pv(R[1], 0), [170]), "Más listával is működjön: [150, 160, 170] esetén az átlag 160, így csak a [170] kell. Az átlagot számold ki, ne írd be.")) },
+
+{ n: 16, theme: "Maximumkiválasztás", title: "A legmelegebb nap", noInput: true, height: 220,
+  html: "A <code>homersekletek</code> lista egy hét napjainak legmagasabb hőmérsékletét tárolja. Keresd meg a legmagasabb értéket, és azt, hogy hányadik napon mérték <b>először</b>, így: <code>Legmelegebb: 19 fok, a(z) 4. napon.</code> A <code>max()</code> és az <code>index()</code> nem használható.",
+  tip: `<p>A maximum kezdőértéke a lista első eleme. A hely miatt a ciklus az indexeken menjen végig: <code>for i in range(len(lista))</code>. Ha a <code>&gt;</code> helyett <code>&gt;=</code> állna, az utolsó ilyen napot kapnád, nem az elsőt.</p>${pre('maximum = szamok[0]\nfor szam in szamok:\n    if szam > maximum:\n        maximum = szam')}`,
+  runs: [{}, { transform: c => replaceAssign(c, "homersekletek", "[3, 1, 3]"), renamed: "A homersekletek listát ne nevezd át." }, { transform: c => replaceAssign(c, "homersekletek", "[-5, -2, -9]") }],
+  check: R => { const s = logicOnly(R) || ran(R); if (s) return s;
+    const ok = (i, m, d) => { const l = lineWith(out(R, i), "legmelegebb"); return l && num(l, m) && new RegExp(`\\b${d}\\.\\s*nap`).test(l); };
+    return first(need(ok(0, 19, 4), "Ezt kell kiírnia: Legmelegebb: 19 fok, a(z) 4. napon. (A 19 a 4. és a 6. napon is előfordul: az első kell.)"),
+      need(ok(1, 3, 1), "[3, 1, 3] esetén: Legmelegebb: 3 fok, a(z) 1. napon."), need(ok(2, -2, 2), "[-5, -2, -9] esetén: Legmelegebb: -2 fok, a(z) 2. napon. (Ne 0-ról indítsd a maximumot!)")); } },
+
+{ n: 17, theme: "Első és utolsó keresése", title: "Keresés elölről és hátulról", noInput: true, height: 280,
+  html: "Keresd meg a <code>szamok</code> listában az első 100-nál nagyobb számot és az utolsó páros számot! Kiírás: <code>Első 100 feletti: 103</code>, <code>Utolsó páros: 18</code>. Ha valamelyik nincs, a szám helyett ezt írd: <code>nincs ilyen</code>",
+  tip: `<p>Az első találatnál a <code>break</code> kilép a ciklusból. Az utolsó találathoz végigmegyünk a listán, és minden találatnál felülírjuk a változót. A kezdőérték <code>None</code>: ha a ciklus után is az, nem volt találat.</p>${pre('talalt_szam = None\nfor szam in szamok:\n    if szam % 2 == 0:\n        talalt_szam = szam\n        break\nif talalt_szam is not None:\n    print(…)')}`,
+  runs: [{}, { transform: c => replaceAssign(c, "szamok", "[7, 9, 11]"), renamed: "A szamok listát ne nevezd át." }, { transform: c => replaceAssign(c, "szamok", "[200, 3, 150, 5]") }],
+  check: R => first(logicOnly(R), ran(R),
+    need(lineWith(out(R), "első", 103) && lineWith(out(R), "utolsó", 18), "Ezt kell kiírnia: Első 100 feletti: 103 és Utolsó páros: 18"),
+    need(lineWith(out(R, 1), "első", "nincs") && lineWith(out(R, 1), "utolsó", "nincs"), "[7, 9, 11] esetén egyik sincs: Első 100 feletti: nincs ilyen, Utolsó páros: nincs ilyen"),
+    need(lineWith(out(R, 2), "első", 200) && lineWith(out(R, 2), "utolsó", 150), "[200, 3, 150, 5] esetén: Első 100 feletti: 200, Utolsó páros: 150")) },
+
+/* ======================= 8. Mátrixok ======================= */
+{ n: 18, theme: "Mátrix", title: "Mozijegyek", noInput: true, height: 300,
+  html: "A <code>terem</code> 2D lista egy kis mozi székeit tárolja (1: foglalt, 0: szabad). Foglald le a 3. sor 1. székét (írd át 1-re), majd írd ki soronként, hány foglalt szék van az adott sorban: <code>1. sor: 2 foglalt</code>, <code>2. sor: 4 foglalt</code>, <code>3. sor: 2 foglalt</code>",
+  tip: `<p>Egy elem: <code>terem[sor_index][oszlop_index]</code>, mindkettő 0-tól. A bejáráshoz két egymásba ágyazott ciklus kell; a darabszámot minden sor elején nullázd!</p>${pre('for sor in matrix:\n    for elem in sor:\n        print(elem, end=" ")\n    print()')}`,
+  runs: [{ probes: ["terem"] }, { probes: ["terem"], transform: c => replaceAssign(c, "terem", "[[0, 0], [1, 0], [0, 1]]"), renamed: "A terem listát ne nevezd át." }],
+  check: R => first(logicOnly(R), ran(R),
+    need(same(pv(R[0], 0), [[0, 1, 1, 0], [1, 1, 1, 1], [1, 0, 1, 0]]), "A 3. sor 1. széke legyen foglalt: terem[2][0] = 1"),
+    need(lineWith(out(R), "1. sor", 2) && lineWith(out(R), "2. sor", 4) && lineWith(out(R), "3. sor", 2), "Ezt kell kiírnia: 1. sor: 2 foglalt, 2. sor: 4 foglalt, 3. sor: 2 foglalt"),
+    need(lineWith(out(R, 1), "1. sor", 0) && lineWith(out(R, 1), "2. sor", 1) && lineWith(out(R, 1), "3. sor", 2), "Más teremmel is működjön: [[0, 0], [1, 0], [0, 1]] esetén 0, 1 és 2 foglalt. Nullázod a darabszámot minden sor elején?")) },
+
+{ n: 19, theme: "Mátrix és maximum", title: "A legtöbb pont helye", noInput: true, height: 280,
+  html: "A <code>pontok</code> 2D lista egy verseny eredményeit tárolja: minden sor egy versenyző, minden oszlop egy forduló. Keresd meg a legtöbb pontot, és hogy hányadik versenyző hányadik fordulóban érte el <b>először</b> (soronként haladva): <code>Legtöbb pont: 20, 2. versenyző, 1. forduló</code>",
+  tip: `<p>A maximum kezdőértéke a bal felső elem. A helyhez a ciklusok az indexeken menjenek: <code>for i in range(len(pontok))</code> és <code>for j in range(len(pontok[i]))</code>. Jegyezd meg az i-t és a j-t is.</p>`,
+  runs: [{}, { transform: c => replaceAssign(c, "pontok", "[[5, 9], [9, 1]]"), renamed: "A pontok listát ne nevezd át." }],
+  check: R => { const s = logicOnly(R) || ran(R); if (s) return s;
+    const ok = (i, m, v, f) => { const l = lineWith(out(R, i), "legtöbb"); return l && num(l, m) && new RegExp(`\\b${v}\\.\\s*versenyz`).test(l) && new RegExp(`\\b${f}\\.\\s*fordul`).test(l); };
+    return first(need(ok(0, 20, 2, 1), "Ezt kell kiírnia: Legtöbb pont: 20, 2. versenyző, 1. forduló (a 20 kétszer is előfordul: az első kell)."),
+      need(ok(1, 9, 1, 2), "[[5, 9], [9, 1]] esetén: Legtöbb pont: 9, 1. versenyző, 2. forduló")); } },
+
+/* ======================= 9. Függvények ======================= */
+{ n: 20, theme: "Függvények", title: "Átlag és eldöntés függvénnyel", noInput: true, height: 300,
+  html: "Írd meg az <code>atlag(lista)</code> függvényt, amely visszaadja a lista elemeinek átlagát (összegzéssel), és a <code>van_benne(lista, ertek)</code> függvényt, amely <code>True</code>-t ad vissza, ha az érték szerepel a listában, különben <code>False</code>-t (eldöntéssel, az <code>in</code> operátor nélkül)! A függvények <b>visszaadják</b> az eredményt (<code>return</code>), nem kiírják.",
+  tip: `<p>A <code>return</code> visszaadja az értéket a hívónak, és azonnal befejezi a függvényt. Ezért a <code>van_benne</code>-ben a ciklusból rögtön <code>return True</code>-val kiléphetsz; ha a ciklus végigfutott, csak a <code>False</code> maradt.</p>${pre('def maxkiv(szamok):\n  maximum = szamok[0]\n  for szam in szamok:\n    if maximum < szam:\n      maximum = szam\n  return maximum')}`,
+  runs: [{ probes: ["atlag([2, 4, 9])", "atlag([10])", "atlag([1, 2])", "van_benne([1, 2, 3], 2)", "van_benne([1, 2, 3], 5)", "van_benne([], 1)", "van_benne([4, 4], 4)"] }],
+  check: R => { const s = logicOnly(R); if (s) return s; const r = R[0];
+    if (/NameError/.test(pe(r, 0))) return "Nincs atlag nevű függvény.";
+    if (/NameError/.test(pe(r, 3))) return "Nincs van_benne nevű függvény.";
+    const want = [5, 10, 1.5, true, false, false, true], call = ["atlag([2, 4, 9])", "atlag([10])", "atlag([1, 2])", "van_benne([1, 2, 3], 2)", "van_benne([1, 2, 3], 5)", "van_benne([], 1)", "van_benne([4, 4], 4)"];
+    for (let i = 0; i < want.length; i++) { const v = pv(r, i);
+      if (v === null && r.probes[i].out && r.probes[i].out.trim()) return `${call[i]}: a függvény kiírja az eredményt, de return-nel vissza kellene adnia.`;
+      if (pe(r, i)) return `${call[i]} hibával leállt: ${pe(r, i)}`;
+      if (!(typeof want[i] === "number" ? typeof v === "number" && Math.abs(v - want[i]) < 1e-9 : v === want[i])) return `${call[i]} eredménye ${v === null ? "None" : JSON.stringify(v)}, pedig ${typeof want[i] === "boolean" ? (want[i] ? "True" : "False") : want[i]} a helyes.`; }
+    return ""; } },
+
+{ n: 21, theme: "Függvények és tételek", title: "Kiválogatás és keresés függvénnyel", noInput: true, height: 300,
+  html: "Írd meg a <code>paros_szamok(lista)</code> függvényt, amely egy <b>új listában</b> visszaadja a lista páros elemeit (kiválogatás), és az <code>elso_negativ(lista)</code> függvényt, amely visszaadja a lista első negatív elemét, vagy <code>None</code>-t, ha nincs ilyen (keresés)!",
+  tip: `<p>A kiválogatásnál az új lista a függvényen belül üresen indul, a végén pedig <code>return</code>-nel adod vissza. A keresésnél az első találatnál rögtön visszatérhetsz; ha a ciklus végigfutott, <code>return None</code>.</p>`,
+  runs: [{ probes: ["paros_szamok([1, 2, 3, 4, 6])", "paros_szamok([1, 3])", "paros_szamok([])", "elso_negativ([3, -1, -5])", "elso_negativ([1, 2])", "elso_negativ([-7])"] }],
+  check: R => { const s = logicOnly(R); if (s) return s; const r = R[0];
+    if (/NameError/.test(pe(r, 0))) return "Nincs paros_szamok nevű függvény.";
+    if (/NameError/.test(pe(r, 3))) return "Nincs elso_negativ nevű függvény.";
+    const want = [[2, 4, 6], [], [], -1, null, -7], call = ["paros_szamok([1, 2, 3, 4, 6])", "paros_szamok([1, 3])", "paros_szamok([])", "elso_negativ([3, -1, -5])", "elso_negativ([1, 2])", "elso_negativ([-7])"];
+    for (let i = 0; i < want.length; i++) { const v = pv(r, i);
+      if (pe(r, i)) return `${call[i]} hibával leállt: ${pe(r, i)}`;
+      if (v === null && want[i] !== null && r.probes[i].out && r.probes[i].out.trim()) return `${call[i]}: a függvény kiírja az eredményt, de return-nel vissza kellene adnia.`;
+      if (!same(v, want[i])) return `${call[i]} eredménye ${v === null ? "None" : JSON.stringify(v)}, pedig ${want[i] === null ? "None" : JSON.stringify(want[i])} a helyes.`; }
+    return ""; } },
+
+/* ======================= 10. Fájlkezelés ======================= */
+{ n: 22, theme: "Fájlkezelés", title: "Az autok.txt beolvasása", noInput: true, height: 380, files: "autok",
+  html: "Olvasd be az <code>autok.txt</code> fájlt a jegyzetben látott módon (<code>open</code>, <code>rstrip</code>, <code>split</code>), és tárold az adatokat az <code>adatok</code> nevű listában: soronként egy lista, a számokat (nap, sofőr, km, ki/be) <code>int</code>-té alakítva! Ezután írd ki, hány sor van a fájlban, és hány bejegyzés tartozik az 586-os sofőrhöz: <code>Sorok száma: 14</code>, <code>Az 586-os sofőr bejegyzései: 2</code>",
+  tip: `<p>Egy sor: <code>nap idő rendszám sofőr km ki/be</code>, például <code>1 08:45 CEG306 501 23989 0</code>. A <code>split(" ")</code> a szóközöknél darabol; a darabok szövegek, ezért a számokat alakítsd át <code>int()</code>-tel. A sofőr azonosítója a sor 4. adata (index 3).</p>${pre('f = open("autok.txt", "r")\nsorok = []\nfor x in f:\n    sorok.append(x.rstrip("\\n"))\nf.close()')}`,
+  runs: [{ probes: ["adatok"] }, { probes: ["adatok"], files: "autok2" }],
+  check: R => first(logicOnly(R), ran(R),
+    need(pv(R[0], 0) !== undefined, "Nincs adatok nevű lista."),
+    need(same(pv(R[0], 0), DATA.parsed.autok), "Az adatok lista elemei így nézzenek ki: [1, '08:45', 'CEG306', 501, 23989, 0] – a számok int-ek, az idő és a rendszám szöveg."),
+    need(lineWith(out(R), "sor", 14), "Ezt kell kiírnia: Sorok száma: 14"), need(lineWith(out(R), "586", 2), "Ezt kell kiírnia: Az 586-os sofőr bejegyzései: 2"),
+    need(lineWith(out(R, 1), "sor", 8) && lineWith(out(R, 1), "586", 4), "Egy másik autok.txt fájllal is működjön (ott 8 sor és 4 bejegyzés van): ne írd be kézzel a számokat.")) },
+
+{ n: 23, theme: "Fájl és maximum", title: "A legnagyobb km-óra állás", noInput: true, height: 420, files: "autok",
+  html: "A kezdőkódban kész az <code>autok.txt</code> beolvasása az <code>adatok</code> listába. Keresd meg a legnagyobb km-óra állást (a sor 5. adata) és azt, hogy melyik autóé (rendszám): <code>Legnagyobb km: 26738 (CEG308)</code>",
+  tip: `<p>Maximumkiválasztás, csak most az <code>adatok</code> lista minden eleme egy lista: a km-óra állás <code>adat[4]</code>, a rendszám <code>adat[2]</code>. A maximum mellett a hozzá tartozó rendszámot is jegyezd meg.</p>`,
+  runs: [{}, { files: "autok2" }],
+  check: R => first(logicOnly(R), ran(R), need(lineWith(out(R), "legnagyobb", 26738, "ceg308"), "Ezt kell kiírnia: Legnagyobb km: 26738 (CEG308)"),
+    need(lineWith(out(R, 1), "legnagyobb", 30410, "ceg306"), "Egy másik fájllal is működjön (ott CEG306, 30410 a helyes): ne írd be kézzel.")) },
+
+/* ======================= 11. Osztályok ======================= */
+{ n: 24, theme: "Osztályok", title: "Cukrászda", noInput: true, height: 380,
+  html: "Készíts egy <code>Suti</code> osztályt, amelynek konstruktora a süti nevét, árát és azt kapja, van-e rajta csokiszórás, és ezeket a <code>nev</code>, <code>ar</code> és <code>csokiszoras</code> adattagban tárolja! Hozd létre ezeket a sütiket, és tedd őket egy <code>sutik</code> listába: Muffin 450 Ft csokiszórással, Fánk 300 Ft szórás nélkül, Krémes 650 Ft csokiszórással, Linzer 350 Ft szórás nélkül. Írd ki a csokiszórásos sütik nevét (kiválogatás), majd a legdrágább sütiét így: <code>A legdrágább: Krémes</code>",
+  tip: `<p>Az <code>__init__</code> az objektum létrehozásakor fut le; a <code>self</code> az éppen létrehozott objektum. Az adattagok: <code>self.nev = nev</code>. Egy objektum adattagja: <code>suti.ar</code>.</p>${pre('class Suti:\n    def __init__(self, nev, csokiszoras):\n        self.nev = nev\n        self.csokiszoras = csokiszoras\n\nsuti1 = Suti("Muffin", True)\nprint(suti1.nev)')}`,
+  runs: [{ probes: ['Suti("Teszt", 120, False).nev', 'Suti("Teszt", 120, False).ar', 'Suti("Teszt", 120, False).csokiszoras', "len(sutik)", "sutik[2].nev"] }],
+  check: R => { const s = logicOnly(R) || ran(R); if (s) return s; const r = R[0];
+    if (/NameError/.test(pe(r, 0))) return "Nincs Suti nevű osztály.";
+    if (pe(r, 0)) return `Nem sikerült Suti objektumot létrehozni: ${pe(r, 0)}. A konstruktor fejléce: def __init__(self, nev, ar, csokiszoras):`;
+    if (pv(r, 0) !== "Teszt" || pv(r, 1) !== 120 || pv(r, 2) !== false) return "Az adattagok neve legyen nev, ar és csokiszoras, és a konstruktor ezeket a paraméterekből töltse ki.";
+    if (pe(r, 3) || pv(r, 3) !== 4 || pv(r, 4) !== "Krémes") return "A sutik listában legyen a négy süti, ebben a sorrendben: Muffin, Fánk, Krémes, Linzer.";
+    const L = lines(out(R));
+    if (!L.includes("muffin") || !L.includes("krémes") || L.includes("fánk") || L.includes("linzer")) return "Külön sorba csak a csokiszórásos sütik nevét írd ki: Muffin és Krémes.";
+    return need(lineWith(out(R), "legdrágább", "krémes"), "Ezt kell kiírnia: A legdrágább: Krémes"); } },
+
+{ n: 25, theme: "Osztályok és fájl", title: "Események objektumokban", noInput: true, height: 440, files: "autok",
+  html: "Készíts egy <code>Esemeny</code> osztályt, amelynek konstruktora az <code>autok.txt</code> egy sorát kapja szövegként, és az adatait a <code>nap</code>, <code>ido</code>, <code>rendszam</code>, <code>sofor</code>, <code>km</code> és <code>kibe</code> adattagban tárolja (a számokat <code>int</code>-ként)! Olvasd be a fájlt egy <code>esemenyek</code> listába (soronként egy objektum), majd írd ki, hány kihajtás volt (<code>kibe == 0</code>), és mikor volt a CEG306-os autó utolsó bejegyzése: <code>Kihajtások száma: 9</code>, <code>A CEG306 utolsó bejegyzése: 17:03</code>",
+  tip: `<p>A beolvasás most a konstruktorba kerül: az <code>__init__</code> kapja a sort, és ő darabolja fel. A fájl minden sorából egy objektum lesz: <code>esemenyek.append(Esemeny(sor))</code>. Utána megszámolás és utolsó elem keresése, objektumokon.</p>`,
+  runs: [{ probes: ['Esemeny("2 07:15 CEG301 510 1000 1").km', 'Esemeny("2 07:15 CEG301 510 1000 1").ido', 'Esemeny("2 07:15 CEG301 510 1000 1").rendszam', 'Esemeny("2 07:15 CEG301 510 1000 1").kibe', 'Esemeny("2 07:15 CEG301 510 1000 1").sofor', 'Esemeny("2 07:15 CEG301 510 1000 1").nap', "len(esemenyek)"] }, { files: "autok2" }],
+  check: R => { const s = logicOnly(R) || ran(R); if (s) return s; const r = R[0];
+    if (/NameError/.test(pe(r, 0))) return "Nincs Esemeny nevű osztály.";
+    if (/AttributeError/.test(pe(r, 0) + pe(r, 1) + pe(r, 2) + pe(r, 3) + pe(r, 4) + pe(r, 5))) return "Hiányzik egy adattag: nap, ido, rendszam, sofor, km és kibe kell.";
+    if (pe(r, 0)) return `Nem sikerült Esemeny objektumot létrehozni: ${pe(r, 0)}. A konstruktor fejléce: def __init__(self, sor):`;
+    if (pv(r, 0) !== 1000 || pv(r, 3) !== 1 || pv(r, 4) !== 510 || pv(r, 5) !== 2) return "A nap, a sofőr, a km és a ki/be legyen int: int(adatok[4]).";
+    if (pv(r, 1) !== "07:15" || pv(r, 2) !== "CEG301") return "Az idő és a rendszám maradjon szöveg (pl. \"07:15\", \"CEG301\").";
+    if (pv(r, 6) !== 14) return "Az esemenyek listában a fájl mind a 14 sorából legyen egy-egy objektum.";
+    return first(need(lineWith(out(R), "kihajt", 9), "Ezt kell kiírnia: Kihajtások száma: 9"), need(lineWith(out(R), "ceg306", "17:03"), "Ezt kell kiírnia: A CEG306 utolsó bejegyzése: 17:03"),
+      need(lineWith(out(R, 1), "kihajt", 4) && lineWith(out(R, 1), "ceg306", "18:20"), "Egy másik fájllal is működjön (ott 4 kihajtás és 18:20 a helyes): ne írd be kézzel.")); } },
+];
+
+/* files: the notebook's autok.txt, and another one for the second run */
+const FILES = { autok: { "autok.txt": DATA.autok }, autok2: { "autok.txt": DATA.autok2 } };
+PYLAB_START({
+  key: "python-temazaro-hu-v1",
+  title: "Python – témazáró gyakorló (25 kis feladat)",
+  file: "temazaro.py",
+  downloads: [{ id: "autokDl", text: DATA.autok }],
+  sections: T.map(t => ({
+    id: "t" + t.n, chap: `${t.n}. feladat · ${t.theme}`, title: t.title, height: t.height, noInput: t.noInput, input: t.input || "",
+    starter: DATA.starters[t.n], solution: DATA.solutions[t.n], files: t.files ? FILES[t.files] : undefined,
+    tasks: [{ n: t.n, step: t.theme, html: t.html }], tip: t.tip,
+    runs: t.runs.map(r => Object.assign({}, r, r.files ? { files: FILES[r.files] } : t.files ? { files: FILES[t.files] } : {})),
+    check: { [t.n]: t.check }
+  }))
+});
+})();
+</script>
+<script src="../../nav.js?v=9d4431ff" defer></script>
+</body>
+</html>

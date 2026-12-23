@@ -69,3 +69,8 @@
 .chips span{font:700 13.5px var(--f-mono);border-radius:4px;padding:3px 8px;background:#eee;color:#666}
 .chips span.ok{background:var(--ok-bg);color:var(--ok)}
 footer.end{max-width:1320px;margin:0 auto;padding:10px 18px 40px;color:var(--chalk-dim);font-size:14px}
+
+/* model solutions */
+.learn.sol .solnote{margin:2px 0 8px}
+.learn.sol .solbox{margin-top:10px;border-radius:6px;overflow:hidden}
+.learn.sol .solbox .cm-editor{height:auto;max-height:none}

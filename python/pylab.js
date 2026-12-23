@@ -225,8 +225,9 @@ self.onmessage = async (e) => {
 
 window.PYLAB_START = (P) => {
 /* ---------------- state ---------------- */
-let state = { solved: [], code: {}, input: {}, name: "", end: false };
+let state = { solved: [], code: {}, input: {}, name: "", end: false, peek: [] };
 try { const s = JSON.parse(localStorage.getItem(P.key)); if (s && Array.isArray(s.solved)) state = Object.assign(state, s); } catch (e) {}
+if (!Array.isArray(state.peek)) state.peek = [];
 const save = () => { try { localStorage.setItem(P.key, JSON.stringify(state)); } catch (e) {} };
 const allTasks = P.sections.flatMap(S => S.tasks);
 const mainTasks = allTasks.filter(t => !t.opt).map(t => t.n);
@@ -295,6 +296,8 @@ function buildSections() {
       ${S.data ? `<pre class="data">${esc(S.data)}</pre>` : ""}
       <ol class="goals">${S.tasks.map(t => `<li id="t${t.n}"><span class="tn">${t.n}. feladat${t.tag ? ` – ${t.tag}` : ""}</span>${t.opt ? `<span class="opt">szorgalmi</span>` : ""}<p>${t.html}</p><p class="fb" hidden></p></li>`).join("")}</ol>
       ${S.tip ? `<div class="learn"><h3>${S.tipTitle || "Emlékeztető"}</h3>${S.tip}</div>` : ""}
+      ${S.solution ? `<div class="learn sol"><h3>Mintamegoldás</h3><p class="solnote">Előbb próbáld meg egyedül, aztán hasonlítsd össze a megoldásodat ezzel.</p>
+        <button type="button" class="btn" data-act="sol">Mutasd a mintamegoldást</button><div class="solbox" hidden></div></div>` : ""}
     </article>
     <div class="card ed-card">
       <div class="ed-head"><h3>A programod</h3><span>${KEYS}</span></div>
@@ -336,12 +339,36 @@ function buildSections() {
     inp.value = state.input[S.id] != null ? state.input[S.id] : (S.input || "");
     inp.addEventListener("input", () => { state.input[S.id] = inp.value; save(); });
     inp.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runSection(S); } });
+    if (S.solution) wireSolution(S, root);
     root.querySelector('[data-act="run"]').addEventListener("click", () => runSection(S));
     root.querySelector('[data-act="check"]').addEventListener("click", () => checkSection(S));
     root.querySelector('[data-act="reset"]').addEventListener("click", () => {
       if (!confirm("Biztosan visszaállítod a kezdőkódot? A mostani kódod elvész.")) return;
       S.ed.value = S.starter; clearTimeout(tmr); delete state.code[S.id]; save(); S.ed.setError(null);
     });
+  });
+}
+/* the model solution: one extra click if the task isn't solved yet, then shown read-only */
+function wireSolution(S, root) {
+  const btn = root.querySelector('[data-act="sol"]'), box = root.querySelector(".solbox"), note = root.querySelector(".solnote");
+  const isSolved = () => S.tasks.every(t => state.solved.includes(t.n));
+  let armed = false, built = false;
+  btn.addEventListener("click", () => {
+    if (!box.hidden) { box.hidden = true; btn.textContent = "Mutasd a mintamegoldást"; return; }
+    if (!isSolved() && !state.peek.includes(S.id) && !armed) {
+      armed = true;
+      note.textContent = "Még nem oldottad meg ezt a feladatot. Ha előbb megpróbálod, többet tanulsz belőle. Ha mégis megnéznéd, kattints még egyszer.";
+      btn.textContent = "Igen, megnézem";
+      return;
+    }
+    if (!isSolved() && !state.peek.includes(S.id)) { state.peek.push(S.id); save(); }
+    if (!built) {
+      built = true;
+      if (window.CMPY) window.CMPY.create({ parent: box, doc: S.solution, readOnly: true, label: S.title + ": mintamegoldás" });
+      else box.innerHTML = `<pre class="data">${esc(S.solution)}</pre>`;
+    }
+    box.hidden = false; btn.textContent = "Mintamegoldás elrejtése";
+    note.textContent = "Ez csak egy lehetséges megoldás: ha a tiéd másképp jó, az is jó.";
   });
 }
 function paintGutter(S, errLine) {
@@ -477,7 +504,7 @@ function paintProgress() {
   $("#endChips").innerHTML = allTasks.map(t => `<span class="${state.solved.includes(t.n) ? "ok" : ""}">${t.n}.${state.solved.includes(t.n) ? " ✓" : ""}</span>`).join("");
 }
 function downloadAll() {
-  const head = `# ${P.title}\n# Név: ${state.name || "(nincs megadva)"}\n# Kész feladatok: ${state.solved.join(", ") || "-"}\n`;
+  const head = `# ${P.title}\n# Név: ${state.name || "(nincs megadva)"}\n# Kész feladatok: ${state.solved.join(", ") || "-"}\n${state.peek.length ? `# Megoldás előtt megnézett mintamegoldások: ${P.sections.filter(S => state.peek.includes(S.id)).map(S => S.tasks.map(t => t.n).join(", ")).join(", ")}\n` : ""}`;
   const body = P.sections.map(S => `\n# ============================== ${S.chap.replace(/<[^>]+>/g, "")}: ${S.title} ==============================\n` + S.ed.value.replace(/\s+$/, "") + "\n").join("");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([head + body], { type: "text/x-python;charset=utf-8" }));

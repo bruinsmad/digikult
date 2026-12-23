@@ -1119,6 +1119,24 @@
                 progress: { chapters: 13, keys: { hu: "python-fakt-hazi1-hu-v1" } }
               }
             ]
+          },
+          {
+            id: "temazaro",
+            title: { hu: "Témazáró: gyakorlás mintamegoldásokkal", en: "Unit test: practice with model solutions" },
+            pages: [
+              {
+                id: "python-temazaro-gyakorlo",
+                kind: "practice",
+                minutes: 120,
+                title: { hu: "Témazáró gyakorló: 25 kis feladat", en: "Test practice: 25 small tasks" },
+                desc: {
+                  hu: "Az összefoglaló (osszefoglalo.ipynb) sorrendjében, egyre nehezedő feladatok: kiírás, bekérés, elágazás, ciklusok, listák, a tételek kézzel megírva, mátrix, függvény, az autok.txt beolvasása és osztályok. Minden feladathoz mintamegoldás tartozik.",
+                  en: "Increasingly harder tasks in the order of the summary notebook, from print to classes, the standard algorithms written by hand. Every task has a model solution (Hungarian only)."
+                },
+                files: { hu: "python/temazaro/gyakorlo-hu.html" },
+                progress: { chapters: 25, keys: { hu: "python-temazaro-hu-v1" } }
+              }
+            ]
           }
         ]
       }

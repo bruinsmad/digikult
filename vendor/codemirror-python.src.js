@@ -4,7 +4,8 @@
    (npm: @codemirror/view state commands language autocomplete search lint lang-python,
     @replit/codemirror-indentation-markers, @lezer/highlight, esbuild)
 
-   CMPY.create({ parent, doc, onChange, onRun, label }) -> { view, value, setError(line, msg), focus() } */
+   CMPY.create({ parent, doc, onChange, onRun, label, readOnly }) -> { view, value, setError(line, msg), focus() }
+   readOnly: true shows code that can be read and copied but not changed (model solutions) */
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor,
          highlightSpecialChars, hoverTooltip, rectangularSelection, crosshairCursor, Decoration } from "@codemirror/view";
 import { EditorState, StateField, StateEffect } from "@codemirror/state";
@@ -211,7 +212,7 @@ const syntaxLint = linter(view => {
   return out.slice(0, 6);
 }, { delay: 900 });
 
-export function create({ parent, doc: text = "", onChange = null, onRun = null, label = "" }) {
+export function create({ parent, doc: text = "", onChange = null, onRun = null, label = "", readOnly = false }) {
   const runKeys = keymap.of([
     { key: "Mod-Enter", run: () => { if (onRun) onRun(); return true; }, preventDefault: true },
     { key: "Shift-Enter", run: () => { if (onRun) onRun(); return true; }, preventDefault: true },
@@ -223,6 +224,7 @@ export function create({ parent, doc: text = "", onChange = null, onRun = null, 
       doc: text,
       extensions: [
         runKeys,
+        readOnly ? [EditorState.readOnly.of(true), EditorView.editable.of(false)] : [],
         lineNumbers(), foldGutter({ openText: "▾", closedText: "▸" }), lintGutter(), highlightActiveLineGutter(),
         highlightSpecialChars(), history(), drawSelection(), dropCursor(), codeFolding(),
         EditorState.allowMultipleSelections.of(true), rectangularSelection(), crosshairCursor(),
