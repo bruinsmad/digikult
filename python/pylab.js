@@ -295,7 +295,7 @@ function buildSections() {
       ${S.lead ? `<p>${S.lead}</p>` : ""}
       ${S.data ? `<pre class="data">${esc(S.data)}</pre>` : ""}
       <ol class="goals">${S.tasks.map(t => `<li id="t${t.n}"><span class="tn">${t.n}. feladat${t.tag ? ` – ${t.tag}` : ""}</span>${t.opt ? `<span class="opt">szorgalmi</span>` : ""}<p>${t.html}</p><p class="fb" hidden></p></li>`).join("")}</ol>
-      ${S.terms && S.terms.length ? `<div class="learn terms"><h3>Fogalmak</h3><dl>${S.terms.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl></div>` : ""}
+      ${S.terms && S.terms.length ? `<div class="learn terms"><h3>Fogalmak <button type="button" class="tall" data-act="termsall">mind kinyitása</button></h3>${S.terms.map(([t, d]) => `<details class="term"><summary>${t}</summary><div class="def">${d}</div></details>`).join("")}</div>` : ""}
       ${S.tip ? `<div class="learn"><h3>${S.tipTitle || "Emlékeztető"}</h3>${S.tip}</div>` : ""}
       ${S.solution ? `<div class="learn sol"><h3>Mintamegoldás</h3><p class="solnote">Előbb próbáld meg egyedül, aztán hasonlítsd össze a megoldásodat ezzel.</p>
         <button type="button" class="btn" data-act="sol">Mutasd a mintamegoldást</button><div class="solbox" hidden></div></div>` : ""}
@@ -351,6 +351,11 @@ function buildSections() {
 }
 /* the model solution: one extra click if the task isn't solved yet, then shown read-only */
 function wireSolution(S, root) {
+  const tall = root.querySelector('[data-act="termsall"]');
+  if (tall) tall.addEventListener("click", () => {
+    const ds = [...root.querySelectorAll(".terms details.term")], open = !ds.every(d => d.open);
+    ds.forEach(d => d.open = open); tall.textContent = open ? "mind becsukása" : "mind kinyitása";
+  });
   const btn = root.querySelector('[data-act="sol"]'), box = root.querySelector(".solbox"), note = root.querySelector(".solnote");
   const isSolved = () => S.tasks.every(t => state.solved.includes(t.n));
   let armed = false, built = false;

@@ -33,7 +33,16 @@
   <p>A témazárón nem lesznek kéznél „kész” függvények, ezért itt is <b>logikával</b> dolgozz: ciklussal, elágazással, számlálóval. A tételeket (összegzés, megszámolás, eldöntés, kiválogatás, maximum, keresés) magad valósítsd meg: a <code>sum()</code>, <code>max()</code>, <code>min()</code>, <code>sorted()</code>, <code>count()</code>, <code>index()</code> és a keresésre használt <code>in</code> helyett. Az ellenőrzés ezt is figyeli.</p>
   <p><b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): lefut a programod, az <code>input()</code> a <i>Bemenet</i> mező sorait kapja. <b>Ellenőrzés</b>: az oldal más bemenetekkel és más adatokkal is lefuttatja, és megmondja, jó-e. Minden feladatnál van egy <b>mintamegoldás</b> is; először próbáld meg nélküle, utána hasonlítsd össze a tiédet vele.</p>
   <p><a id="autokDl" download="autok.txt" href="#">autok.txt letöltése</a> (ha otthon, a saját gépeden is ki szeretnéd próbálni a fájlkezelési feladatokat)</p>
-  <details class="glossary" id="glossary"><summary>Fogalomtár: az összes fogalom egy helyen, témakörönként (ismétléshez)</summary><div id="glossaryBody"></div></details>
+  <details class="glossary" id="glossary"><summary>Fogalomtár: mind a <span id="glTotal">81</span> fogalom egy helyen, ismétléshez</summary>
+    <div class="gl-tools">
+      <input type="search" id="glSearch" placeholder="Keresés, pl. konstruktor, index, return" aria-label="Keresés a fogalmak között">
+      <label><input type="checkbox" id="glAbc"> ábécérendben</label>
+      <label title="A magyarázatok el vannak takarva: előbb mondd el magadban, mit jelent a fogalom, aztán kattints rá"><input type="checkbox" id="glQuiz"> kikérdező mód</label>
+      <button type="button" id="glPrint">Nyomtatás</button>
+    </div>
+    <p class="gl-count" id="glCount"></p>
+    <div id="glossaryBody"></div>
+  </details>
   <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
 </div></section>
 
@@ -290,7 +299,7 @@ const TERMS = {
   ["<code>while</code> ciklus (elöltesztelő ciklus)", "Addig ismétel, amíg a feltétele igaz. Minden kör <b>előtt</b> megnézi a feltételt; ha az már az elején hamis, a ciklusmag egyszer sem fut le."],
   ["ciklusmag", "A ciklus belsejében, beljebb kezdett sorok: ezek ismétlődnek."],
   ["ciklusváltozó", "Az a változó, amelytől a ciklus feltétele függ (itt a számláló). A ciklusmagban változtatni kell, különben a feltétel sosem lesz hamis, és <b>végtelen ciklus</b> lesz belőle."],
-  ["<code>+=</code> és <code>-=</code>", "Rövidítések: <code>i -= 1</code> ugyanaz, mint <code>i = i - 1</code>, az <code>osszeg += x</code> ugyanaz, mint <code>osszeg = osszeg + x</code>."],
+  ["rövidített értékadás (<code>+=</code>, <code>-=</code>)", "Rövidítések: <code>i -= 1</code> ugyanaz, mint <code>i = i - 1</code>, az <code>osszeg += x</code> ugyanaz, mint <code>osszeg = osszeg + x</code>."],
  ],
  8: [
   ["végjelig tartó bekérés", "Amikor nem tudjuk előre, hány adat jön, megállapodunk egy „végjelben” (itt a 0), ami jelzi, hogy vége. Ez tipikusan <code>while</code> ciklus: az első adatot a ciklus előtt kérjük be, a következőt a ciklusmag végén."],
@@ -304,7 +313,7 @@ const TERMS = {
  10: [
   ["beágyazott ciklus", "Egy ciklus egy másik ciklus belsejében. A külső ciklus minden egyes köre alatt a belső ciklus elejétől a végéig lefut. Ha a külső 4-szer, a belső 5-ször fut, a belső ciklusmag összesen 20-szor hajtódik végre."],
   ["külső és belső ciklusváltozó", "A két ciklusnak különböző nevű ciklusváltozó kell (pl. <code>i</code> és <code>j</code>). A belső ciklus határa függhet a külső ciklusváltozótól: <code>range(1, i + 1)</code>."],
-  ["a <code>print</code> <code>end</code> paramétere", "Alapból minden <code>print</code> a végén új sort kezd. A <code>print(x, end=\" \")</code> sortörés helyett szóközt tesz a végére, így a következő kiírás ugyanabba a sorba kerül. Egy üres <code>print()</code> csak egy sortörést ír ki."],
+  ["<code>end</code> paraméter (<code>print</code>)", "Alapból minden <code>print</code> a végén új sort kezd. A <code>print(x, end=\" \")</code> sortörés helyett szóközt tesz a végére, így a következő kiírás ugyanabba a sorba kerül. Egy üres <code>print()</code> csak egy sortörést ír ki."],
  ],
  11: [
   ["lista", "Több érték egy változóban, sorrendben, szögletes zárójelek között, vesszővel elválasztva: <code>[\"kenyér\", \"tej\"]</code>. A lista elemei megváltoztathatók, és a lista hossza is változhat."],
@@ -334,7 +343,7 @@ const TERMS = {
  16: [
   ["maximumkiválasztás tétele", "Megkeresi a sorozat legnagyobb elemét. A maximum kezdőértéke a sorozat <b>első eleme</b> (nem 0, mert ha minden szám negatív, a 0 rossz eredményt adna), és minden nagyobb elemnél felülírjuk."],
   ["bejárás indexekkel", "A <code>for i in range(len(lista))</code> az elemek helyett az indexeken megy végig, így <code>lista[i]</code> az elem, <code>i</code> pedig a helye. Erre akkor van szükség, ha a helyet is meg kell jegyezni."],
-  ["<code>&gt;</code> vagy <code>&gt;=</code>", "Ha több egyforma legnagyobb érték van: <code>&gt;</code>-val az elsőnél áll meg a maximum, <code>&gt;=</code>-vel az utolsóig felülíródik."],
+  ["szigorú vagy megengedő összehasonlítás (<code>&gt;</code> / <code>&gt;=</code>)", "Ha több egyforma legnagyobb érték van: <code>&gt;</code>-val az elsőnél áll meg a maximum, <code>&gt;=</code>-vel az utolsóig felülíródik."],
  ],
  17: [
   ["keresés tétele", "Megkeresi az első (vagy utolsó) olyan elemet, amely megfelel a feltételnek, és megmondja, mi az, vagy hogy nincs ilyen. Az eldöntéstől abban különbözik, hogy nem csak igen/nem a válasz, hanem maga az elem."],
@@ -640,8 +649,40 @@ const T = [
       need(lineWith(out(R, 1), "kihajt", 4) && lineWith(out(R, 1), "ceg306", "18:20"), "Egy másik fájllal is működjön (ott 4 kihajtás és 18:20 a helyes): ne írd be kézzel.")); } },
 ];
 
-/* the glossary: every term once, grouped by theme, with a link to its task */
-document.getElementById("glossaryBody").innerHTML = T.map(t => `<div class="gl-group"><h4>${t.n}. ${t.theme}</h4><dl>${(TERMS[t.n] || []).map(([a, b]) => `<dt>${a}<a href="#t${t.n}">${t.n}. feladat</a></dt><dd>${b}</dd>`).join("")}</dl></div>`).join("");
+/* the glossary: search, topic or A–Z order, self-test mode, print */
+(() => {
+  const plain = h => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
+  const fold = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const ALL = T.flatMap(t => (TERMS[t.n] || []).map(([term, def]) => ({ n: t.n, theme: t.theme, term, def, key: fold(plain(term)), text: fold(plain(term) + " " + plain(def)) })));
+  const body = $id("glossaryBody"), q = $id("glSearch"), abc = $id("glAbc"), quiz = $id("glQuiz"), gl = $id("glossary");
+  $id("glTotal").textContent = ALL.length;
+  function $id(i) { return document.getElementById(i); }
+  /* highlight the search words in the text parts only (never inside tags) */
+  const mark = (h, words) => !words.length ? h : h.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(/[^\s]+|\s+/g, w => {
+    const f = fold(w); return words.some(x => f.includes(x)) ? `<mark>${w}</mark>` : w; }));
+  const entry = (e, words) => `<dt>${mark(e.term, words)}<a href="#t${e.n}">${e.n}. feladat</a></dt><dd><div class="dbody">${mark(e.def, words)}</div></dd>`;
+  function render() {
+    const words = fold(q.value).split(/\s+/).filter(Boolean);
+    const hits = ALL.filter(e => words.every(w => e.text.includes(w)));
+    $id("glCount").textContent = words.length ? `${hits.length} találat` : "";
+    if (!hits.length) { body.innerHTML = `<p class="gl-empty">Nincs ilyen fogalom. Próbáld meg másképp, pl. „ciklus”, „lista”, „objektum”.</p>`; return; }
+    if (abc.checked) {
+      const sorted = hits.slice().sort((a, b) => a.key.replace(/^\W+/, "").localeCompare(b.key.replace(/^\W+/, ""), "hu"));
+      body.innerHTML = `<dl>${sorted.map(e => entry(e, words)).join("")}</dl>`;
+    } else {
+      body.innerHTML = T.filter(t => hits.some(e => e.n === t.n)).map(t => `<div class="gl-group"><h4>${t.n}. ${t.theme}</h4><dl>${hits.filter(e => e.n === t.n).map(e => entry(e, words)).join("")}</dl></div>`).join("");
+    }
+  }
+  q.addEventListener("input", render); abc.addEventListener("change", render);
+  quiz.addEventListener("change", () => { gl.classList.toggle("quiz", quiz.checked); body.querySelectorAll("dd.shown").forEach(d => d.classList.remove("shown")); });
+  body.addEventListener("click", e => { const d = e.target.closest("dd"); if (d && gl.classList.contains("quiz")) d.classList.toggle("shown"); });
+  $id("glPrint").addEventListener("click", () => {
+    const wasQuiz = gl.classList.contains("quiz"); gl.classList.remove("quiz");
+    document.body.classList.add("print-gl"); window.print();
+    document.body.classList.remove("print-gl"); if (wasQuiz) gl.classList.add("quiz");
+  });
+  render();
+})();
 
 /* files: the notebook's autok.txt, and another one for the second run */
 const FILES = { autok: { "autok.txt": DATA.autok }, autok2: { "autok.txt": DATA.autok2 } };
