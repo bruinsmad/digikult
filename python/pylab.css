@@ -74,3 +74,15 @@ footer.end{max-width:1320px;margin:0 auto;padding:10px 18px 40px;color:var(--cha
 .learn.sol .solnote{margin:2px 0 8px}
 .learn.sol .solbox{margin-top:10px;border-radius:6px;overflow:hidden}
 .learn.sol .solbox .cm-editor{height:auto;max-height:none}
+.learn.terms dl{margin:4px 0 0}
+.learn.terms dt{font-weight:700;margin-top:10px}
+.learn.terms dt:first-child{margin-top:2px}
+.learn.terms dd{margin:2px 0 0 0;padding-left:12px;border-left:3px solid rgba(46,125,50,.25)}
+.learn.terms dd pre{margin:6px 0 2px}
+.glossary summary{cursor:pointer;font-weight:700}
+.glossary .gl-group{margin-top:12px}
+.glossary .gl-group h4{margin:0 0 4px;font-size:.95em}
+.glossary dl{margin:0}
+.glossary dt{font-weight:700;margin-top:8px}
+.glossary dt a{font-weight:400;font-size:.85em;margin-left:6px}
+.glossary dd{margin:2px 0 0;padding-left:12px;border-left:3px solid rgba(46,125,50,.25)}

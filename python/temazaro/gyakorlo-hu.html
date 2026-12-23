@@ -33,6 +33,7 @@
   <p>A témazárón nem lesznek kéznél „kész” függvények, ezért itt is <b>logikával</b> dolgozz: ciklussal, elágazással, számlálóval. A tételeket (összegzés, megszámolás, eldöntés, kiválogatás, maximum, keresés) magad valósítsd meg: a <code>sum()</code>, <code>max()</code>, <code>min()</code>, <code>sorted()</code>, <code>count()</code>, <code>index()</code> és a keresésre használt <code>in</code> helyett. Az ellenőrzés ezt is figyeli.</p>
   <p><b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): lefut a programod, az <code>input()</code> a <i>Bemenet</i> mező sorait kapja. <b>Ellenőrzés</b>: az oldal más bemenetekkel és más adatokkal is lefuttatja, és megmondja, jó-e. Minden feladatnál van egy <b>mintamegoldás</b> is; először próbáld meg nélküle, utána hasonlítsd össze a tiédet vele.</p>
   <p><a id="autokDl" download="autok.txt" href="#">autok.txt letöltése</a> (ha otthon, a saját gépeden is ki szeretnéd próbálni a fájlkezelési feladatokat)</p>
+  <details class="glossary" id="glossary"><summary>Fogalomtár: az összes fogalom egy helyen, témakörönként (ismétléshez)</summary><div id="glossaryBody"></div></details>
   <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
 </div></section>
 
@@ -250,6 +251,141 @@ function logicOnly(R) {
   return "";
 }
 const ran = R => R[0].error ? "A programod hibával leállt, nézd meg a kimenetet." : "";
+
+/* key terms per task: [term, explanation]. Each term is explained where it first comes up. */
+const TERMS = {
+ 1: [
+  ["változó", "Egy névvel ellátott „doboz” a memóriában, amiben egy értéket tárolsz. A név alapján később elő tudod venni, és meg is változtathatod."],
+  ["értékadás (<code>=</code>)", `Az egyenlőségjel a programozásban nem azt jelenti, hogy „egyenlő”, hanem azt, hogy „legyen”: a jobb oldalon lévő értéket beteszi a bal oldali változóba. ${pre("a = 17      # az a legyen 17\na = a + 1   # a régi érték + 1: 18")}`],
+  ["<code>print()</code>", "Kiírja a képernyőre, amit a zárójelek közé teszel. Ha vesszővel több dolgot adsz meg, szóközzel elválasztva írja ki őket egy sorba, és minden <code>print</code> új sort kezd."],
+  ["aritmetikai operátorok", `A számolás jelei: <code>+</code> összeadás, <code>-</code> kivonás, <code>*</code> szorzás, <code>/</code> osztás (az eredmény mindig tizedes tört), <code>//</code> egész osztás, <code>%</code> az osztás maradéka, <code>**</code> hatványozás. ${pre("print(17 / 5)    # 3.4\nprint(17 // 5)   # 3\nprint(17 % 5)    # 2")}`],
+ ],
+ 2: [
+  ["adattípus", "Megmondja, milyen fajta érték van egy változóban, és mit lehet vele csinálni. A négy alaptípus: <code>int</code> (egész szám, pl. 12), <code>float</code> (tizedes tört, pl. 3.5), <code>str</code> (szöveg, idézőjelek között, pl. \"12\"), <code>bool</code> (logikai érték: <code>True</code> vagy <code>False</code>)."],
+  ["<code>type()</code>", "Megmondja egy érték típusát. A <code>print(type(12))</code> eredménye <code>&lt;class 'int'&gt;</code>."],
+  ["típusátalakítás", `Egy értékből másik típusú értéket készít: <code>int()</code> egész számot, <code>float()</code> tizedes törtet, <code>str()</code> szöveget. A változó maga nem változik meg, csak az eredményt kapod vissza. ${pre('x = "12"\nprint(int(x) + 3)   # 15\nprint(type(x))      # még mindig str')}`],
+  ["összefűzés", "Két szöveg <code>+</code> jellel összeragasztva: <code>\"12\" + \"3\"</code> eredménye <code>\"123\"</code>. Szöveget és számot nem lehet így összeadni, előbb az egyiket át kell alakítani, különben <code>TypeError</code> hibát kapsz."],
+ ],
+ 3: [
+  ["<code>input()</code>", "Megállítja a programot, és vár, amíg a felhasználó beír valamit és megnyomja az Entert. A zárójelbe írt szöveget kérdésként kiírja. Az eredmény mindig <b>szöveg</b> (<code>str</code>), akkor is, ha számot írtak be."],
+  ["bemenet és kimenet", "A bemenet az, amit a program kap (itt: a felhasználó által beírt adat), a kimenet az, amit a program kiad (itt: amit kiír a képernyőre). Az <code>input()</code> a bemenet, a <code>print()</code> a kimenet."],
+  ["egymásba ágyazott függvényhívás", "A <code>int(input())</code> belülről kifelé fut le: először az <code>input()</code> bekéri a szöveget, aztán az <code>int()</code> számmá alakítja."],
+ ],
+ 4: [
+  ["elágazás (<code>if</code> / <code>else</code>)", "A program egy feltételtől függően mást csinál. Ha a feltétel igaz, az <code>if</code> alatti rész fut le, ha hamis, az <code>else</code> alatti. Mindig csak az egyik ág fut le."],
+  ["feltétel", "Egy kérdés, amire a válasz igaz (<code>True</code>) vagy hamis (<code>False</code>), például <code>szam % 2 == 0</code>: „a szám kettővel osztva 0 maradékot ad?”"],
+  ["összehasonlító operátorok", "<code>==</code> egyenlő, <code>!=</code> nem egyenlő, <code>&lt;</code> kisebb, <code>&gt;</code> nagyobb, <code>&lt;=</code> kisebb vagy egyenlő, <code>&gt;=</code> nagyobb vagy egyenlő. Vigyázz: az egy darab <code>=</code> értékadás, az összehasonlítás <code>==</code>."],
+  ["behúzás", "A Pythonban a sor eleji szóközök (általában 4) jelzik, mi tartozik az <code>if</code>, az <code>else</code>, a ciklus vagy a függvény belsejébe. A kettőspont (<code>:</code>) után következő sorokat mindig beljebb kell kezdeni."],
+ ],
+ 5: [
+  ["többágú elágazás (<code>elif</code>)", `Az „else if” rövidítése: ha az előző feltétel hamis volt, megvizsgál egy újabbat. A feltételeket <b>sorban</b> nézi, és az <b>első</b> igaz ág fut le, a többit már meg sem vizsgálja. Ezért ha az első feltétel <code>kor &lt; 6</code> volt, a másodiknál már tudod, hogy a kor legalább 6. ${pre('if kor < 6:\n    ...\nelif kor < 18:  # itt már kor >= 6\n    ...\nelse:           # minden más eset\n    ...')}`],
+  ["határeset", "Az az érték, ahol a válasz megváltozik (itt 6, 18 és 65). Mindig nézd meg, hogy a határ melyik oldalra tartozik: <code>&lt;</code> vagy <code>&lt;=</code> kell-e."],
+ ],
+ 6: [
+  ["segédváltozó", "Egy változó, amit nem a feladat kér, hanem te veszel fel, hogy a számolás közben megjegyezz valamit, itt például az eddig talált legnagyobb számot."],
+  ["egymás utáni <code>if</code>-ek", "Az <code>elif</code>-fel ellentétben a külön <code>if</code>-ek mindegyike lefut és megvizsgálódik. Itt ez kell: mindkét másik számot össze kell hasonlítani az eddigi legnagyobbal."],
+ ],
+ 7: [
+  ["ciklus", "Olyan programrész, amely egy utasítássort többször egymás után végrehajt. Két fajtája van a Pythonban: a <code>while</code> és a <code>for</code>."],
+  ["<code>while</code> ciklus (elöltesztelő ciklus)", "Addig ismétel, amíg a feltétele igaz. Minden kör <b>előtt</b> megnézi a feltételt; ha az már az elején hamis, a ciklusmag egyszer sem fut le."],
+  ["ciklusmag", "A ciklus belsejében, beljebb kezdett sorok: ezek ismétlődnek."],
+  ["ciklusváltozó", "Az a változó, amelytől a ciklus feltétele függ (itt a számláló). A ciklusmagban változtatni kell, különben a feltétel sosem lesz hamis, és <b>végtelen ciklus</b> lesz belőle."],
+  ["<code>+=</code> és <code>-=</code>", "Rövidítések: <code>i -= 1</code> ugyanaz, mint <code>i = i - 1</code>, az <code>osszeg += x</code> ugyanaz, mint <code>osszeg = osszeg + x</code>."],
+ ],
+ 8: [
+  ["végjelig tartó bekérés", "Amikor nem tudjuk előre, hány adat jön, megállapodunk egy „végjelben” (itt a 0), ami jelzi, hogy vége. Ez tipikusan <code>while</code> ciklus: az első adatot a ciklus előtt kérjük be, a következőt a ciklusmag végén."],
+  ["számláló", "Egy 0-ról induló változó, amely minden alkalommal eggyel nő, amikor valami történik (itt: amikor jött egy szám). A végén azt mutatja, hányszor történt meg."],
+  ["gyűjtőváltozó", "Egy 0-ról induló változó, amelyhez minden körben hozzáadunk valamit (itt: a beírt számot). A végén az összeget tartalmazza."],
+ ],
+ 9: [
+  ["<code>for</code> ciklus (számlálós ciklus)", "Végigmegy egy sorozat elemein, és minden elemre egyszer lefuttatja a ciklusmagot. A ciklusváltozó (pl. <code>i</code>) minden körben a következő elemet kapja. Akkor használd, ha előre tudod, hányszor kell ismételni."],
+  ["<code>range()</code>", `Egy számsorozatot ad. <code>range(5)</code>: 0, 1, 2, 3, 4. <code>range(1, 11)</code>: 1-től 10-ig. <code>range(10, 0, -2)</code>: 10, 8, 6, 4, 2 (a harmadik szám a lépésköz). A második szám, a „meddig”, <b>soha nem kerül bele</b> a sorozatba. ${pre("for i in range(1, 4):\n    print(i)      # 1, 2, 3")}`],
+ ],
+ 10: [
+  ["beágyazott ciklus", "Egy ciklus egy másik ciklus belsejében. A külső ciklus minden egyes köre alatt a belső ciklus elejétől a végéig lefut. Ha a külső 4-szer, a belső 5-ször fut, a belső ciklusmag összesen 20-szor hajtódik végre."],
+  ["külső és belső ciklusváltozó", "A két ciklusnak különböző nevű ciklusváltozó kell (pl. <code>i</code> és <code>j</code>). A belső ciklus határa függhet a külső ciklusváltozótól: <code>range(1, i + 1)</code>."],
+  ["a <code>print</code> <code>end</code> paramétere", "Alapból minden <code>print</code> a végén új sort kezd. A <code>print(x, end=\" \")</code> sortörés helyett szóközt tesz a végére, így a következő kiírás ugyanabba a sorba kerül. Egy üres <code>print()</code> csak egy sortörést ír ki."],
+ ],
+ 11: [
+  ["lista", "Több érték egy változóban, sorrendben, szögletes zárójelek között, vesszővel elválasztva: <code>[\"kenyér\", \"tej\"]</code>. A lista elemei megváltoztathatók, és a lista hossza is változhat."],
+  ["index", "Az elem sorszáma a listában. <b>0-tól kezdődik</b>: az első elem <code>lista[0]</code>, a második <code>lista[1]</code>. Az utolsó elem indexe <code>len(lista) - 1</code>. Ha nem létező indexet kérsz, <code>IndexError</code> hibát kapsz."],
+  ["<code>len()</code>", "Megadja egy lista (vagy szöveg) hosszát, vagyis az elemek számát."],
+  ["metódus", "Olyan függvény, amely egy adott értékhez (objektumhoz) tartozik, és ponttal hívjuk meg rajta: <code>lista.append(\"sajt\")</code>. A <code>len(lista)</code> sima függvény, a <code>lista.append()</code> metódus."],
+  ["<code>append()</code> és <code>remove()</code>", "Az <code>append(x)</code> a lista végére fűzi az <code>x</code> elemet. A <code>remove(x)</code> törli az első olyan elemet, amelynek az értéke <code>x</code> (nem az indexe!)."],
+ ],
+ 12: [
+  ["programozási tétel", "Gyakran előforduló feladattípus kipróbált, „receptszerű” megoldása. Hat alapvető tételt tanulunk: összegzés, megszámolás, eldöntés, kiválogatás, maximumkiválasztás, keresés. Az érettségin és a témazárón ezeket kell felismerni és megírni."],
+  ["összegzés tétele", "Egy sorozat elemeinek összeadása: a gyűjtőváltozó 0-ról indul, és a ciklus minden elemet hozzáad."],
+  ["átlag", "Az összeg osztva az elemek számával. A <code>/</code> osztás eredménye mindig <code>float</code>, ezért lesz 2100.0, és nem 2100."],
+ ],
+ 13: [
+  ["megszámolás tétele", "Megszámolja, hány elem felel meg egy feltételnek. A számláló 0-ról indul, és a ciklusban egy <code>if</code> dönti el, hogy az adott elemnél nő-e eggyel."],
+  ["több számláló egy ciklusban", "Egy ciklussal több dolgot is megszámolhatsz: minden dologhoz külön számláló kell, és mindegyikhez külön <code>if</code>."],
+ ],
+ 14: [
+  ["eldöntés tétele", "Arra a kérdésre válaszol, hogy <b>van-e</b> a sorozatban a feltételnek megfelelő elem. A válasz igen vagy nem, nem egy szám."],
+  ["logikai változó (jelző)", "Egy <code>True</code> vagy <code>False</code> értéket tároló változó. Itt <code>False</code>-ról indul („még nem találtam”), és <code>True</code> lesz, ha találtunk. Az eredményt csak a ciklus <b>után</b> szabad kiírni, mert csak akkor tudjuk biztosan, hogy nincs ilyen elem."],
+  ["<code>break</code>", "Azonnal kilép a ciklusból, a ciklus utáni első sorral folytatódik a program. Eldöntésnél és keresésnél azért használjuk, mert ha már találtunk, felesleges tovább nézni."],
+ ],
+ 15: [
+  ["kiválogatás tétele", "A feltételnek megfelelő elemeket egy új listába gyűjti. Az új lista üresen indul (<code>[]</code>), és a ciklusban az <code>append()</code> teszi bele a megfelelő elemeket. Az eredeti lista nem változik."],
+  ["két lépésben megoldott feladat", "Itt először tudni kell az átlagot, és csak utána lehet válogatni, ezért két ciklus kell egymás után: az első az összegzés, a második a kiválogatás."],
+ ],
+ 16: [
+  ["maximumkiválasztás tétele", "Megkeresi a sorozat legnagyobb elemét. A maximum kezdőértéke a sorozat <b>első eleme</b> (nem 0, mert ha minden szám negatív, a 0 rossz eredményt adna), és minden nagyobb elemnél felülírjuk."],
+  ["bejárás indexekkel", "A <code>for i in range(len(lista))</code> az elemek helyett az indexeken megy végig, így <code>lista[i]</code> az elem, <code>i</code> pedig a helye. Erre akkor van szükség, ha a helyet is meg kell jegyezni."],
+  ["<code>&gt;</code> vagy <code>&gt;=</code>", "Ha több egyforma legnagyobb érték van: <code>&gt;</code>-val az elsőnél áll meg a maximum, <code>&gt;=</code>-vel az utolsóig felülíródik."],
+ ],
+ 17: [
+  ["keresés tétele", "Megkeresi az első (vagy utolsó) olyan elemet, amely megfelel a feltételnek, és megmondja, mi az, vagy hogy nincs ilyen. Az eldöntéstől abban különbözik, hogy nem csak igen/nem a válasz, hanem maga az elem."],
+  ["<code>None</code>", "A „semmi”, „nincs érték” jelölése a Pythonban. Kezdőértéknek használjuk: ha a keresés után is <code>None</code> a változó, nem volt találat. Vizsgálata: <code>if talalt is None:</code> vagy <code>if talalt is not None:</code>."],
+  ["első és utolsó találat", "Az első találatnál <code>break</code>-kel kilépünk. Az utolsónál végigmegyünk az egész listán, és minden találatnál felülírjuk a változót, így a végén a legutolsó marad benne."],
+ ],
+ 18: [
+  ["mátrix (kétdimenziós lista)", `Lista, amelynek az elemei is listák: mint egy táblázat, sorokkal és oszlopokkal. ${pre("m = [[1, 2, 3],\n     [4, 5, 6]]\nprint(m[1][2])  # 2. sor, 3. oszlop: 6")}`],
+  ["sor- és oszlopindex", "Az <code>m[i][j]</code> először a sort választja ki (<code>m[i]</code> maga is egy lista), aztán abból a sorból a <code>j</code>-edik elemet. Mindkét index 0-tól kezdődik."],
+  ["mátrix bejárása", "Két egymásba ágyazott ciklussal: a külső a sorokon, a belső az adott sor elemein megy végig. Ha soronként kell számolni, a számlálót a külső ciklus elején kell nullázni."],
+ ],
+ 19: [
+  ["bejárás indexekkel mátrixban", "<code>for i in range(len(m))</code> a sorindexeken, <code>for j in range(len(m[i]))</code> az adott sor oszlopindexein megy végig. A <code>len(m)</code> a sorok száma, a <code>len(m[i])</code> az <code>i</code>-edik sor hossza."],
+  ["hely megjegyzése", "A maximum mellett annak sor- és oszlopindexét is egy-egy változóba tesszük, és mindhármat együtt írjuk felül. Kiíráskor adj hozzá 1-et, mert az emberek 1-től számolnak."],
+ ],
+ 20: [
+  ["függvény", "Egy elnevezett programrész, amit egyszer megírsz, aztán annyiszor hívsz meg, ahányszor akarsz. A <code>def</code> kulcsszóval kezdődik."],
+  ["paraméter és argumentum", `A paraméter a függvény fejlécében lévő név (<code>def atlag(lista):</code>), az argumentum az a konkrét érték, amit híváskor adsz neki (<code>atlag([2, 4, 9])</code>). A függvényen belül a paraméter úgy viselkedik, mint egy változó, amelybe az argumentum került.`],
+  ["<code>return</code> (visszatérési érték)", `Visszaadja az eredményt a hívónak, és azonnal befejezi a függvényt. A hívás helyén ez az érték lesz, eltárolhatod vagy kiírhatod. ${pre("def dupla(x):\n    return x * 2\n\ny = dupla(5)    # y = 10")}`],
+  ["<code>print</code> vagy <code>return</code>?", "A <code>print</code> csak kiírja az eredményt a képernyőre, a program többi része nem tud vele tovább dolgozni. A <code>return</code> visszaadja, így a hívó felhasználhatja. Ha egy függvénynek nincs <code>return</code>-je, <code>None</code>-t ad vissza."],
+  ["függvényhívás", "A függvény nevének leírása zárójelekkel és argumentumokkal: <code>atlag(jegyek)</code>. Amíg nem hívod meg, a függvény törzse nem fut le."],
+ ],
+ 21: [
+  ["lokális változó", "A függvényen belül létrehozott változó (pl. a kiválogatás új listája) csak a függvényen belül létezik; minden híváskor újra létrejön. Kívülről csak a <code>return</code>-nel visszaadott értéket látod."],
+  ["korai visszatérés", "A <code>return</code> a ciklus közepén is kiléphet a függvényből, ez ilyenkor a <code>break</code> szerepét is betölti. A ciklus utáni <code>return None</code> csak akkor fut le, ha nem volt találat."],
+ ],
+ 22: [
+  ["fájl megnyitása (<code>open()</code>)", "Az <code>open(\"autok.txt\", \"r\")</code> megnyitja a fájlt olvasásra (<code>\"r\"</code> = read). A fájlnak ugyanabban a mappában kell lennie, mint a programnak. A munka végén a <code>close()</code> bezárja."],
+  ["fájl soronkénti olvasása", "A megnyitott fájlon egy <code>for</code> ciklus soronként megy végig. Minden sor a végén egy sortörés-karaktert (<code>\\n</code>) tartalmaz."],
+  ["<code>rstrip()</code>", "Levágja a szöveg végéről a megadott karaktereket: a <code>sor.rstrip(\"\\n\")</code> a sortörést."],
+  ["<code>split()</code>", `Egy szöveget a megadott elválasztójelnél darabokra vág, és a darabokat listában adja vissza. A darabok mindig szövegek, a számokat külön át kell alakítani. ${pre('"1 08:45 CEG306".split(" ")\n# ["1", "08:45", "CEG306"]')}`],
+  ["lista a listában", "A beolvasott adatokat úgy tároljuk, hogy minden sorból egy lista lesz, és ezek a listák egy nagy listába kerülnek. Az <code>adatok[0][2]</code> az első sor harmadik adata."],
+ ],
+ 23: [
+  ["rekord", "Egy dologhoz tartozó adatok együtt, itt a fájl egy sora: nap, idő, rendszám, sofőr, km, ki/be. Listában tárolva az indexek jelentését fejben kell tartani: <code>adat[2]</code> a rendszám, <code>adat[4]</code> a km."],
+  ["tétel összetett adatokon", "A tételek ugyanúgy működnek, csak az elem most maga is egy lista: nem az egész elemet hasonlítjuk, hanem egy részét (<code>adat[4]</code>)."],
+ ],
+ 24: [
+  ["osztály (<code>class</code>)", "Egy „tervrajz” vagy sablon, amely leírja, milyen adatai legyenek egy bizonyos fajta dolognak (pl. süti: név, ár, csokiszórás). Az osztály maga még nem egy konkrét süti, csak a leírása. A nevét nagy kezdőbetűvel szokás írni."],
+  ["objektum (példány)", "Egy konkrét dolog, amely az osztály alapján készült: <code>Suti(\"Muffin\", 450, True)</code> egy konkrét süti. Egy osztályból tetszőleges számú objektumot készíthetsz, mindegyiknek saját adatai vannak. Az elkészítése a <b>példányosítás</b>."],
+  ["konstruktor (<code>__init__</code>)", `Egy különleges függvény az osztályon belül, amely <b>automatikusan lefut</b>, amikor új objektumot hozol létre. Az a dolga, hogy a kapott paraméterekből beállítsa az új objektum adatait. Két aláhúzás van előtte és utána. ${pre('class Suti:\n    def __init__(self, nev, ar):\n        self.nev = nev  # eltárolja\n        self.ar = ar\n\n# itt fut le az __init__:\ns = Suti("Fánk", 300)')}`],
+  ["<code>self</code>", "Az éppen létrehozott (vagy használt) objektum saját maga. Az osztályon belüli függvények első paramétere mindig ez, de híváskor nem kell megadni, a Python magától adja át. A <code>self.nev</code> azt jelenti: „ennek az objektumnak a neve”."],
+  ["adattag (attribútum)", "Az objektumhoz tartozó változó, pl. <code>self.ar</code>. Kívülről ponttal éred el: <code>s.ar</code>. Két különböző objektum adattagjai függetlenek egymástól."],
+  ["objektumok listája", "Objektumokat is tehetsz listába, és ciklussal bejárhatod őket: <code>for suti in sutik:</code>, majd <code>suti.ar</code>. A tételek ugyanúgy működnek rajtuk."],
+ ],
+ 25: [
+  ["adatfeldolgozás a konstruktorban", "A konstruktor nem csak kész értékeket kaphat: itt egy teljes szövegsort kap, és ő maga vágja fel (<code>split</code>) és alakítja át a részeit, mielőtt eltárolja őket. Így a beolvasó ciklus egyszerű marad."],
+  ["típus az adattagban", "Már a konstruktorban érdemes a számokat <code>int</code>-té alakítani, hogy később ne kelljen minden használatnál. Az idő (<code>\"08:45\"</code>) és a rendszám szöveg marad."],
+  ["beolvasás objektumokba", "A fájl minden sorából egy objektum lesz: <code>esemenyek.append(Esemeny(sor))</code>. Utána az adatokat név szerint éred el (<code>e.km</code>, <code>e.rendszam</code>), ami olvashatóbb, mint az <code>adat[4]</code>."],
+ ],
+};
 
 const T = [
 /* ======================= 1. Kiírás, változók ======================= */
@@ -504,6 +640,9 @@ const T = [
       need(lineWith(out(R, 1), "kihajt", 4) && lineWith(out(R, 1), "ceg306", "18:20"), "Egy másik fájllal is működjön (ott 4 kihajtás és 18:20 a helyes): ne írd be kézzel.")); } },
 ];
 
+/* the glossary: every term once, grouped by theme, with a link to its task */
+document.getElementById("glossaryBody").innerHTML = T.map(t => `<div class="gl-group"><h4>${t.n}. ${t.theme}</h4><dl>${(TERMS[t.n] || []).map(([a, b]) => `<dt>${a}<a href="#t${t.n}">${t.n}. feladat</a></dt><dd>${b}</dd>`).join("")}</dl></div>`).join("");
+
 /* files: the notebook's autok.txt, and another one for the second run */
 const FILES = { autok: { "autok.txt": DATA.autok }, autok2: { "autok.txt": DATA.autok2 } };
 PYLAB_START({
@@ -514,7 +653,7 @@ PYLAB_START({
   sections: T.map(t => ({
     id: "t" + t.n, chap: `${t.n}. feladat · ${t.theme}`, title: t.title, height: t.height, noInput: t.noInput, input: t.input || "",
     starter: DATA.starters[t.n], solution: DATA.solutions[t.n], files: t.files ? FILES[t.files] : undefined,
-    tasks: [{ n: t.n, step: t.theme, html: t.html }], tip: t.tip,
+    tasks: [{ n: t.n, step: t.theme, html: t.html }], terms: TERMS[t.n], tip: t.tip,
     runs: t.runs.map(r => Object.assign({}, r, r.files ? { files: FILES[r.files] } : t.files ? { files: FILES[t.files] } : {})),
     check: { [t.n]: t.check }
   }))

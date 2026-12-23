@@ -295,6 +295,7 @@ function buildSections() {
       ${S.lead ? `<p>${S.lead}</p>` : ""}
       ${S.data ? `<pre class="data">${esc(S.data)}</pre>` : ""}
       <ol class="goals">${S.tasks.map(t => `<li id="t${t.n}"><span class="tn">${t.n}. feladat${t.tag ? ` – ${t.tag}` : ""}</span>${t.opt ? `<span class="opt">szorgalmi</span>` : ""}<p>${t.html}</p><p class="fb" hidden></p></li>`).join("")}</ol>
+      ${S.terms && S.terms.length ? `<div class="learn terms"><h3>Fogalmak</h3><dl>${S.terms.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl></div>` : ""}
       ${S.tip ? `<div class="learn"><h3>${S.tipTitle || "Emlékeztető"}</h3>${S.tip}</div>` : ""}
       ${S.solution ? `<div class="learn sol"><h3>Mintamegoldás</h3><p class="solnote">Előbb próbáld meg egyedül, aztán hasonlítsd össze a megoldásodat ezzel.</p>
         <button type="button" class="btn" data-act="sol">Mutasd a mintamegoldást</button><div class="solbox" hidden></div></div>` : ""}
