@@ -74,16 +74,11 @@ footer.end{max-width:1320px;margin:0 auto;padding:10px 18px 40px;color:var(--cha
 .learn.sol .solnote{margin:2px 0 8px}
 .learn.sol .solbox{margin-top:10px;border-radius:6px;overflow:hidden}
 .learn.sol .solbox .cm-editor{height:auto;max-height:none}
-.learn.terms h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.learn.terms .tall{font:600 13px var(--f-body);color:var(--m-ink);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.learn.terms details.term{border-top:1px solid rgba(46,125,50,.18)}
-.learn.terms details.term:first-of-type{border-top:0}
-.learn.terms summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none;display:flex;gap:8px;align-items:baseline}
-.learn.terms summary::-webkit-details-marker{display:none}
-.learn.terms summary::before{content:"+";flex:0 0 14px;font:700 15px var(--f-mono);color:var(--m)}
-.learn.terms details[open] summary::before{content:"\2212"}
-.learn.terms .def{padding:0 0 10px 22px}
-.learn.terms .def pre{margin:6px 0 2px}
+.learn.terms dl{margin:2px 0 0}
+.learn.terms dt{font-weight:700;margin-top:8px}
+.learn.terms dt:first-child{margin-top:0}
+.learn.terms dd{margin:1px 0 0;padding-left:12px;border-left:3px solid rgba(46,125,50,.25)}
+.learn.terms dd pre{margin:6px 0 2px}
 
 /* glossary */
 .glossary{margin:14px 0 6px;border:1.5px solid rgba(46,125,50,.3);border-radius:6px;padding:10px 14px;background:rgba(46,125,50,.05)}
