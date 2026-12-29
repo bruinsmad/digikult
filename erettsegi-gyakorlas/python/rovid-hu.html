@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Python – 10 rövid érettségi feladat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../../python/pylab.css">
+<style>
+.src{margin:2px 0 8px;font-size:14.5px;color:var(--muted)}
+.src b{color:var(--py-ink)}
+.learn details summary{cursor:pointer;font-weight:700;color:var(--py-ink)}
+.learn details p{margin:6px 0 0}
+</style>
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#erettsegi-gyakorlas">Érettségi gyakorlás</a> › <a href="../../index.html#erettsegi-gyakorlas-python">Python</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="10" y="16" width="76" height="60" rx="6" fill="#1b2421" stroke="#8a5532" stroke-width="4"/>
+<rect x="10" y="16" width="76" height="11" rx="5" fill="#8a5532"/><circle cx="19" cy="21.5" r="2.3" fill="#ef7d6f"/><circle cx="26" cy="21.5" r="2.3" fill="#f2d264"/><circle cx="33" cy="21.5" r="2.3" fill="#7fdc8a"/>
+<path d="M20 42h10M20 52h18M26 62h14" stroke="#7da7de" stroke-width="3" stroke-linecap="round"/>
+<circle cx="64" cy="51" r="13" fill="none" stroke="#5fd0e6" stroke-width="3.4"/><path d="M64 51v-7M64 51l5 4" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/>
+<path d="M58 30h12" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/></svg></span>
+  <div><div class="kicker">Érettségi gyakorlás · Python, emelt szint</div><h1>10 rövid feladat</h1></div>
+  <div class="meta"><span class="pystat" id="pyStat"><i></i><span id="pyStatTxt">A Python betöltése…</span></span><span>Kész <b id="solvedCount">0 / 10</b></span><button type="button" class="mbtn" data-download-all>rovid.py letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden kód és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Tíz rövid feladat az emelt szintű érettségi programozási feladatainak ötleteiből, egyenként 5–10 percre. Mindegyikben egyetlen dolgot kell jól kitalálni, a megoldás néhány sor. A legtöbb feladat egy függvény; a 9. és a 10. feladatban egy kis osztályt is meg kell írnod. A sorrend nagyjából a nehézségüket követi. Ha ezek már mennek, jöhet a <a href="gondolkodtato-hu.html">10 gondolkodtató feladat</a>.</p>
+  <p>A függvényt és az osztályt a kezdőkódban már elnevezett néven írd meg, és <b>return</b>-nel add vissza az eredményt. <b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): lefut a programod a példaadatokkal. <b>Ellenőrzés</b>: az oldal sok más bemenettel is meghívja a függvényedet, a kényes esetekkel együtt (üres lista, határon lévő érték, holtverseny…), és ha valamelyik nem jó, megmutatja, melyik. Ha elakadsz, minden feladat alatt van egy tipp. A kódodat a böngésző automatikusan elmenti.</p>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 10</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>rovid.py</b> fájlt (benne van mind a tíz megoldásod), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>rovid.py letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Érettségi gyakorlás. A Python a böngésződben fut (Pyodide); a kódodat az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="../../vendor/codemirror-python.js"></script>
+<script src="../../python/pylab.js"></script>
+<script>
+(() => {
+"use strict";
+const { pe, same } = PYLAB_UTIL;
+const DATA = {
+ "cases": {
+  "1": [
+   {
+    "call": "tobb_maganhangzo(\"auto\")",
+    "label": "tobb_maganhangzo(\"auto\")",
+    "want": true,
+    "hint": ""
+   },
+   {
+    "call": "tobb_maganhangzo(\"alma\")",
+    "label": "tobb_maganhangzo(\"alma\")",
+    "want": false,
+    "hint": "Az alma szóban 2 magánhangzó és 2 másik betű van: ez még nem több."
+   },
+   {
+    "call": "tobb_maganhangzo(\"eper\")",
+    "label": "tobb_maganhangzo(\"eper\")",
+    "want": false,
+    "hint": ""
+   },
+   {
+    "call": "tobb_maganhangzo(\"fuiaei\")",
+    "label": "tobb_maganhangzo(\"fuiaei\")",
+    "want": true,
+    "hint": ""
+   },
+   {
+    "call": "tobb_maganhangzo(\"strand\")",
+    "label": "tobb_maganhangzo(\"strand\")",
+    "want": false,
+    "hint": ""
+   },
+   {
+    "call": "tobb_maganhangzo(\"ideiglenes\")",
+    "label": "tobb_maganhangzo(\"ideiglenes\")",
+    "want": false,
+    "hint": "Az ideiglenes szóban 5 magánhangzó és 5 másik betű van."
+   },
+   {
+    "call": "tobb_maganhangzo(\"a\")",
+    "label": "tobb_maganhangzo(\"a\")",
+    "want": true,
+    "hint": ""
+   },
+   {
+    "call": "tobb_maganhangzo(\"kiado\")",
+    "label": "tobb_maganhangzo(\"kiado\")",
+    "want": true,
+    "hint": ""
+   }
+  ],
+  "2": [
+   {
+    "call": "egyedulallo(\"xoxxoox\")",
+    "label": "egyedulallo(\"xoxxoox\")",
+    "want": 1,
+    "hint": ""
+   },
+   {
+    "call": "egyedulallo(\"oxxoxoo\")",
+    "label": "egyedulallo(\"oxxoxoo\")",
+    "want": 2,
+    "hint": "Az első hely is egyedülálló: a sor szélén csak egy szomszédja van."
+   },
+   {
+    "call": "egyedulallo(\"xxo\")",
+    "label": "egyedulallo(\"xxo\")",
+    "want": 1,
+    "hint": "A sor utolsó helye is lehet egyedülálló."
+   },
+   {
+    "call": "egyedulallo(\"ooo\")",
+    "label": "egyedulallo(\"ooo\")",
+    "want": 0,
+    "hint": ""
+   },
+   {
+    "call": "egyedulallo(\"oxoxo\")",
+    "label": "egyedulallo(\"oxoxo\")",
+    "want": 3,
+    "hint": ""
+   },
+   {
+    "call": "egyedulallo(\"xxxx\")",
+    "label": "egyedulallo(\"xxxx\")",
+    "want": 0,
+    "hint": "Ha nincs üres hely, 0 a helyes."
+   },
+   {
+    "call": "egyedulallo(\"o\")",
+    "label": "egyedulallo(\"o\")",
+    "want": 1,
+    "hint": "Egyetlen hely van, és az üres: nincs mellette másik üres hely."
+   },
+   {
+    "call": "egyedulallo(\"oxxxxo\")",
+    "label": "egyedulallo(\"oxxxxo\")",
+    "want": 2,
+    "hint": "A sor két vége nem szomszédos egymással. (A Pythonban a sor[-1] az utolsó elem!)"
+   },
+   {
+    "call": "egyedulallo(\"oxxoo\")",
+    "label": "egyedulallo(\"oxxoo\")",
+    "want": 1,
+    "hint": ""
+   }
+  ],
+  "3": [
+   {
+    "call": "jegyar(21, 71)",
+    "label": "jegyar(21, 71)",
+    "want": 215,
+    "hint": ""
+   },
+   {
+    "call": "jegyar(20, 71)",
+    "label": "jegyar(20, 71)",
+    "want": 140,
+    "hint": "20 km pontosan 2 szakasz, a harmadik még nem kezdődött el."
+   },
+   {
+    "call": "jegyar(1, 71)",
+    "label": "jegyar(1, 71)",
+    "want": 70,
+    "hint": "1 km is egy megkezdett szakasz."
+   },
+   {
+    "call": "jegyar(10, 74)",
+    "label": "jegyar(10, 74)",
+    "want": 75,
+    "hint": "A 74 a 75-höz van közelebb."
+   },
+   {
+    "call": "jegyar(9, 78)",
+    "label": "jegyar(9, 78)",
+    "want": 80,
+    "hint": "A 78-at 80-ra kell kerekíteni."
+   },
+   {
+    "call": "jegyar(30, 72)",
+    "label": "jegyar(30, 72)",
+    "want": 215,
+    "hint": "216 Ft-ot 215-re kell kerekíteni."
+   },
+   {
+    "call": "jegyar(45, 75)",
+    "label": "jegyar(45, 75)",
+    "want": 375,
+    "hint": "A 375 már 5-re végződik, nem kell kerekíteni."
+   },
+   {
+    "call": "jegyar(101, 67)",
+    "label": "jegyar(101, 67)",
+    "want": 735,
+    "hint": ""
+   },
+   {
+    "call": "jegyar(100, 67)",
+    "label": "jegyar(100, 67)",
+    "want": 670,
+    "hint": ""
+   }
+  ],
+  "4": [
+   {
+    "call": "nem_huztak([[3, 7, 1, 9, 10], [7, 2, 9, 4, 12], [12, 1, 3, 5, 9]], 12)",
+    "label": "nem_huztak(huzasok, 12)",
+    "want": [
+     6,
+     8,
+     11
+    ],
+    "hint": ""
+   },
+   {
+    "call": "nem_huztak([[1, 2], [3, 4]], 5)",
+    "label": "nem_huztak([[1, 2], [3, 4]], 5)",
+    "want": [
+     5
+    ],
+    "hint": "Az n maga is számít: az 5-öt sem húzták ki."
+   },
+   {
+    "call": "nem_huztak([[1, 2], [2, 3]], 3)",
+    "label": "nem_huztak([[1, 2], [2, 3]], 3)",
+    "want": [],
+    "hint": "Ha minden számot kihúztak, üres lista a helyes."
+   },
+   {
+    "call": "nem_huztak([], 3)",
+    "label": "nem_huztak([], 3)",
+    "want": [
+     1,
+     2,
+     3
+    ],
+    "hint": "Ha még nem volt húzás, egyetlen számot sem húztak ki."
+   },
+   {
+    "call": "nem_huztak([[2, 5], [5, 2], [4, 2]], 6)",
+    "label": "nem_huztak([[2, 5], [5, 2], [4, 2]], 6)",
+    "want": [
+     1,
+     3,
+     6
+    ],
+    "hint": ""
+   }
+  ],
+  "5": [
+   {
+    "call": "leghosszabb_fej(\"FFIFFFIF\")",
+    "label": "leghosszabb_fej(\"FFIFFFIF\")",
+    "want": 3,
+    "hint": ""
+   },
+   {
+    "call": "leghosszabb_fej(\"IFIFF\")",
+    "label": "leghosszabb_fej(\"IFIFF\")",
+    "want": 2,
+    "hint": "A leghosszabb sorozat a dobások végén van."
+   },
+   {
+    "call": "leghosszabb_fej(\"FFFF\")",
+    "label": "leghosszabb_fej(\"FFFF\")",
+    "want": 4,
+    "hint": "Végig fej volt: nem jött írás, amely lezárná a sorozatot."
+   },
+   {
+    "call": "leghosszabb_fej(\"III\")",
+    "label": "leghosszabb_fej(\"III\")",
+    "want": 0,
+    "hint": "Ha nem volt fej, 0 a helyes."
+   },
+   {
+    "call": "leghosszabb_fej(\"\")",
+    "label": "leghosszabb_fej(\"\")",
+    "want": 0,
+    "hint": "Ha nem volt dobás, 0 a helyes."
+   },
+   {
+    "call": "leghosszabb_fej(\"FFFIFFI\")",
+    "label": "leghosszabb_fej(\"FFFIFFI\")",
+    "want": 3,
+    "hint": "Nem az utolsó, hanem a leghosszabb sorozat kell."
+   },
+   {
+    "call": "leghosszabb_fej(\"FIFIF\")",
+    "label": "leghosszabb_fej(\"FIFIF\")",
+    "want": 1,
+    "hint": ""
+   }
+  ],
+  "6": [
+   {
+    "call": "leghosszabb_szunet([\"08:00:10\", \"08:00:45\", \"08:03:05\", \"08:03:30\"])",
+    "label": "leghosszabb_szunet(idok)",
+    "want": 140,
+    "hint": ""
+   },
+   {
+    "call": "leghosszabb_szunet([\"09:59:50\", \"10:00:05\"])",
+    "label": "leghosszabb_szunet([\"09:59:50\", \"10:00:05\"])",
+    "want": 15,
+    "hint": "Óraváltáskor is jól kell számolni."
+   },
+   {
+    "call": "leghosszabb_szunet([\"08:00:00\", \"10:30:00\", \"10:30:01\"])",
+    "label": "leghosszabb_szunet([\"08:00:00\", \"10:30:00\", \"10:30:01\"])",
+    "want": 9000,
+    "hint": ""
+   },
+   {
+    "call": "leghosszabb_szunet([\"12:00:00\", \"12:00:00\"])",
+    "label": "leghosszabb_szunet([\"12:00:00\", \"12:00:00\"])",
+    "want": 0,
+    "hint": "Két jármű ugyanabban a másodpercben is elhaladhat: a szünet 0."
+   },
+   {
+    "call": "leghosszabb_szunet([\"07:00:00\", \"07:00:10\", \"07:20:10\"])",
+    "label": "leghosszabb_szunet([\"07:00:00\", \"07:00:10\", \"07:20:10\"])",
+    "want": 1200,
+    "hint": "A leghosszabb szünet a legvégén is lehet."
+   },
+   {
+    "call": "leghosszabb_szunet([\"00:00:05\", \"00:01:00\", \"00:01:30\"])",
+    "label": "leghosszabb_szunet([\"00:00:05\", \"00:01:00\", \"00:01:30\"])",
+    "want": 55,
+    "hint": ""
+   }
+  ],
+  "7": [
+   {
+    "call": "rovidit(\"2001:0db8:0000:00a0:0000:1000:0f0e:0001\")",
+    "label": "rovidit(cim)",
+    "want": "2001:db8:0:a0:0:1000:f0e:1",
+    "hint": "A 0000 csoportból 0 lesz, a végén és a közepén álló nullák pedig megmaradnak."
+   },
+   {
+    "call": "rovidit(\"0000:0000:0000:0000:0000:0000:0000:0000\")",
+    "label": "rovidit(\"0000:0000:0000:0000:0000:0000:0000:0000\")",
+    "want": "0:0:0:0:0:0:0:0",
+    "hint": "Minden csoportból egyetlen 0 marad."
+   },
+   {
+    "call": "rovidit(\"fe80:abcd:1234:9999:a0b0:c000:d00d:ffff\")",
+    "label": "rovidit(\"fe80:abcd:1234:9999:a0b0:c000:d00d:ffff\")",
+    "want": "fe80:abcd:1234:9999:a0b0:c000:d00d:ffff",
+    "hint": "Ebben a címben egyik csoport sem kezdődik nullával: nem változik."
+   },
+   {
+    "call": "rovidit(\"0010:0100:0001:1000:00ff:0f00:0a0a:000b\")",
+    "label": "rovidit(\"0010:0100:0001:1000:00ff:0f00:0a0a:000b\")",
+    "want": "10:100:1:1000:ff:f00:a0a:b",
+    "hint": ""
+   }
+  ],
+  "8": [
+   {
+    "call": "helyreallit([\"h#vas e#o j#n\", \"#ava# es# #on\", \"ha#as #so #o#\"])",
+    "label": "helyreallit(uzenetek)",
+    "want": "havas eso jon",
+    "hint": ""
+   },
+   {
+    "call": "helyreallit([\"far##s\", \"#ark#s\"])",
+    "label": "helyreallit([\"far##s\", \"#ark#s\"])",
+    "want": "fark#s",
+    "hint": "Az ötödik karaktert senki sem hallotta: ott # marad."
+   },
+   {
+    "call": "helyreallit([\"###\", \"###\"])",
+    "label": "helyreallit([\"###\", \"###\"])",
+    "want": "###",
+    "hint": ""
+   },
+   {
+    "call": "helyreallit([\"farkas\"])",
+    "label": "helyreallit([\"farkas\"])",
+    "want": "farkas",
+    "hint": "Egyetlen feljegyzés is lehet."
+   },
+   {
+    "call": "helyreallit([\"a##\", \"#b#\", \"##c\"])",
+    "label": "helyreallit([\"a##\", \"#b#\", \"##c\"])",
+    "want": "abc",
+    "hint": ""
+   }
+  ],
+  "9": [
+   {
+    "call": "Tanulo(\"Kovacs Anna OOXOIOO\").nev",
+    "label": "Tanulo(\"Kovacs Anna OOXOIOO\").nev",
+    "want": "Kovacs Anna",
+    "hint": "A név a vezetéknévből, egy szóközből és az utónévből áll."
+   },
+   {
+    "call": "Tanulo(\"Kovacs Anna OOXOIOO\").orak",
+    "label": "Tanulo(\"Kovacs Anna OOXOIOO\").orak",
+    "want": "OOXOIOO",
+    "hint": ""
+   },
+   {
+    "call": "Tanulo(\"Kovacs Anna OOXOIOO\").hianyzas()",
+    "label": "Tanulo(\"Kovacs Anna OOXOIOO\").hianyzas()",
+    "want": 2,
+    "hint": "Az igazolt (X) és az igazolatlan (I) óra is hiányzás."
+   },
+   {
+    "call": "Tanulo(\"Kiss Greta OOOONNN\").hianyzas()",
+    "label": "Tanulo(\"Kiss Greta OOOONNN\").hianyzas()",
+    "want": 0,
+    "hint": "Az N nem hiányzás: akkor nem volt órája."
+   },
+   {
+    "call": "Tanulo(\"Kiss Greta XIXIXIX\").hianyzas()",
+    "label": "Tanulo(\"Kiss Greta XIXIXIX\").hianyzas()",
+    "want": 7,
+    "hint": ""
+   },
+   {
+    "call": "__dk_objs('Tanulo')",
+    "label": "A tanulok listában minden sorból legyen egy Tanulo objektum.",
+    "want": 5,
+    "min": 5,
+    "hint": ""
+   },
+   {
+    "call": "legtobbet([Tanulo(\"Kovacs Anna OOXOIOO\"), Tanulo(\"Szabo Bence XXXXOON\"), Tanulo(\"Toth Csilla OOOOOOO\"), Tanulo(\"Nagy Daniel OIIIXON\"), Tanulo(\"Kiss Greta OOOOOXN\")])",
+    "label": "legtobbet(tanulok)",
+    "want": "Szabo Bence",
+    "hint": "Bence és Dániel is 4 órát hiányzott, közülük az első kell. Figyelj: > és >= nem ugyanaz!"
+   },
+   {
+    "call": "legtobbet([Tanulo(\"Nagy Imre OOOOOOO\")])",
+    "label": "legtobbet([Tanulo(\"Nagy Imre OOOOOOO\")])",
+    "want": "Nagy Imre",
+    "hint": "Ha senki sem hiányzott, akkor is az első tanuló nevét add vissza."
+   },
+   {
+    "call": "legtobbet([Tanulo(\"Kis Pal XOOOOOO\"), Tanulo(\"Nagy Ede OOOOOOI\"), Tanulo(\"Vas Eva IIOOOOO\")])",
+    "label": "legtobbet(…), ha az utolsó tanuló hiányzott a legtöbbet",
+    "want": "Vas Eva",
+    "hint": ""
+   }
+  ],
+  "10": [
+   {
+    "call": "Jelolt(\"1 149 Kovacs FP\").kerulet",
+    "label": "Jelolt(\"1 149 Kovacs FP\").kerulet",
+    "want": 1,
+    "hint": "A kerület sorszámát egész számként tárold: int()."
+   },
+   {
+    "call": "Jelolt(\"1 149 Kovacs FP\").szavazat",
+    "label": "Jelolt(\"1 149 Kovacs FP\").szavazat",
+    "want": 149,
+    "hint": "A szavazatok számát egész számként tárold: int()."
+   },
+   {
+    "call": "Jelolt(\"1 149 Kovacs FP\").nev",
+    "label": "Jelolt(\"1 149 Kovacs FP\").nev",
+    "want": "Kovacs",
+    "hint": ""
+   },
+   {
+    "call": "Jelolt(\"12 8 Vas ZP\").part",
+    "label": "Jelolt(\"12 8 Vas ZP\").part",
+    "want": "ZP",
+    "hint": ""
+   },
+   {
+    "call": "__dk_objs('Jelolt')",
+    "label": "A jeloltek listában minden sorból legyen egy Jelolt objektum.",
+    "want": 8,
+    "min": 8,
+    "hint": ""
+   },
+   {
+    "call": "gyoztes([Jelolt(\"1 149 Kovacs FP\"), Jelolt(\"2 210 Nagy ZP\"), Jelolt(\"1 187 Szabo ZP\"), Jelolt(\"3 95 Toth FP\"), Jelolt(\"2 198 Kiss HP\"), Jelolt(\"3 121 Varga HP\"), Jelolt(\"1 102 Balogh HP\"), Jelolt(\"2 233 Molnar FP\")], 1)",
+    "label": "gyoztes(jeloltek, 1)",
+    "want": "Szabo",
+    "hint": ""
+   },
+   {
+    "call": "gyoztes([Jelolt(\"1 149 Kovacs FP\"), Jelolt(\"2 210 Nagy ZP\"), Jelolt(\"1 187 Szabo ZP\"), Jelolt(\"3 95 Toth FP\"), Jelolt(\"2 198 Kiss HP\"), Jelolt(\"3 121 Varga HP\"), Jelolt(\"1 102 Balogh HP\"), Jelolt(\"2 233 Molnar FP\")], 2)",
+    "label": "gyoztes(jeloltek, 2)",
+    "want": "Molnar",
+    "hint": ""
+   },
+   {
+    "call": "gyoztes([Jelolt(\"1 149 Kovacs FP\"), Jelolt(\"2 210 Nagy ZP\"), Jelolt(\"1 187 Szabo ZP\"), Jelolt(\"3 95 Toth FP\"), Jelolt(\"2 198 Kiss HP\"), Jelolt(\"3 121 Varga HP\"), Jelolt(\"1 102 Balogh HP\"), Jelolt(\"2 233 Molnar FP\")], 3)",
+    "label": "gyoztes(jeloltek, 3)",
+    "want": "Varga",
+    "hint": "A 3. kerület győztese kevesebb szavazatot kapott, mint az 1. kerület első jelöltje: csak a kerületen belül hasonlíts."
+   },
+   {
+    "call": "gyoztes([Jelolt(\"1 149 Kovacs FP\"), Jelolt(\"2 210 Nagy ZP\"), Jelolt(\"1 187 Szabo ZP\"), Jelolt(\"3 95 Toth FP\"), Jelolt(\"2 198 Kiss HP\"), Jelolt(\"3 121 Varga HP\"), Jelolt(\"1 102 Balogh HP\"), Jelolt(\"2 233 Molnar FP\")], 9)",
+    "label": "gyoztes(jeloltek, 9)",
+    "want": null,
+    "hint": "A 9. kerületben nem volt jelölt: None a helyes."
+   },
+   {
+    "call": "gyoztes([Jelolt(\"4 0 Kis FP\")], 4)",
+    "label": "gyoztes([Jelolt(\"4 0 Kis FP\")], 4)",
+    "want": "Kis",
+    "hint": "Az egyetlen jelölt akkor is győztes, ha egy szavazatot sem kapott."
+   }
+  ]
+ },
+ "starters": {
+  "1": "def tobb_maganhangzo(szo):\n    pass  # ide jön a megoldás\n\n\nprint(tobb_maganhangzo(\"auto\"))   # True\nprint(tobb_maganhangzo(\"alma\"))   # False\n",
+  "2": "def egyedulallo(sor):\n    pass  # ide jön a megoldás\n\n\nprint(egyedulallo(\"xoxxoox\"))    # 1\nprint(egyedulallo(\"oxxoxoo\"))    # 2\n",
+  "3": "def jegyar(tav, ar):\n    pass  # ide jön a megoldás\n\n\nprint(jegyar(21, 71))   # 3 megkezdett szakasz, 213 Ft, kerekítve 215\nprint(jegyar(20, 71))   # 2 szakasz, 142 Ft, kerekítve 140\n",
+  "4": "huzasok = [\n    [3, 7, 1, 9, 10],\n    [7, 2, 9, 4, 12],\n    [12, 1, 3, 5, 9],\n]\n\ndef nem_huztak(huzasok, n):\n    pass  # ide jön a megoldás\n\n\nprint(nem_huztak(huzasok, 12))   # [6, 8, 11]\n",
+  "5": "def leghosszabb_fej(dobasok):\n    pass  # ide jön a megoldás\n\n\nprint(leghosszabb_fej(\"FFIFFFIF\"))   # 3\nprint(leghosszabb_fej(\"IFIFF\"))      # 2\n",
+  "6": "idok = [\"08:00:10\", \"08:00:45\", \"08:03:05\", \"08:03:30\"]\n\ndef leghosszabb_szunet(idok):\n    pass  # ide jön a megoldás\n\n\nprint(leghosszabb_szunet(idok))   # 140\n",
+  "7": "cim = \"2001:0db8:0000:00a0:0000:1000:0f0e:0001\"\n\ndef rovidit(cim):\n    pass  # ide jön a megoldás\n\n\nprint(rovidit(cim))   # 2001:db8:0:a0:0:1000:f0e:1\n",
+  "8": "uzenetek = [\n    \"h#vas e#o j#n\",\n    \"#ava# es# #on\",\n    \"ha#as #so #o#\",\n]\n\ndef helyreallit(uzenetek):\n    pass  # ide jön a megoldás\n\n\nprint(helyreallit(uzenetek))   # havas eso jon\n",
+  "9": "# vezetéknév utónév, majd a 7 óra jele: O jelen, X igazolt, I igazolatlan, N nem volt órája\nsorok = [\n    \"Kovacs Anna OOXOIOO\",\n    \"Szabo Bence XXXXOON\",\n    \"Toth Csilla OOOOOOO\",\n    \"Nagy Daniel OIIIXON\",\n    \"Kiss Greta OOOOOXN\",\n]\n\nclass Tanulo:\n    pass  # ide jön az osztály, benne a hianyzas() metódus\n\n\ntanulok = []  # minden sorból egy Tanulo objektum\n\n\ndef legtobbet(tanulok):\n    pass  # ide jön a megoldás\n\n\nprint(legtobbet(tanulok))   # Szabo Bence\n",
+  "10": "# kerület szavazatok név párt\nsorok = [\n    \"1 149 Kovacs FP\",\n    \"2 210 Nagy ZP\",\n    \"1 187 Szabo ZP\",\n    \"3 95 Toth FP\",\n    \"2 198 Kiss HP\",\n    \"3 121 Varga HP\",\n    \"1 102 Balogh HP\",\n    \"2 233 Molnar FP\",\n]\n\nclass Jelolt:\n    pass  # ide jön az osztály\n\n\njeloltek = []  # minden sorból egy Jelolt objektum\n\n\ndef gyoztes(jeloltek, kerulet):\n    pass  # ide jön a megoldás\n\n\nfor k in [1, 2, 3]:\n    print(k, gyoztes(jeloltek, k))   # Szabo, Molnar, Varga\n"
+ },
+ "fn": {
+  "1": "tobb_maganhangzo",
+  "2": "egyedulallo",
+  "3": "jegyar",
+  "4": "nem_huztak",
+  "5": "leghosszabb_fej",
+  "6": "leghosszabb_szunet",
+  "7": "rovidit",
+  "8": "helyreallit",
+  "9": "legtobbet",
+  "10": "gyoztes"
+ },
+ "cls": {
+  "9": "Tanulo",
+  "10": "Jelolt"
+ }
+};
+
+/* the tasks: where the idea comes from, the text, and a tip that nudges without solving it */
+const TASKS = {
+ "1": {
+  "step": "Szójáték",
+  "title": "Sok magánhangzó",
+  "src": "Ötlet: <b>Szójáték</b> (emelt szintű érettségi).",
+  "html": "Készíts egy <code>tobb_maganhangzo(szo)</code> függvényt, amely <code>True</code> értéket ad vissza, ha a szóban több a magánhangzó, mint a többi betű, különben pedig <code>False</code>-t! A szavak ékezet nélküli kisbetűkből állnak, a magánhangzók: a, e, i, o, u.",
+  "tip": "Elég a magánhangzókat megszámolni: a többi betű száma a szó hosszából kiszámítható. Egy betűről így döntheted el, hogy magánhangzó-e: <code>betu in \"aeiou\"</code>. Mi a helyzet, ha pont ugyanannyi van mindkettőből?"
+ },
+ "2": {
+  "step": "Nézőtér",
+  "title": "Egyedülálló üres helyek",
+  "src": "Ötlet: <b>Nézőtér</b> (emelt szintű érettségi).",
+  "html": "Egy színházi sor foglaltságát egy szöveg írja le: <code>x</code> a foglalt, <code>o</code> az üres helyet jelöli. Egyedülállónak nevezzük azt az üres helyet, amely mellett közvetlenül nincs másik üres hely. Készíts egy <code>egyedulallo(sor)</code> függvényt, amely visszaadja, hány egyedülálló üres hely van a sorban! Például az <code>xoxxoox</code> sorban egy ilyen hely van.",
+  "tip": "Járd be a sort indexekkel. Egy üres helynél két dolgot nézz meg: van-e üres hely tőle balra, illetve jobbra. A sor szélén csak az egyik szomszéd létezik; ezt könnyű kikerülni, ha a sor elejére és végére odagondolsz (vagy odafűzöl) egy <code>x</code>-et."
+ },
+ "3": {
+  "step": "Helyjegy",
+  "title": "Mennyibe kerül az út?",
+  "src": "Ötlet: <b>Helyjegy</b> (emelt szintű érettségi).",
+  "html": "Egy távolsági buszon minden megkezdett 10 kilométerért <code>ar</code> forintot kell fizetni, a végösszeget pedig 5 forintra kerekítik: az 1-re és 2-re végződő összeget 0-ra, a 3, 4, 6 és 7 végűt 5-re, a 8 és 9 végűt a következő 0-ra. Készíts egy <code>jegyar(tav, ar)</code> függvényt, amely visszaadja a <code>tav</code> kilométeres út árát! Mindkét paraméter pozitív egész szám.",
+  "tip": "Két külön lépés. Először a megkezdett 10 kilométerek száma: 20 km-nél 2, 21 km-nél már 3. Utána a kerekítés: az összeg 5-tel vett osztási maradéka megmondja, hogy lefelé vagy felfelé kell-e kerekíteni."
+ },
+ "4": {
+  "step": "Lottó",
+  "title": "Ki nem húzott számok",
+  "src": "Ötlet: <b>Lottó</b> (emelt szintű érettségi).",
+  "html": "A <code>huzasok</code> lista minden eleme egy hét nyerőszámait tartalmazó lista. Készíts egy <code>nem_huztak(huzasok, n)</code> függvényt, amely növekvő sorrendben, listában visszaadja azokat a számokat 1 és <code>n</code> között (a határokat is beleértve), amelyeket egyik héten sem húztak ki!",
+  "tip": "Ne a húzásokból indulj ki, hanem a számokból: menj végig 1-től n-ig, és mindegyikről döntsd el, szerepel-e valamelyik héten. Mikor lehetsz biztos benne, hogy egy szám egyik héten sem szerepelt?"
+ },
+ "5": {
+  "step": "Fej vagy írás",
+  "title": "A leghosszabb fejsorozat",
+  "src": "Ötlet: <b>Fej vagy írás</b> (emelt szintű érettségi).",
+  "html": "Egy pénzérme feldobásainak eredményét egy szöveg tárolja: <code>F</code> a fej, <code>I</code> az írás. Készíts egy <code>leghosszabb_fej(dobasok)</code> függvényt, amely visszaadja, legfeljebb hány fej jött ki közvetlenül egymás után!",
+  "tip": "Két változó kell: az egyik azt számolja, hány fejnél tart az éppen tartó sorozat, a másik az eddigi leghosszabbat őrzi. Melyiket kell nullázni, ha írás jön? És mi történik, ha a dobások fejjel érnek véget?"
+ },
+ "6": {
+  "step": "Ellenőrzés",
+  "title": "Amikor nem jött autó",
+  "src": "Ötlet: <b>Közúti ellenőrzés</b> (emelt szintű érettségi).",
+  "html": "Egy út mellett feljegyezték, mikor haladt el egy-egy jármű. Az <code>idok</code> lista az időpontokat <code>óó:pp:mm</code> alakú szövegként, időrendben tartalmazza, és legalább két eleme van. Készíts egy <code>leghosszabb_szunet(idok)</code> függvényt, amely visszaadja, hány másodperc volt a leghosszabb idő két egymást követő jármű között!",
+  "tip": "Írj egy segédfüggvényt, amely egy időpontot az éjfél óta eltelt másodpercek számára vált (<code>split(\":\")</code>, majd óra·3600 + perc·60 + másodperc). Így két időpont távolsága egyszerű kivonás."
+ },
+ "7": {
+  "step": "IPv6",
+  "title": "Rövidített cím",
+  "src": "Ötlet: <b>IPv6</b> (emelt szintű érettségi).",
+  "html": "Egy IPv6-cím nyolc darab négyjegyű csoportból áll, köztük kettőspont van. A címet úgy rövidíthetjük, hogy minden csoport elejéről elhagyjuk a nullákat; ha egy csoport csupa nulla, egyetlen 0 marad belőle. Készíts egy <code>rovidit(cim)</code> függvényt, amely visszaadja a rövidített címet! Például a <code>00a0</code> csoportból <code>a0</code> lesz: csak az elejéről hagyunk el nullát.",
+  "tip": "Darabold fel a címet a kettőspontoknál, rövidítsd külön-külön a csoportokat, majd fűzd össze őket újra: <code>\":\".join(lista)</code>. Egy csoportnál addig hagyd el az első karaktert, amíg az 0, és maradt még utána más is."
+ },
+ "8": {
+  "step": "Expedíció",
+  "title": "A hiányos üzenet",
+  "src": "Ötlet: <b>Expedíció</b> (emelt szintű érettségi).",
+  "html": "Egy rádióüzenetet többen is lejegyeztek, de senki sem hallott minden betűt: a hiányzó karakterek helyén <code>#</code> áll. A feljegyzések egyforma hosszúak, és amit valaki lejegyzett, az biztosan jó. Készíts egy <code>helyreallit(uzenetek)</code> függvényt, amely a feljegyzésekből összerakja és visszaadja az üzenetet! Ha egy karaktert senki sem hallott, ott <code>#</code> maradjon.",
+  "tip": "Az eredményt karakterenként építsd fel: a külső ciklus a karakterek helyén megy végig, a belső a feljegyzéseken. Egy adott helyen induljon <code>#</code>-ről az eredmény, és ha valamelyik feljegyzésben más áll ott, vedd azt."
+ },
+ "9": {
+  "step": "Hiányzások",
+  "title": "Ki hiányzott a legtöbbet?",
+  "src": "Ötlet: <b>Hiányzások</b> (emelt szintű érettségi).",
+  "html": "A <code>sorok</code> lista elemei egy-egy tanuló nevét (vezetéknév és egy utónév) és egy napjának hét óráját írják le, például <code>Kovacs Anna OOXOIOO</code>. Az <code>O</code> jelenlétet, az <code>X</code> igazolt, az <code>I</code> igazolatlan hiányzást jelent, <code>N</code> pedig azt, hogy nem volt órája. Készíts egy <code>Tanulo</code> osztályt, amelynek konstruktora egy ilyen sort kap, a teljes nevet a <code>nev</code>, a hét jelet az <code>orak</code> adattagban tárolja, és van egy <code>hianyzas()</code> metódusa, amely visszaadja a hiányzott (igazolt és igazolatlan) órák számát! A <code>tanulok</code> listába minden sorból készíts egy objektumot! Készíts egy <code>legtobbet(tanulok)</code> függvényt, amely visszaadja a legtöbbet hiányzó tanuló nevét! Ha többen is vannak, az elsőét.",
+  "tip": "A <code>sor.split()</code> három darabot ad: a név két részét és a jeleket; a nevet szóközzel fűzd újra össze. A metódus fejléce <code>def hianyzas(self):</code>, és a <code>self.orak</code> jelein kell végigmennie. A függvény sima maximumkiválasztás, csak nem számokat, hanem <code>t.hianyzas()</code> értékeket hasonlítasz."
+ },
+ "10": {
+  "step": "Választások",
+  "title": "Ki nyert a kerületben?",
+  "src": "Ötlet: <b>Választások</b> (emelt szintű érettségi).",
+  "html": "Egy iskolai diákönkormányzati választáson a jelöltek adatait a <code>sorok</code> lista elemei tartalmazzák, szóközzel elválasztva: a választókerület sorszáma, a kapott szavazatok száma, a jelölt neve és a pártja, például <code>1 149 Kovacs FP</code>. Készíts egy <code>Jelolt</code> osztályt, amelynek konstruktora egy ilyen sort kap, és az adatokat a <code>kerulet</code>, <code>szavazat</code> (egész számok), <code>nev</code> és <code>part</code> (szövegek) adattagokban tárolja! A <code>jeloltek</code> listába minden sorból készíts egy objektumot! Készíts egy <code>gyoztes(jeloltek, kerulet)</code> függvényt, amely visszaadja a megadott kerületben legtöbb szavazatot kapó jelölt nevét! Holtverseny nincs. Ha a kerületben nem volt jelölt, a függvény <code>None</code>-t adjon vissza.",
+  "tip": "Feltételes maximumkiválasztás: csak a kerület jelöltjeit nézd. A kezdőérték nem lehet a lista első eleme, mert ő lehet, hogy másik kerületben indult. Kezdd <code>legjobb = None</code>-nal, és akkor cseréld, ha még nincs legjobb, vagy az új jelölt többet kapott."
+ }
+};
+const HEIGHTS = {"1": 250, "2": 280, "3": 280, "4": 310, "5": 290, "6": 330, "7": 290, "8": 330, "9": 460, "10": 460};
+
+/* Python-like display of a value: True/False/None, pairs in parentheses */
+function py(v, top, n) {
+  if (v === null || v === undefined) return "None";
+  if (v === true) return "True";
+  if (v === false) return "False";
+  if (typeof v === "string") return JSON.stringify(v);
+  if (Array.isArray(v)) {
+    const inner = v.map(x => py(x, false, n)).join(", ");
+    return top ? `[${inner}]` : `(${inner})`;
+  }
+  return String(v);
+}
+const show = (v, n) => py(v, true, n);
+
+function checkFor(n) {
+  return R => {
+    const r = R[0], fn = DATA.fn[n], cs = DATA.cases[n];
+    const code = r.code.replace(/#.*$/gm, ""), cls = DATA.cls[n];
+    if (cls && !new RegExp("class\\s+" + cls + "\\b").test(code)) return `Nincs ${cls} nevű osztály. A kezdőkódban kapott nevet ne változtasd meg!`;
+    if (!new RegExp("def\\s+" + fn + "\\s*\\(").test(code)) return `Nincs ${fn} nevű függvény. A kezdőkódban kapott nevet ne változtasd meg!`;
+    for (let i = 0; i < cs.length; i++) {
+      const c = cs[i], p = r.probes[i], tip = c.hint ? " " + c.hint : "";
+      if (!p) return "A függvényt nem sikerült kipróbálni.";
+      if (c.min != null) { if (!(p.ok && p.value >= c.min)) return c.label; continue; }
+      if (!p.ok && /AttributeError/.test(p.err)) return `${c.label}: az objektumnak nincs ilyen adattagja vagy metódusa (${p.err}). A feladatban megadott neveket használd!`;
+      if (!p.ok && /takes no arguments|positional argument/.test(p.err) && cls) return `${c.label}: nem sikerült létrehozni az objektumot (${p.err}). A konstruktor fejléce: def __init__(self, sor):`;
+      if (!p.ok) return /NameError/.test(p.err) && i === 0 && r.error
+        ? `A program hibával leállt, mielőtt a ${fn} függvény létrejött volna (lásd a kimenetnél).`
+        : `${c.label}: a függvény hibával leállt (${p.err}).${tip}`;
+      if (p.value === null && c.want !== null) {
+        return p.out.trim() ? `${c.label}: a függvény kiírja az eredményt, de return-nel vissza kellene adnia.`
+                            : `${c.label}: a függvény nem ad vissza semmit (None). Hiányzik a return, vagy nem minden ágon van?`;
+      }
+      if (!same(p.value, c.want)) return `${c.label}: ${show(p.value, n)} jött ki, pedig ${show(c.want, n)} a helyes.${tip}`;
+    }
+    return "";
+  };
+}
+
+PYLAB_START({
+  key: "eg-python-rovid-hu-v1",
+  title: "Érettségi gyakorlás – Python, 10 rövid feladat",
+  file: "rovid.py",
+  sections: Object.keys(TASKS).map(Number).map(n => {
+    const T = TASKS[n];
+    const probes = DATA.cases[n].map(c => c.call);
+    return {
+      id: "f" + n, chap: `${n}. feladat · ${T.step}`, title: T.title, noInput: true, height: HEIGHTS[n] || 300,
+      lead: `<span class="src">${T.src}</span>`,
+      starter: DATA.starters[n],
+      tasks: [{ n, step: T.step, html: T.html }],
+      tipTitle: "Ha elakadtál",
+      tip: `<details><summary>Mutasd a tippet</summary><p>${T.tip}</p></details>`,
+      runs: [{ inputs: [], probes }],
+      check: { [n]: checkFor(n) }
+    };
+  })
+});
+})();
+</script>
+<script src="../../nav.js?v=4d85ef74" defer></script>
+</body>
+</html>

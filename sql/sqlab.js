@@ -14,12 +14,13 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const MAXROWS = 60;
 
 /* SQLite's messages in plain Hungarian; the second value is the word to underline in the editor */
-function explain(msg) {
+function explain(msg, schema) {
+  const tables = Object.keys(schema || {}), withCol = c => tables.find(t => schema[t].some(x => x.name === c)) || tables[0];
   const m = String(msg || "").replace(/^Error:\s*/, "");
   let r;
   if ((r = m.match(/no such column: ([\w.]+)/))) return [`Nincs ilyen oszlop: ${r[1]}. Elírtad, vagy hiányzik a tábla a FROM-ból?`, r[1].split(".").pop()];
-  if ((r = m.match(/no such table: ([\w.]+)/))) return [`Nincs ilyen tábla: ${r[1]}. A táblák: tag, tura, reszvetel.`, r[1]];
-  if ((r = m.match(/ambiguous column name: ([\w.]+)/))) return [`Kétértelmű oszlopnév: ${r[1]}. Több táblában is van ilyen oszlop: írd elé a tábla nevét, pl. tura.${r[1]}.`, r[1]];
+  if ((r = m.match(/no such table: ([\w.]+)/))) return [`Nincs ilyen tábla: ${r[1]}. A táblák: ${tables.join(", ")}.`, r[1]];
+  if ((r = m.match(/ambiguous column name: ([\w.]+)/))) return [`Kétértelmű oszlopnév: ${r[1]}. Több táblában is van ilyen oszlop: írd elé a tábla nevét, pl. ${withCol(r[1])}.${r[1]}.`, r[1]];
   if ((r = m.match(/no such function: (\w+)/))) return [`Nincs ilyen függvény: ${r[1]}.`, r[1]];
   if ((r = m.match(/near "([^"]*)": syntax error/))) return [`Szintaktikai hiba a(z) „${r[1]}” előtt vagy körül. Hiányzik egy vessző, zárójel vagy kulcsszó?`, r[1]];
   if (/incomplete input/.test(m)) return ["A lekérdezés nem teljes: hiányzik a vége (pl. egy zárójel vagy egy feltétel)?", null];
@@ -61,7 +62,7 @@ function query(db, sql) {
     if (!res.length) { const st = db.prepare(s); r.columns = st.getColumnNames(); st.free(); }
     return { columns: r.columns, rows: r.values };
   } catch (e) {
-    const [msg, token] = explain(e.message);
+    const [msg, token] = explain(e.message, P.schema);
     return { err: msg, token };
   }
 }
@@ -89,7 +90,7 @@ function checkTask(T, code) {
   }
   const s = S[0], r = R[0], cols = T.cols.join(", ");
   if (s.columns.length !== r.columns.length) return { msg: `A lekérdezés ${s.columns.length} oszlopot ad, a feladat ${r.columns.length} oszlopot kér, ebben a sorrendben: ${cols}.`, res: s };
-  if (same(T, S[0], R[0])) return { msg: "A mostani adatokkal jó az eredmény, de egy másik adatbázison (más tagokkal és túrákkal) kipróbálva nem. Ne írj be kézzel olyan értéket (számot, nevet, azonosítót), amelyet a lekérdezésnek kellene kiszámolnia.", res: s };
+  if (same(T, S[0], R[0])) return { msg: "A mostani adatokkal jó az eredmény, de egy másik adatbázison (más adatokkal) kipróbálva nem. Ne írj be kézzel olyan értéket (számot, nevet, azonosítót), amelyet a lekérdezésnek kellene kiszámolnia.", res: s };
   if (sameBag(s.rows, r.rows)) return { msg: "A sorok jók, de a sorrendjük nem. Nézd meg, mi szerint és milyen irányban kell rendezni (ORDER BY … DESC?).", res: s };
   if (s.rows.length !== r.rows.length) return { msg: `${s.rows.length} sor jött ki, de a helyes eredmény ${r.rows.length} sor.${s.rows.length > r.rows.length ? " Hiányzik egy feltétel, vagy ismétlődnek sorok (DISTINCT)?" : " Túl szigorú a feltétel?"}`, res: s };
   const round = rows => rows.map(row => row.map(v => typeof v === "number" ? Math.round(v) : v));

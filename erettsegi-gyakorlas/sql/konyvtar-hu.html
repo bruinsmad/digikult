@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>SQL – 10 rövid lekérdezés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../../python/pylab.css">
+<style>
+.src{margin:2px 0 8px;font-size:14.5px;color:var(--muted)}
+.src b{color:var(--py-ink)}
+.learn details summary{cursor:pointer;font-weight:700;color:var(--py-ink)}
+.learn details p{margin:6px 0 0}
+.cols{font-size:14px;color:var(--muted)}
+.cols span{display:inline-block;margin:2px 4px 2px 0;padding:1px 8px;border-radius:3px;background:var(--py-soft);color:var(--py-ink);font-weight:700}
+.cols em{font-style:normal}
+.schema{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px 18px;margin:8px 0 6px}
+.schema .tbl{border:1.5px solid var(--line);border-radius:5px;padding:8px 12px;background:#fff}
+.schema h3{margin:0 0 4px;font:700 16px var(--f-mono);color:var(--py-ink)}
+.schema ul{margin:0;padding-left:18px;font-size:14.5px}
+.schema code{font-weight:700}
+.out.res{white-space:normal;max-height:none}
+.rescount{color:#9fb3aa;font-size:12.5px;margin-bottom:6px}
+.restable{max-height:300px;overflow:auto;border-radius:4px}
+.restable table{border-collapse:collapse;width:100%;font:13.5px/1.4 var(--f-mono)}
+.restable th{position:sticky;top:0;background:#24312c;color:#f2d264;text-align:left;font-weight:700;padding:5px 10px;border-bottom:1px solid #3a4a44}
+.restable td{padding:4px 10px;border-bottom:1px solid #22302b;color:#e2ece5}
+.restable td.num{text-align:right}
+.restable .null{color:#7d8f86}
+.out.res .err{display:block;padding:8px 10px;border-radius:4px;background:#3a1714;color:#ffd7d1;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#erettsegi-gyakorlas">Érettségi gyakorlás</a> › <a href="../../index.html#erettsegi-gyakorlas-sql">SQL</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="8" y="18" width="34" height="46" rx="3" fill="#fffdf6" stroke="#3b6fb6" stroke-width="3"/><path d="M8 30h34M8 42h34M8 54h34" stroke="#3b6fb6" stroke-width="2"/>
+<rect x="54" y="26" width="34" height="38" rx="3" fill="#fffdf6" stroke="#3b6fb6" stroke-width="3"/><path d="M54 38h34M54 50h34" stroke="#3b6fb6" stroke-width="2"/>
+<path d="M42 36c8 0 6 8 12 8M42 48c8 0 6-4 12-4" fill="none" stroke="#5fd0e6" stroke-width="3" stroke-linecap="round"/>
+<circle cx="70" cy="74" r="9" fill="none" stroke="#5fd0e6" stroke-width="3"/><path d="M70 74v-5M70 74l4 2" stroke="#5fd0e6" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+  <div><div class="kicker">Érettségi gyakorlás · SQL</div><h1>10 rövid lekérdezés</h1></div>
+  <div class="meta"><span class="pystat" id="pyStat"><i></i><span id="pyStatTxt">Az adatbázis betöltése…</span></span><span>Kész <b id="solvedCount">0 / 10</b></span><button type="button" class="mbtn" data-download-all>rovid_lekerdezesek.sql letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden lekérdezés és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Az adatbázis</p>
+  <p>Egy iskolai könyvtár adatbázisa három táblából áll: a könyvekből, az olvasókból (a tanulókból) és a kölcsönzésekből. Ha egy könyvet még nem hoztak vissza, a visszahozás napja üres (NULL). Egy könyvből több példány is lehet, ezért ugyanaz a könyv egyszerre több olvasónál is kint lehet.</p>
+  <div class="schema"><div class="tbl"><h3>konyv</h3><ul><li><code>id</code> – a könyv azonosítója</li><li><code>cim</code> – a könyv címe</li><li><code>szerzo</code> – szerző</li><li><code>ev</code> – az első megjelenés éve</li><li><code>oldal</code> – oldalszám</li><li><code>mufaj</code> – műfaj, pl. ifjúsági</li></ul></div><div class="tbl"><h3>olvaso</h3><ul><li><code>id</code> – az olvasó azonosítója</li><li><code>nev</code> – név</li><li><code>osztaly</code> – osztály, pl. 10.B</li></ul></div><div class="tbl"><h3>kolcsonzes</h3><ul><li><code>id</code> – a kölcsönzés azonosítója</li><li><code>olvaso_id</code> – ki vitte el</li><li><code>konyv_id</code> – melyik könyvet</li><li><code>kivitel</code> – a kölcsönzés napja, pl. 2026-10-05</li><li><code>vissza</code> – a visszahozás napja; üres (NULL), ha még nincs visszahozva</li></ul></div></div>
+  <p>Kapcsolatok: <code>kolcsonzes.olvaso_id = olvaso.id</code>, <code>kolcsonzes.konyv_id = konyv.id</code>. A dátumból a <code>YEAR()</code>, <code>MONTH()</code> és <code>DAY()</code> függvény adja az évet, a hónapot és a napot, ahogy az érettségin is.</p>
+</div></section>
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Tíz rövid lekérdezés, egyenként 5 percre. Mindegyik egy-egy érettségin gyakori kérdéstípust gyakoroltat, és mindegyikben van valami, amire figyelni kell. Nagyjából nehézség szerint követik egymást. Bármikor megnézheted a táblákat is, például: <code>SELECT * FROM konyv;</code> Ha ezek már mennek, jöhet a <a href="turak-hu.html">10 gondolkodtató lekérdezés</a>.</p>
+  <p><b>Futtatás</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>): megjelenik a lekérdezés eredménye. <b>Ellenőrzés</b>: az oldal egy másik, más adatokat tartalmazó adatbázison is lefuttatja a lekérdezésedet, így nem elég kézzel beírni a jó értékeket. Az oszlopok nevét szabadon adhatod meg, csak a számuk és a sorrendjük számít. Ha elakadsz, minden feladatnál van egy tipp. A lekérdezéseidet a böngésző automatikusan elmenti, a végén pedig egy <b>.sql</b> fájlba le is töltheted őket, ahogy az érettségin beadnád.</p>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 10</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>rovid_lekerdezesek.sql</b> fájlt (benne van mind a tíz lekérdezésed), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>rovid_lekerdezesek.sql letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Érettségi gyakorlás. Az adatbázis a böngésződben fut (sql.js); a lekérdezéseidet az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-asm.js"></script>
+<script src="../../vendor/codemirror-sql.js"></script>
+<script src="../../sql/sqlab.js"></script>
+<script>
+(() => {
+"use strict";
+const CONF = {
+ "key": "eg-sql-konyvtar-hu-v1",
+ "title": "Érettségi gyakorlás – SQL, 10 rövid lekérdezés",
+ "file": "rovid_lekerdezesek.sql",
+ "dbs": [
+  "CREATE TABLE konyv (id INTEGER PRIMARY KEY, cim TEXT, szerzo TEXT, ev INTEGER, oldal INTEGER, mufaj TEXT);\nCREATE TABLE olvaso (id INTEGER PRIMARY KEY, nev TEXT, osztaly TEXT);\nCREATE TABLE kolcsonzes (id INTEGER PRIMARY KEY, olvaso_id INTEGER, konyv_id INTEGER, kivitel TEXT, vissza TEXT);\nINSERT INTO konyv VALUES (1, 'Egri csillagok', 'Gárdonyi Géza', 1901, 560, 'történelmi');\nINSERT INTO konyv VALUES (2, 'A Pál utcai fiúk', 'Molnár Ferenc', 1906, 208, 'ifjúsági');\nINSERT INTO konyv VALUES (3, 'Az arany ember', 'Jókai Mór', 1872, 496, 'társadalmi');\nINSERT INTO konyv VALUES (4, 'A kőszívű ember fiai', 'Jókai Mór', 1869, 528, 'történelmi');\nINSERT INTO konyv VALUES (5, 'Abigél', 'Szabó Magda', 1970, 384, 'ifjúsági');\nINSERT INTO konyv VALUES (6, 'Az ajtó', 'Szabó Magda', 1987, 288, 'társadalmi');\nINSERT INTO konyv VALUES (7, 'Für Elise', 'Szabó Magda', 2002, 368, 'önéletrajzi');\nINSERT INTO konyv VALUES (8, 'Légy jó mindhalálig', 'Móricz Zsigmond', 1920, 264, 'ifjúsági');\nINSERT INTO konyv VALUES (9, 'Rokonok', 'Móricz Zsigmond', 1932, 296, 'társadalmi');\nINSERT INTO konyv VALUES (10, 'Tüskevár', 'Fekete István', 1957, 344, 'ifjúsági');\nINSERT INTO konyv VALUES (11, 'Vuk', 'Fekete István', 1965, 112, 'ifjúsági');\nINSERT INTO konyv VALUES (12, 'Iskola a határon', 'Ottlik Géza', 1959, 432, 'társadalmi');\nINSERT INTO konyv VALUES (13, 'Édes Anna', 'Kosztolányi Dezső', 1926, 272, 'társadalmi');\nINSERT INTO konyv VALUES (14, 'Pacsirta', 'Kosztolányi Dezső', 1924, 176, 'társadalmi');\nINSERT INTO konyv VALUES (15, 'Utas és holdvilág', 'Szerb Antal', 1937, 256, 'társadalmi');\nINSERT INTO konyv VALUES (16, 'Szent Péter esernyője', 'Mikszáth Kálmán', 1895, 224, 'társadalmi');\nINSERT INTO konyv VALUES (17, 'Rab ember fiai', 'Móra Ferenc', 1909, 192, 'történelmi');\nINSERT INTO konyv VALUES (18, 'Kincskereső kisködmön', 'Móra Ferenc', 1918, 160, 'ifjúsági');\nINSERT INTO konyv VALUES (19, 'Sorstalanság', 'Kertész Imre', 1975, 240, 'önéletrajzi');\nINSERT INTO konyv VALUES (20, 'Puszták népe', 'Illyés Gyula', 1936, 248, 'önéletrajzi');\nINSERT INTO olvaso VALUES (1, 'Kovács Anna', '9.A');\nINSERT INTO olvaso VALUES (2, 'Szabó Bence', '10.B');\nINSERT INTO olvaso VALUES (3, 'Tóth Csilla', '11.A');\nINSERT INTO olvaso VALUES (4, 'Nagy Dániel', '10.A');\nINSERT INTO olvaso VALUES (5, 'Horváth Emese', '9.B');\nINSERT INTO olvaso VALUES (6, 'Varga Ferenc', '11.B');\nINSERT INTO olvaso VALUES (7, 'Kiss Gréta', '12.A');\nINSERT INTO olvaso VALUES (8, 'Molnár Henrik', '10.B');\nINSERT INTO olvaso VALUES (9, 'Németh Ilona', '11.A');\nINSERT INTO olvaso VALUES (10, 'Farkas János', '9.A');\nINSERT INTO olvaso VALUES (11, 'Balogh Kata', '12.B');\nINSERT INTO olvaso VALUES (12, 'Papp László', '10.A');\nINSERT INTO kolcsonzes VALUES (1, 1, 2, '2026-09-04', '2026-09-18');\nINSERT INTO kolcsonzes VALUES (2, 3, 5, '2026-09-07', '2026-09-30');\nINSERT INTO kolcsonzes VALUES (3, 2, 11, '2026-09-08', '2026-09-15');\nINSERT INTO kolcsonzes VALUES (4, 5, 8, '2026-09-14', '2026-10-05');\nINSERT INTO kolcsonzes VALUES (5, 3, 6, '2026-09-30', '2026-10-19');\nINSERT INTO kolcsonzes VALUES (6, 9, 1, '2026-10-01', '2026-10-30');\nINSERT INTO kolcsonzes VALUES (7, 6, 3, '2026-10-05', '2026-11-06');\nINSERT INTO kolcsonzes VALUES (8, 3, 5, '2026-10-06', '2026-10-20');\nINSERT INTO kolcsonzes VALUES (9, 7, 13, '2026-10-08', '2026-10-22');\nINSERT INTO kolcsonzes VALUES (10, 2, 4, '2026-10-12', NULL);\nINSERT INTO kolcsonzes VALUES (11, 9, 19, '2026-10-13', '2026-10-27');\nINSERT INTO kolcsonzes VALUES (12, 1, 18, '2026-10-15', '2026-10-29');\nINSERT INTO kolcsonzes VALUES (13, 6, 14, '2026-10-20', '2026-10-28');\nINSERT INTO kolcsonzes VALUES (14, 8, 3, '2026-10-21', '2026-11-20');\nINSERT INTO kolcsonzes VALUES (15, 3, 12, '2026-10-26', '2026-11-25');\nINSERT INTO kolcsonzes VALUES (16, 7, 15, '2026-11-03', '2026-11-17');\nINSERT INTO kolcsonzes VALUES (17, 4, 10, '2026-11-04', '2026-11-30');\nINSERT INTO kolcsonzes VALUES (18, 9, 3, '2026-11-05', NULL);\nINSERT INTO kolcsonzes VALUES (19, 11, 16, '2026-11-09', '2026-11-23');\nINSERT INTO kolcsonzes VALUES (20, 1, 11, '2026-11-10', '2026-11-13');\nINSERT INTO kolcsonzes VALUES (21, 5, 2, '2026-11-12', '2026-11-26');\nINSERT INTO kolcsonzes VALUES (22, 3, 3, '2026-11-30', '2026-12-18');\nINSERT INTO kolcsonzes VALUES (23, 7, 4, '2026-12-01', NULL);\nINSERT INTO kolcsonzes VALUES (24, 8, 19, '2026-12-02', '2026-12-16');\nINSERT INTO kolcsonzes VALUES (25, 9, 20, '2026-12-03', '2026-12-17');\nINSERT INTO kolcsonzes VALUES (26, 2, 1, '2026-12-07', NULL);\nINSERT INTO kolcsonzes VALUES (27, 4, 5, '2026-12-08', NULL);\nINSERT INTO kolcsonzes VALUES (28, 6, 6, '2026-12-10', '2026-12-21');\nINSERT INTO kolcsonzes VALUES (29, 12, 1, '2026-12-11', NULL);\nINSERT INTO kolcsonzes VALUES (30, 1, 10, '2026-12-14', NULL);\nINSERT INTO kolcsonzes VALUES (31, 9, 4, '2026-12-15', NULL);\n",
+  "CREATE TABLE konyv (id INTEGER PRIMARY KEY, cim TEXT, szerzo TEXT, ev INTEGER, oldal INTEGER, mufaj TEXT);\nCREATE TABLE olvaso (id INTEGER PRIMARY KEY, nev TEXT, osztaly TEXT);\nCREATE TABLE kolcsonzes (id INTEGER PRIMARY KEY, olvaso_id INTEGER, konyv_id INTEGER, kivitel TEXT, vissza TEXT);\nINSERT INTO konyv VALUES (1, 'Kék tenger', 'Szabó Magda', 1898, 494, 'ifjúsági');\nINSERT INTO konyv VALUES (2, 'Abigél', 'Kiss Ferenc', 1878, 186, 'társadalmi');\nINSERT INTO konyv VALUES (3, 'Zöld sziget', 'Bíró Ottó', 1874, 609, 'történelmi');\nINSERT INTO konyv VALUES (4, 'A hídőr', 'Jókai Mór', 1882, 534, 'krimi');\nINSERT INTO konyv VALUES (5, 'Téli út', 'Jókai Mór', 1921, 182, 'krimi');\nINSERT INTO konyv VALUES (6, 'Három nővér', 'Jókai Mór', 2004, 216, 'történelmi');\nINSERT INTO konyv VALUES (7, 'Az óra', 'Lengyel Pál', 2009, 153, 'krimi');\nINSERT INTO konyv VALUES (8, 'Régi ház', 'Jókai Mór', 1916, 137, 'történelmi');\nINSERT INTO konyv VALUES (9, 'A komp', 'Szabó Magda', 1967, 237, 'ifjúsági');\nINSERT INTO konyv VALUES (10, 'Viharmadár', 'Bíró Ottó', 1938, 275, 'ifjúsági');\nINSERT INTO konyv VALUES (11, 'Őszi levelek', 'Bíró Ottó', 2006, 282, 'társadalmi');\nINSERT INTO konyv VALUES (12, 'A torony', 'Jókai Mór', 2000, 154, 'ifjúsági');\nINSERT INTO konyv VALUES (13, 'Vörös hajó', 'Bíró Ottó', 1912, 598, 'krimi');\nINSERT INTO konyv VALUES (14, 'Kilenc nap', 'Szabó Magda', 1979, 554, 'társadalmi');\nINSERT INTO konyv VALUES (15, 'A kulcs', 'Szabó Magda', 1923, 274, 'történelmi');\nINSERT INTO konyv VALUES (16, 'Hajnalfény', 'Jókai Mór', 2007, 397, 'krimi');\nINSERT INTO konyv VALUES (17, 'Az erdész', 'Szabó Magda', 1974, 384, 'ifjúsági');\nINSERT INTO konyv VALUES (18, 'Csendes utca', 'Jókai Mór', 1991, 518, 'történelmi');\nINSERT INTO olvaso VALUES (1, 'Papp Lili', '12.B');\nINSERT INTO olvaso VALUES (2, 'Lakatos Márton', '11.B');\nINSERT INTO olvaso VALUES (3, 'Rácz Lili', '11.B');\nINSERT INTO olvaso VALUES (4, 'Takács Zsófia', '9.A');\nINSERT INTO olvaso VALUES (5, 'Takács Nóra', '10.B');\nINSERT INTO olvaso VALUES (6, 'Nagy Nóra', '12.C');\nINSERT INTO olvaso VALUES (7, 'Papp Nóra', '9.A');\nINSERT INTO olvaso VALUES (8, 'Nagy Olivér', '12.C');\nINSERT INTO olvaso VALUES (9, 'Simon Judit', '10.C');\nINSERT INTO olvaso VALUES (10, 'Oláh Lili', '11.C');\nINSERT INTO olvaso VALUES (11, 'Oláh Olivér', '11.B');\nINSERT INTO olvaso VALUES (12, 'Simon Nóra', '12.B');\nINSERT INTO olvaso VALUES (13, 'Fekete Olivér', '12.B');\nINSERT INTO olvaso VALUES (14, 'Fekete Petra', '9.B');\nINSERT INTO kolcsonzes VALUES (1, 8, 4, '2025-09-06', '2025-09-16');\nINSERT INTO kolcsonzes VALUES (2, 3, 5, '2025-09-08', '2025-10-07');\nINSERT INTO kolcsonzes VALUES (3, 12, 16, '2025-09-12', NULL);\nINSERT INTO kolcsonzes VALUES (4, 7, 9, '2025-09-16', '2025-10-03');\nINSERT INTO kolcsonzes VALUES (5, 3, 14, '2025-09-20', '2025-10-12');\nINSERT INTO kolcsonzes VALUES (6, 1, 3, '2025-09-24', NULL);\nINSERT INTO kolcsonzes VALUES (7, 2, 1, '2025-09-26', '2025-10-22');\nINSERT INTO kolcsonzes VALUES (8, 3, 1, '2025-09-28', NULL);\nINSERT INTO kolcsonzes VALUES (9, 8, 11, '2025-10-01', '2025-10-25');\nINSERT INTO kolcsonzes VALUES (10, 12, 13, '2025-10-02', '2025-10-21');\nINSERT INTO kolcsonzes VALUES (11, 6, 13, '2025-10-06', NULL);\nINSERT INTO kolcsonzes VALUES (12, 6, 6, '2025-10-07', NULL);\nINSERT INTO kolcsonzes VALUES (13, 1, 5, '2025-10-08', '2025-10-16');\nINSERT INTO kolcsonzes VALUES (14, 1, 3, '2025-10-11', '2025-11-04');\nINSERT INTO kolcsonzes VALUES (15, 9, 9, '2025-10-15', '2025-10-24');\nINSERT INTO kolcsonzes VALUES (16, 1, 4, '2025-10-18', '2025-11-07');\nINSERT INTO kolcsonzes VALUES (17, 6, 10, '2025-10-22', NULL);\nINSERT INTO kolcsonzes VALUES (18, 4, 9, '2025-10-23', '2025-11-20');\nINSERT INTO kolcsonzes VALUES (19, 1, 7, '2025-10-25', '2025-11-15');\nINSERT INTO kolcsonzes VALUES (20, 10, 1, '2025-10-28', '2025-11-06');\nINSERT INTO kolcsonzes VALUES (21, 12, 3, '2025-10-31', '2025-11-25');\nINSERT INTO kolcsonzes VALUES (22, 4, 6, '2025-11-03', '2025-11-24');\nINSERT INTO kolcsonzes VALUES (23, 7, 11, '2025-11-05', '2025-11-27');\nINSERT INTO kolcsonzes VALUES (24, 2, 13, '2025-11-07', '2025-12-07');\nINSERT INTO kolcsonzes VALUES (25, 7, 16, '2025-11-09', '2025-11-20');\nINSERT INTO kolcsonzes VALUES (26, 11, 9, '2025-11-10', '2025-11-15');\nINSERT INTO kolcsonzes VALUES (27, 8, 12, '2025-11-12', '2025-12-09');\nINSERT INTO kolcsonzes VALUES (28, 1, 8, '2025-11-15', NULL);\nINSERT INTO kolcsonzes VALUES (29, 4, 7, '2025-11-19', '2025-11-30');\nINSERT INTO kolcsonzes VALUES (30, 9, 12, '2025-11-20', '2025-12-10');\nINSERT INTO kolcsonzes VALUES (31, 1, 13, '2025-11-21', '2025-12-17');\nINSERT INTO kolcsonzes VALUES (32, 1, 14, '2025-11-23', '2025-12-13');\nINSERT INTO kolcsonzes VALUES (33, 11, 13, '2025-11-26', '2025-12-03');\nINSERT INTO kolcsonzes VALUES (34, 1, 6, '2025-11-27', '2025-12-25');\nINSERT INTO kolcsonzes VALUES (35, 8, 15, '2025-11-28', '2025-12-07');\nINSERT INTO kolcsonzes VALUES (36, 12, 16, '2025-11-30', '2025-12-24');\nINSERT INTO kolcsonzes VALUES (37, 7, 5, '2025-12-03', NULL);\nINSERT INTO kolcsonzes VALUES (38, 10, 5, '2025-12-04', '2025-12-25');\n"
+ ],
+ "schema": {
+  "konyv": [
+   {
+    "name": "id",
+    "info": "a könyv azonosítója"
+   },
+   {
+    "name": "cim",
+    "info": "a könyv címe"
+   },
+   {
+    "name": "szerzo",
+    "info": "szerző"
+   },
+   {
+    "name": "ev",
+    "info": "az első megjelenés éve"
+   },
+   {
+    "name": "oldal",
+    "info": "oldalszám"
+   },
+   {
+    "name": "mufaj",
+    "info": "műfaj, pl. ifjúsági"
+   }
+  ],
+  "olvaso": [
+   {
+    "name": "id",
+    "info": "az olvasó azonosítója"
+   },
+   {
+    "name": "nev",
+    "info": "név"
+   },
+   {
+    "name": "osztaly",
+    "info": "osztály, pl. 10.B"
+   }
+  ],
+  "kolcsonzes": [
+   {
+    "name": "id",
+    "info": "a kölcsönzés azonosítója"
+   },
+   {
+    "name": "olvaso_id",
+    "info": "ki vitte el"
+   },
+   {
+    "name": "konyv_id",
+    "info": "melyik könyvet"
+   },
+   {
+    "name": "kivitel",
+    "info": "a kölcsönzés napja, pl. 2026-10-05"
+   },
+   {
+    "name": "vissza",
+    "info": "a visszahozás napja; üres (NULL), ha még nincs visszahozva"
+   }
+  ]
+ },
+ "tasks": [
+  {
+   "n": 1,
+   "step": "Szűrés",
+   "title": "Rövid és nem túl régi",
+   "src": "Kapcsolódó óra: <b>Szűrés</b> (két feltétel egyszerre).",
+   "html": "Készíts lekérdezést, amely megadja az 1950 után megjelent, 300 oldalnál rövidebb könyvek címét és oldalszámát! A lista oldalszám szerint növekvő sorrendben jelenjen meg!",
+   "cols": [
+    "cím",
+    "oldalszám"
+   ],
+   "tip": "Mindkét feltételnek egyszerre kell teljesülnie. A <code>WHERE</code> után két feltételt <code>AND</code>-del vagy <code>OR</code>-ral köthetsz össze: melyik való ide?",
+   "ref": "SELECT cim, oldal FROM konyv WHERE ev > 1950 AND oldal < 300 ORDER BY oldal;",
+   "wrong": [
+    [
+     "SELECT cim, oldal FROM konyv WHERE ev > 1950 OR oldal < 300 ORDER BY oldal;",
+     "Az OR-hoz elég, ha az egyik feltétel igaz. Itt mindkettőnek teljesülnie kell: AND."
+    ],
+    [
+     "SELECT cim, oldal FROM konyv WHERE ev > 1950 AND oldal < 300 ORDER BY oldal DESC;",
+     "Növekvő sorrend kell: a DESC csökkenőt ad."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 2,
+   "step": "LIKE",
+   "title": "A tizedikesek",
+   "src": "Kapcsolódó óra: <b>Szűrés</b> (LIKE).",
+   "html": "Készíts lekérdezést, amely megadja a 10. évfolyamos olvasók nevét és osztályát, osztály szerint, azon belül név szerint ábécérendben! (Az osztály például <code>10.B</code> alakú.)",
+   "cols": [
+    "név",
+    "osztály"
+   ],
+   "tip": "A 10. évfolyamosok osztálya <code>10.</code>-zal kezdődik, a folytatás bármi lehet. A <code>LIKE</code> mintájában a <code>%</code> tetszőleges folytatást jelent. Két rendezési szempontot vesszővel sorolj fel.",
+   "ref": "SELECT nev, osztaly FROM olvaso WHERE osztaly LIKE '10.%' ORDER BY osztaly, nev;",
+   "wrong": [
+    [
+     "SELECT nev, osztaly FROM olvaso WHERE osztaly = '10.%' ORDER BY osztaly, nev;",
+     "Az = jel pontosan a „10.%” szöveget keresi. Mintához LIKE kell."
+    ],
+    [
+     "SELECT nev, osztaly FROM olvaso WHERE osztaly LIKE '10.%' ORDER BY nev;",
+     "Először osztály, azon belül név szerint rendezz: ORDER BY osztaly, nev."
+    ],
+    [
+     "SELECT nev, osztaly FROM olvaso WHERE osztaly LIKE '1%' ORDER BY osztaly, nev;",
+     "A „1%” mintára a 11. és a 12. évfolyam is illeszkedik. A 10-es legyen benne a mintában."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1,
+    0
+   ]
+  },
+  {
+   "n": 3,
+   "step": "LIMIT",
+   "title": "A leghosszabb ifjúsági könyv",
+   "src": "Kapcsolódó óra: <b>Záradékok</b> (rendezés és LIMIT).",
+   "html": "Melyik a leghosszabb ifjúsági könyv? Add meg a címét, a szerzőjét és az oldalszámát! (A műfaj értéke: <code>ifjúsági</code>.)",
+   "cols": [
+    "cím",
+    "szerző",
+    "oldalszám"
+   ],
+   "tip": "Szűrj a műfajra, rendezd a könyveket úgy, hogy a leghosszabb kerüljön felülre, és csak az első sort tartsd meg.",
+   "ref": "SELECT cim, szerzo, oldal FROM konyv WHERE mufaj = 'ifjúsági' ORDER BY oldal DESC LIMIT 1;",
+   "wrong": [
+    [
+     "SELECT cim, szerzo, oldal FROM konyv ORDER BY oldal DESC LIMIT 1;",
+     "Ez az összes könyv közül a leghosszabb. Csak az ifjúsági könyvek számítanak."
+    ],
+    [
+     "SELECT cim, szerzo, oldal FROM konyv WHERE mufaj = 'ifjúsági' ORDER BY oldal LIMIT 1;",
+     "Ez a legrövidebb: a rendezés növekvő. A leghosszabbhoz csökkenő sorrend kell (DESC)."
+    ]
+   ],
+   "height": 190
+  },
+  {
+   "n": 4,
+   "step": "IS NULL",
+   "title": "Ami még kint van",
+   "src": "Kapcsolódó óra: <b>Szűrés</b> (NULL) és <b>Táblák összekapcsolása</b>.",
+   "html": "Mely könyveket nem hozták még vissza? Add meg a könyv címét és a kölcsönzés napját! A legrégebben kölcsönzött könyv legyen az első!",
+   "cols": [
+    "cím",
+    "kölcsönzés napja"
+   ],
+   "tip": "Amit még nem hoztak vissza, annál a <code>vissza</code> mező üres. Az üres értéket nem az = jellel kell vizsgálni.",
+   "ref": "SELECT cim, kivitel FROM konyv, kolcsonzes WHERE konyv.id = kolcsonzes.konyv_id AND vissza IS NULL ORDER BY kivitel;",
+   "wrong": [
+    [
+     "SELECT cim, kivitel FROM konyv, kolcsonzes WHERE konyv.id = kolcsonzes.konyv_id AND vissza = NULL ORDER BY kivitel;",
+     "Az üres értéket nem lehet = jellel vizsgálni: vissza IS NULL kell."
+    ],
+    [
+     "SELECT cim, kivitel FROM konyv, kolcsonzes WHERE konyv.id = kolcsonzes.konyv_id AND vissza IS NULL ORDER BY kivitel DESC;",
+     "A legrégebbi legyen elöl: a dátum szerint növekvő sorrend kell."
+    ],
+    [
+     "SELECT cim, kivitel FROM konyv, kolcsonzes WHERE vissza IS NULL ORDER BY kivitel;",
+     "Minden könyv minden kölcsönzéssel összepárosodott. Hiányzik a kapcsolat: konyv.id = kolcsonzes.konyv_id."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 5,
+   "step": "GROUP BY",
+   "title": "Átlagos hossz műfajonként",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b>.",
+   "html": "Műfajonként hány könyv van, és átlagosan hány oldalasak? Az átlagot egészre kerekítsd! A lista a könyvek száma szerint csökkenő sorrendben jelenjen meg!",
+   "cols": [
+    "műfaj",
+    "könyvek száma",
+    "átlagos oldalszám"
+   ],
+   "tip": "Minden műfajból egy sor kell: <code>GROUP BY mufaj</code>. A darabszám <code>COUNT(*)</code>, az átlag <code>AVG(oldal)</code>, a kerekítés <code>ROUND(…)</code>. A rendezésben is állhat összesítő függvény.",
+   "ref": "SELECT mufaj, COUNT(*), ROUND(AVG(oldal)) FROM konyv GROUP BY mufaj ORDER BY COUNT(*) DESC;",
+   "wrong": [
+    [
+     "SELECT mufaj, COUNT(*), AVG(oldal) FROM konyv GROUP BY mufaj ORDER BY COUNT(*) DESC;",
+     "Az átlagot még egészre kell kerekíteni: ROUND(AVG(oldal))."
+    ],
+    [
+     "SELECT mufaj, COUNT(*), SUM(oldal) FROM konyv GROUP BY mufaj ORDER BY COUNT(*) DESC;",
+     "A SUM az oldalak összegét adja. Az átlag: AVG."
+    ]
+   ],
+   "height": 190,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 6,
+   "step": "DISTINCT",
+   "title": "Jókai olvasói",
+   "src": "Kapcsolódó óra: <b>Táblák összekapcsolása</b> (három tábla).",
+   "html": "Kik kölcsönöztek már Jókai Mór valamelyik könyvéből? Mindenkinek a neve csak egyszer jelenjen meg!",
+   "cols": [
+    "név"
+   ],
+   "tip": "A név az <code>olvaso</code>, a szerző a <code>konyv</code> táblában van, a kettőt a <code>kolcsonzes</code> köti össze. Három táblához két kapcsolat kell. Aki két Jókai-könyvet is elvitt, az se szerepeljen kétszer.",
+   "ref": "SELECT DISTINCT nev FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND konyv.id = kolcsonzes.konyv_id AND szerzo = 'Jókai Mór';",
+   "wrong": [
+    [
+     "SELECT nev FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND konyv.id = kolcsonzes.konyv_id AND szerzo = 'Jókai Mór';",
+     "Valaki többször is szerepel, mert több kölcsönzése volt. Írd a SELECT után: DISTINCT."
+    ],
+    [
+     "SELECT DISTINCT nev FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND szerzo = 'Jókai Mór';",
+     "Hiányzik a könyv és a kölcsönzés kapcsolata (konyv.id = kolcsonzes.konyv_id), így mindenki megjelent, aki bármit kölcsönzött."
+    ]
+   ],
+   "height": 210
+  },
+  {
+   "n": 7,
+   "step": "HAVING",
+   "title": "A szorgalmas olvasók",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b> (GROUP BY és HAVING).",
+   "html": "Készíts lekérdezést, amely megadja azoknak az olvasóknak a nevét és kölcsönzéseik számát, akik legalább négyszer kölcsönöztek! A legtöbbet kölcsönző olvasó legyen az első!",
+   "cols": [
+    "név",
+    "kölcsönzések száma"
+   ],
+   "tip": "Olvasónként csoportosíts, és számold meg a sorokat. A csoportra vonatkozó feltétel (legalább négy) nem a WHERE-be, hanem a <code>HAVING</code>-be kerül.",
+   "ref": "SELECT nev, COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id GROUP BY olvaso.id, nev HAVING COUNT(*) >= 4 ORDER BY COUNT(*) DESC;",
+   "wrong": [
+    [
+     "SELECT nev, COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id GROUP BY olvaso.id, nev HAVING COUNT(*) > 4 ORDER BY COUNT(*) DESC;",
+     "„Legalább négyszer”: a 4 is beleszámít, tehát >= kell."
+    ],
+    [
+     "SELECT nev, COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id GROUP BY olvaso.id, nev ORDER BY COUNT(*) DESC;",
+     "Ez mindenkit felsorol. Csak azok kellenek, akik legalább négyszer kölcsönöztek: HAVING."
+    ],
+    [
+     "SELECT nev, COUNT(vissza) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id GROUP BY olvaso.id, nev HAVING COUNT(vissza) >= 4 ORDER BY COUNT(vissza) DESC;",
+     "A COUNT(vissza) kihagyja az üres értékeket, vagyis a még vissza nem hozott könyveket. Minden kölcsönzés számít: COUNT(*)."
+    ]
+   ],
+   "height": 210,
+   "order": [
+    1
+   ]
+  },
+  {
+   "n": 8,
+   "step": "MONTH()",
+   "title": "Októberi kölcsönzések",
+   "src": "A dátumfüggvények az érettségin is így működnek.",
+   "html": "Hányszor kölcsönöztek könyvet októberben a 11. évfolyamos tanulók? A lekérdezés egyetlen számot adjon!",
+   "cols": [
+    "kölcsönzések száma"
+   ],
+   "tip": "A hónap számát a <code>MONTH(kivitel)</code> adja meg. Az évfolyam az osztály elejéből derül ki, ahogy a 2. feladatban. Ha ugyanaz a tanuló kétszer kölcsönzött, az két kölcsönzés.",
+   "ref": "SELECT COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id AND osztaly LIKE '11.%' AND MONTH(kivitel) = 10;",
+   "wrong": [
+    [
+     "SELECT COUNT(DISTINCT olvaso.id) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id AND osztaly LIKE '11.%' AND MONTH(kivitel) = 10;",
+     "Ez a tanulókat számolja meg. A kölcsönzések száma kell: aki kétszer kölcsönzött, az kettőnek számít."
+    ],
+    [
+     "SELECT COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id AND osztaly LIKE '11.%' AND MONTH(vissza) = 10;",
+     "Nem a visszahozás, hanem a kölcsönzés hónapja számít: MONTH(kivitel)."
+    ],
+    [
+     "SELECT COUNT(*) FROM olvaso, kolcsonzes WHERE olvaso.id = kolcsonzes.olvaso_id AND osztaly LIKE '11.%';",
+     "Ez az összes kölcsönzésük száma. Csak az októberiek kellenek: MONTH(kivitel) = 10."
+    ],
+    [
+     "SELECT COUNT(*) FROM kolcsonzes WHERE MONTH(kivitel) = 10;",
+     "Ez az összes októberi kölcsönzés. Csak a 11. évfolyamosoké kell: kösd hozzá az olvaso táblát."
+    ]
+   ],
+   "height": 190
+  },
+  {
+   "n": 9,
+   "step": "Allekérdezés",
+   "title": "Ugyanattól a szerzőtől",
+   "src": "Kapcsolódó óra: <b>Allekérdezések</b>. Az „ugyanaz, mint…” az érettségi egyik visszatérő kérdése.",
+   "html": "Aki szerette az Abigél című könyvet, talán mást is olvasna a szerzőjétől. Add meg azoknak a könyveknek a címét, amelyeket ugyanaz a szerző írt, mint az Abigélt! Maga az Abigél ne szerepeljen a listában! A szerző nevét ne te írd be, hanem a lekérdezés keresse ki!",
+   "cols": [
+    "cím"
+   ],
+   "tip": "Kezdd a belső lekérdezéssel: ki írta az Abigélt? Ezt zárójelben beírhatod a külső lekérdezés feltételébe: <code>szerzo = (SELECT …)</code>. Az Abigélt egy második feltétellel zárd ki.",
+   "ref": "SELECT cim FROM konyv WHERE szerzo = (SELECT szerzo FROM konyv WHERE cim = 'Abigél') AND cim <> 'Abigél';",
+   "wrong": [
+    [
+     "SELECT cim FROM konyv WHERE szerzo = 'Szabó Magda' AND cim <> 'Abigél';",
+     "Kézzel írtad be a szerző nevét. Egy allekérdezéssel kerestesd ki: (SELECT szerzo FROM konyv WHERE cim = 'Abigél')."
+    ],
+    [
+     "SELECT cim FROM konyv WHERE szerzo = (SELECT szerzo FROM konyv WHERE cim = 'Abigél');",
+     "Maga az Abigél is benne maradt a listában. Zárd ki még egy feltétellel: cim <> 'Abigél'."
+    ]
+   ],
+   "height": 210
+  },
+  {
+   "n": 10,
+   "step": "SUM",
+   "title": "Ki olvasta a legtöbbet?",
+   "src": "Kapcsolódó óra: <b>Csoportosítás</b> és <b>Táblák összekapcsolása</b> (három tábla).",
+   "html": "Tegyük fel, hogy aki visszahozott egy könyvet, az végig is olvasta. Ki olvasta összesen a legtöbb oldalt? Add meg a nevét és az elolvasott oldalak számát! A még vissza nem hozott könyvek nem számítanak; ha valaki egy könyvet kétszer is kikölcsönzött és visszahozott, az kétszer számít.",
+   "cols": [
+    "név",
+    "elolvasott oldalak"
+   ],
+   "tip": "Építsd fel lépésenként: kapcsold össze a három táblát, hagyd ki azokat a sorokat, ahol a <code>vissza</code> üres, csoportosíts olvasónként, és add össze az oldalszámokat. Az első helyezetthez rendezés és <code>LIMIT 1</code> kell.",
+   "ref": "SELECT nev, SUM(oldal) FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND konyv.id = kolcsonzes.konyv_id AND vissza IS NOT NULL GROUP BY olvaso.id, nev ORDER BY SUM(oldal) DESC LIMIT 1;",
+   "wrong": [
+    [
+     "SELECT nev, SUM(oldal) FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND konyv.id = kolcsonzes.konyv_id GROUP BY olvaso.id, nev ORDER BY SUM(oldal) DESC LIMIT 1;",
+     "Ebben a még vissza nem hozott könyvek is benne vannak. Csak az számít, ahol a vissza nem üres: vissza IS NOT NULL."
+    ],
+    [
+     "SELECT nev, COUNT(*) FROM olvaso, kolcsonzes, konyv WHERE olvaso.id = kolcsonzes.olvaso_id AND konyv.id = kolcsonzes.konyv_id AND vissza IS NOT NULL GROUP BY olvaso.id, nev ORDER BY COUNT(*) DESC LIMIT 1;",
+     "Ez a könyvek száma. Az oldalak számát kell összeadni: SUM(oldal)."
+    ]
+   ],
+   "height": 230
+  }
+ ]
+};
+SQLAB_START(CONF);
+})();
+</script>
+<script src="../../nav.js?v=4d85ef74" defer></script>
+</body>
+</html>

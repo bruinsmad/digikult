@@ -807,6 +807,18 @@
             title: { hu: "Python: rövid, gondolkodtató emelt szintű feladatok", en: "Python: short advanced-level tasks that make you think" },
             pages: [
               {
+                id: "eg-python-rovid",
+                kind: "practice",
+                minutes: 75,
+                title: { hu: "10 rövid feladat", en: "10 short tasks" },
+                desc: {
+                  hu: "5–10 perces feladatok érettségi ötletekből: Szójáték, Nézőtér, Helyjegy, Lottó, Fej vagy írás, Közúti ellenőrzés, IPv6, Expedíció, Hiányzások, Választások. Néhány sor mindegyik, de ki kell találni, hogyan. Kezdd ezzel!",
+                  en: "5–10 minute tasks based on past exam ideas, a few lines each. Start here (Hungarian only)."
+                },
+                files: { hu: "erettsegi-gyakorlas/python/rovid-hu.html" },
+                progress: { chapters: 10, keys: { hu: "eg-python-rovid-hu-v1" } }
+              },
+              {
                 id: "eg-python-gondolkodtato",
                 kind: "practice",
                 minutes: 120,
@@ -825,6 +837,18 @@
             title: { hu: "SQL: gondolkodtató lekérdezések egy érettségi jellegű adatbázison", en: "SQL: queries that make you think, on an exam-style database" },
             pages: [
               {
+                id: "eg-sql-konyvtar",
+                kind: "practice",
+                minutes: 50,
+                title: { hu: "10 rövid lekérdezés", en: "10 short queries" },
+                desc: {
+                  hu: "Egy iskolai könyvtár három táblája: AND, LIKE, LIMIT, IS NULL, GROUP BY, DISTINCT, HAVING, MONTH(), allekérdezés és SUM, egyenként 5 percben. Kezdd ezzel!",
+                  en: "A school library's three tables, about five minutes per query. Start here (Hungarian only)."
+                },
+                files: { hu: "erettsegi-gyakorlas/sql/konyvtar-hu.html" },
+                progress: { chapters: 10, keys: { hu: "eg-sql-konyvtar-hu-v1" } }
+              },
+              {
                 id: "eg-sql-turak",
                 kind: "practice",
                 minutes: 90,
@@ -842,6 +866,18 @@
             id: "excel",
             title: { hu: "Táblázatkezelés: gondolkodtató érettségi feladatok a böngészőben", en: "Spreadsheets: exam tasks that make you think, in the browser" },
             pages: [
+              {
+                id: "eg-excel-rovid",
+                kind: "practice",
+                minutes: 50,
+                title: { hu: "10 rövid Excel-feladat", en: "10 short spreadsheet tasks" },
+                desc: {
+                  hu: "Arány, vegyes hivatkozás, HA és ÉS, SZUMHA, kerekítés felfelé, óra és perc, KÖZÉP, ponthatárok és göngyölt összeg, egyenként 5 percben. Kezdd ezzel!",
+                  en: "Shares, mixed references, SUMIF, rounding up, grade boundaries and running totals, about five minutes each. Start here (Hungarian only)."
+                },
+                files: { hu: "erettsegi-gyakorlas/excel/rovid-hu.html" },
+                progress: { chapters: 10, keys: { hu: "eg-excel-rovid-hu-v1" } }
+              },
               {
                 id: "eg-excel-gondolkodtato",
                 kind: "practice",

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/* moving between pages: the old page drifts aside and fades, the new one glides in; the rail holds still */@view-transition{navigation:auto}.rail{view-transition-name:rail}::view-transition-group(root){animation:none}::view-transition-old(root){animation:dk-out .2s cubic-bezier(.4,0,1,1) both}::view-transition-new(root){animation:dk-in .38s cubic-bezier(.16,1,.3,1) .06s both}::view-transition-old(rail),::view-transition-new(rail){animation:none}@keyframes dk-out{to{opacity:0;transform:translateX(-18px)}}@keyframes dk-in{from{opacity:0;transform:translateX(26px)}}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+<title>Excel – 10 rövid táblázatkezelési feladat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../../excel/mission.css">
+<link rel="stylesheet" href="../../excel/sheet.css">
+<link rel="stylesheet" href="../../python/pylab.css">
+<style>
+:root{--py:#107c41;--py-ink:#0b5a2f;--py-soft:#e3f1e8}
+.src{margin:2px 0 8px;font-size:14.5px;color:var(--muted)}
+.src b{color:var(--py-ink)}
+.learn details summary{cursor:pointer;font-weight:700;color:var(--py-ink)}
+.learn details p{margin:6px 0 0}
+.xsec .ed-card .xl{max-width:100%}
+.xsec .sheet-host{margin-bottom:4px}
+.fnlist{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 0}
+.fnlist code{font-weight:700;color:var(--py-ink);background:var(--py-soft);border-radius:3px;padding:1px 6px}
+</style>
+</head>
+<body>
+<header class="rail"><div class="in">
+  <a class="home" href="../../index.html">Digitális kultúra</a>
+  <span class="crumb"><a href="../../index.html#erettsegi-gyakorlas">Érettségi gyakorlás</a> › <a href="../../index.html#erettsegi-gyakorlas-excel">Excel</a></span>
+</div></header>
+<div class="top">
+  <span class="art" aria-hidden="true"><svg viewBox="0 0 96 96"><ellipse cx="48" cy="88" rx="30" ry="5" fill="#000" opacity=".25"/>
+<rect x="10" y="14" width="76" height="64" rx="3" fill="#fff"/><rect x="10" y="14" width="76" height="12" rx="3" fill="#107c41"/>
+<g stroke="#cfd8d2" stroke-width="1.6"><path d="M10 40h76M10 54h76M10 68h76M32 26v52M56 26v52"/></g>
+<rect x="56" y="40" width="30" height="14" fill="#e3f1e8" stroke="#107c41" stroke-width="2.6"/><rect x="83" y="51" width="6" height="6" fill="#107c41"/>
+<text x="16" y="23.5" font-family="JetBrains Mono,monospace" font-weight="700" font-size="8.5" fill="#fff">fx =HA(…)</text>
+<circle cx="78" cy="78" r="9" fill="#fff" stroke="#5fd0e6" stroke-width="3"/><path d="M78 78v-5M78 78l4 2" stroke="#5fd0e6" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+  <div><div class="kicker">Érettségi gyakorlás · Táblázatkezelés</div><h1>10 rövid Excel-feladat</h1></div>
+  <div class="meta"><span>Kész <b id="solvedCount">0 / 10</b></span><button type="button" class="mbtn" data-download-all>rovid_kepletek.txt letöltése</button><button type="button" class="mbtn" id="resetBtn" title="Minden képlet és eredmény törlése ebben a böngészőben">Újrakezdés</button></div>
+</div>
+<nav class="steps" id="steps" aria-label="Feladatok"></nav>
+
+<section class="intro"><div class="card">
+  <p class="chap">Így működik</p>
+  <p>Tíz rövid táblázatkezelési feladat, egyenként 5 percre, olyan részfeladatokból, amilyenek az érettségin rendszeresen előfordulnak: arány, vegyes hivatkozás, feltételes összegzés, kerekítés, ponthatárok. Egy-két képlet mindegyik, de előtte végig kell gondolni, mit is kell kiszámolni. A sorrend nagyjából a nehézséget követi. Ha ezek már mennek, jöhet a <a href="gondolkodtato-hu.html">10 gondolkodtató Excel-feladat</a>.</p>
+  <p>A munkalap úgy működik, mint a magyar Excel: a képlet <code>=</code> jellel kezdődik, a függvény részeit <code>;</code> választja el, a tizedesjel vessző, rögzíteni az <kbd>F4</kbd> billentyűvel vagy <code>$</code> jellel lehet, a képletet a cella sarkában lévő kitöltőjellel másolhatod. Gépelés közben a függvényeket magyarázattal együtt felajánlja. A <b>Képletek</b> gombbal a képleteket látod az eredmények helyett.</p>
+  <p><b>Ellenőrzés</b>: az oldal a képleteidet egy másik adatsorral is kiszámolja, így nem elég kézzel beírni a jó számot, és ha valamit rosszul rögzítettél, az is kiderül. A tipikus hibákra célzott tippet kapsz. A munkádat a böngésző automatikusan elmenti.</p>
+  <p>Használható függvények az eddigieken túl:</p>
+  <div class="fnlist"><code>ÉS</code><code>VAGY</code><code>NEM</code><code>HAHIBA</code><code>DARABHATÖBB</code><code>SZUMHATÖBB</code><code>ÁTLAGHA</code><code>FKERES</code><code>INDEX</code><code>HOL.VAN</code><code>NAGY</code><code>KICSI</code><code>SORSZÁM</code><code>BAL</code><code>JOBB</code><code>KÖZÉP</code><code>HOSSZ</code><code>SZÖVEG.KERES</code><code>ÖSSZEFŰZ</code><code>ABS</code><code>INT</code><code>MARADÉK</code><code>KEREKÍTÉS.FEL</code><code>KEREKÍTÉS.LE</code></div>
+  <div class="row"><label for="nameIn">Neved:</label><input type="text" id="nameIn" autocomplete="name" placeholder="Vezetéknév Keresztnév"></div>
+</div></section>
+
+<div id="sections"></div>
+
+<section id="endPanel"><div class="card">
+  <p class="chap">Eredmény</p>
+  <h2 id="endName">Eredmény</h2>
+  <div class="score" id="endScore">0 / 10</div>
+  <div class="chips" id="endChips"></div>
+  <p>Ha végeztél, töltsd le a <b>rovid_kepletek.txt</b> fájlt (benne van mind a tíz feladat összes képlete), és ha a tanárod kéri, add be a Classroomban, ennek a doboznak a képernyőképével együtt.</p>
+  <div class="btns"><button type="button" class="btn py" data-download-all>rovid_kepletek.txt letöltése</button></div>
+</div></section>
+<footer class="end">Digitális kultúra · Érettségi gyakorlás. A munkalap a böngésződben fut; a képleteidet az oldal nem küldi el sehová, csak ebben a böngészőben tárolja.</footer>
+
+<script src="../../excel/sheet.js"></script>
+<script src="../../excel/sheet-plus.js"></script>
+<script src="../../excel/xlab.js"></script>
+<script>
+(() => {
+"use strict";
+/* a column of values from a starting cell: col("B", 2, [3, 6, 5]) -> { B2: 3, B3: 6, B4: 5 } */
+const col = (c, r, vals) => Object.fromEntries(vals.map((v, i) => [c + (r + i), v]));
+const cells = (...parts) => Object.assign({}, ...parts);
+const NAMES = ["Kovács Anna", "Szabó Bence", "Tóth Csilla", "Nagy Dániel", "Horváth Emese", "Varga Ferenc", "Kiss Gréta", "Molnár Henrik",
+               "Németh Ilona", "Farkas János", "Balogh Kata", "Papp László", "Takács Mária", "Juhász Norbert", "Lakatos Olga"];
+
+const TASKS = [
+{ n: 1, step: "Részesedés", title: "Hány százalékot kaptak?", src: "Érettségi típusfeladat: rész és egész aránya, rögzítéssel.",
+  html: "Egy diákönkormányzati választáson a jelöltek ennyi szavazatot kaptak. Számítsd ki a C2:C7 tartományban, az összes szavazat hányad részét kapta az egyes jelölt! (A cellák százalékformátumúak, ezért nem kell 100-zal szorozni.) A képletet a C2 cellába írd, és másold le a többi cellába!",
+  tip: "Az arány: a jelölt szavazatai osztva az összes szavazattal. Az összeg kiszámítását beírhatod magába a képletbe is. Gondold végig, mi történik a tartománnyal, amikor lefelé másolod a képletet!",
+  grid: { cols: 3, rows: 7, widths: [140, 90, 100],
+    cells: cells({ A1: "Jelölt", B1: "Szavazat", C1: "Arány" }, col("A", 2, NAMES.slice(0, 6)), col("B", 2, [84, 132, 57, 101, 46, 80])),
+    formats: { "C2:C7": "pct1" }, styles: { "A1:C1": "head" }, locked: ["A1:B7", "C1"], select: "C2" },
+  alt: col("B", 2, [120, 45, 98, 33, 150, 61]),
+  targets: [{ range: "C2:C7", ref: "=B2/SZUM($B$2:$B$7)" }],
+  wrong: [
+    { range: "C2:C7", ref: "=B2/SZUM(B2:B7)", tip: "A C2 jó, de lefelé másolva az összegzett tartomány is lejjebb csúszik (B3:B8, …), így egyre kevesebb szavazatot adsz össze. Rögzítsd: $B$2:$B$7." },
+    { range: "C2:C7", ref: "=B2/SZUM($B$2:$B$7)*100", tip: "A 100-zal szorzás itt felesleges: a százalékformátum az arányt (például 0,25) magától 25%-ként írja ki." }] },
+
+{ n: 2, step: "Vegyes hivatkozás", title: "Kölcsönzési díjak", src: "Érettségi típusfeladat: egyetlen képlet egy egész táblázathoz.",
+  html: "Egy kölcsönzőben az A oszlopban lévő eszközök napi díja a B oszlopban, a napok száma az 1. sorban látható. Töltsd ki a C2:F6 tartományt: mennyibe kerül az eszköz annyi napra? Egyetlen képletet írj a C2 cellába úgy, hogy lefelé és jobbra másolva is helyes legyen!",
+  tip: "A napi díj mindig a B oszlopban van, csak a sora változik. A napok száma mindig az 1. sorban van, csak az oszlopa változik. A <code>$</code> jelet csak az elé írd, aminek nem szabad változnia: <code>$B2</code> vagy <code>B$2</code>?",
+  grid: { cols: 6, rows: 6, widths: [120, 90, 80, 80, 80, 80],
+    cells: cells({ A1: "Eszköz", B1: "Napi díj", C1: 1, D1: 2, E1: 5, F1: 7 }, col("A", 2, ["Kerékpár", "Roller", "Kajak", "Sátor", "Görkorcsolya"]), col("B", 2, [3500, 2200, 4800, 2900, 1600])),
+    formats: { "B2:B6": "ft", "C2:F6": "ft" }, styles: { "A1:F1": "head" }, locked: ["A1:B6", "C1:F1"], select: "C2" },
+  alt: cells({ C1: 2, D1: 3, E1: 4, F1: 10 }, col("B", 2, [3900, 2500, 5200, 3100, 1800])),
+  targets: [{ range: "C2:F6", ref: "=$B2*C$1" }],
+  wrong: [
+    { range: "C2:F6", ref: "=B2*C1", tip: "Rögzítés nélkül másoláskor mindkét hivatkozás elcsúszik. A díjnál az oszlopot ($B2), a napoknál a sort (C$1) rögzítsd." },
+    { range: "C2:F6", ref: "=$B$2*$C$1", tip: "Mindent rögzítettél, ezért minden cella ugyanazt számolja. A díj sora és a napok oszlopa változzon: $B2 és C$1." }] },
+
+{ n: 3, step: "HA és ÉS", title: "Felvételi", src: "Érettségi típusfeladat: két feltétel egyszerre.",
+  html: "Egy felvételin két dolgozatot írtak. A szóbelire azokat hívják be, akik mindkét dolgozatból legalább 25 pontot értek el. Írasd ki függvény segítségével a D2:D11 tartományban a <code>behívva</code> vagy a <code>nem</code> szót!",
+  tip: "A két feltételt az <code>ÉS(…;…)</code> függvény kapcsolja össze, és ez lesz a HA első része. A kiírandó szöveget idézőjelbe tedd. Számít-e, hogy az összpontszám magas?",
+  grid: { cols: 4, rows: 11, widths: [140, 90, 90, 100],
+    cells: cells({ A1: "Név", B1: "Magyar", C1: "Matek", D1: "Szóbeli" }, col("A", 2, NAMES.slice(0, 10)), col("B", 2, [31, 25, 44, 18, 27, 24, 38, 12, 25, 40]), col("C", 2, [28, 33, 21, 46, 25, 39, 30, 15, 24, 37])),
+    styles: { "A1:D1": "head" }, locked: ["A1:C11", "D1"], select: "D2" },
+  alt: cells(col("B", 2, [20, 41, 25, 30, 11, 35, 24, 26, 48, 25]), col("C", 2, [40, 25, 25, 19, 22, 31, 24, 45, 10, 36])),
+  targets: [{ range: "D2:D11", ref: '=HA(ÉS(B2>=25;C2>=25);"behívva";"nem")' }],
+  wrong: [
+    { range: "D2:D11", ref: '=HA(ÉS(B2>25;C2>25);"behívva";"nem")', tip: "„Legalább 25 pont”: a 25 pont is elég, tehát >= kell." },
+    { range: "D2:D11", ref: '=HA(VAGY(B2>=25;C2>=25);"behívva";"nem")', tip: "A VAGY-hoz elég, ha az egyik dolgozat sikerült. Itt mindkettőből el kell érni a 25 pontot: ÉS." },
+    { range: "D2:D11", ref: '=HA(B2+C2>=50;"behívva";"nem")', tip: "Nem az összpontszám számít: külön-külön mindkét dolgozatból kell legalább 25 pont." }] },
+
+{ n: 4, step: "SZUMHA", title: "Mire ment el a pénz?", src: "Ötlet: <b>Lángos</b> (érettségi): feltételes összegzés.",
+  html: "Az A:B oszlopokban egy hónap kiadásai láthatók. Számítsd ki az E2:E5 tartományban függvény segítségével, mennyit költöttek összesen az egyes kategóriákra! A képletet az E2 cellába írd, és másold le!",
+  tip: "<code>SZUMHA(tartomány; kritérium; összeg_tartomány)</code>. A kritérium ne begépelt szöveg legyen, hanem hivatkozás a D oszlop cellájára, így a képlet másolható. Melyik részeknek nem szabad elcsúsznia?",
+  grid: { cols: 5, rows: 13, widths: [120, 90, 24, 120, 100],
+    cells: cells({ A1: "Kategória", B1: "Összeg", D1: "Kategória", E1: "Összesen" }, col("A", 2, ["Étel", "Utazás", "Étel", "Ruha", "Szórakozás", "Étel", "Utazás", "Ruha", "Étel", "Szórakozás", "Utazás", "Étel"]),
+      col("B", 2, [4200, 1500, 3800, 12900, 3600, 5100, 950, 7400, 2900, 4500, 1500, 6100]), col("D", 2, ["Étel", "Utazás", "Ruha", "Szórakozás"])),
+    formats: { "B2:B13": "ft", "E2:E5": "ft" }, styles: { "A1:B1": "head", "D1:E1": "head" }, locked: ["A1:B13", "D1:D5", "E1"], select: "E2" },
+  alt: cells(col("A", 2, ["Ruha", "Étel", "Szórakozás", "Étel", "Utazás", "Utazás", "Étel", "Szórakozás", "Ruha", "Étel", "Étel", "Utazás"]), col("B", 2, [8900, 2100, 3300, 4700, 1200, 800, 5600, 2500, 15000, 3900, 1700, 2400])),
+  targets: [{ range: "E2:E5", ref: "=SZUMHA($A$2:$A$13;D2;$B$2:$B$13)" }],
+  wrong: [
+    { range: "E2:E5", ref: "=SZUMHA(A2:A13;D2;B2:B13)", tip: "Lefelé másolva a két tartomány is elcsúszik, így az első sorok kimaradnak. Rögzítsd őket: $A$2:$A$13 és $B$2:$B$13." },
+    { range: "E2:E5", ref: "=DARABTELI($A$2:$A$13;D2)", tip: "Ez azt számolja meg, hány ilyen kiadás volt. Az összegüket kell kiszámolni: SZUMHA." }] },
+
+{ n: 5, step: "Kerekítés felfelé", title: "Hány doboz kell?", src: "Érettségi típusfeladat: kerekítés, amikor nem a szokásos szabály a jó.",
+  html: "Egy cukrászda a süteményeket dobozokban szállítja; egy dobozba annyi fér, amennyi az F1 cellában szerepel. Számítsd ki a C2:C9 tartományban, legalább hány doboz kell az egyes rendelésekhez!",
+  tip: "Ha 13 süteményhez 12-es doboz van, 2 doboz kell, pedig a hányados alig több 1-nél: mindig felfelé kell kerekíteni. Erre való a <code>KEREKÍTÉS.FEL(szám; hány_tizedes)</code>. Próbáld ki olyan rendelésen is, amely pontosan kitölti a dobozokat.",
+  grid: { cols: 6, rows: 9, widths: [90, 90, 90, 24, 150, 60],
+    cells: cells({ A1: "Rendelés", B1: "Sütemény", C1: "Doboz", E1: "Egy dobozba fér:", F1: 12 }, col("A", 2, ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08"]), col("B", 2, [30, 12, 13, 60, 5, 47, 24, 100])),
+    styles: { "A1:C1": "head" }, locked: ["A1:B9", "C1", "E1:F1"], select: "C2" },
+  alt: cells({ F1: 8 }, col("B", 2, [16, 17, 7, 40, 33, 8, 90, 23])),
+  targets: [{ range: "C2:C9", ref: "=KEREKÍTÉS.FEL(B2/$F$1;0)" }],
+  wrong: [
+    { range: "C2:C9", ref: "=KEREKÍTÉS(B2/$F$1;0)", tip: "A sima kerekítés néha lefelé kerekít, és akkor nem fér el minden sütemény. Mindig felfelé kell: KEREKÍTÉS.FEL." },
+    { range: "C2:C9", ref: "=INT(B2/$F$1)+1", tip: "Ha a sütemények pontosan kitöltik a dobozokat (például 24 darab 12-es dobozban), ez eggyel több dobozt ad." },
+    { range: "C2:C9", ref: "=B2/$F$1", tip: "Tört számú doboz nincs: kerekítsd felfelé (KEREKÍTÉS.FEL)." },
+    { range: "C2:C9", ref: "=KEREKÍTÉS.FEL(B2/F1;0)", tip: "Lefelé másolva az F1 hivatkozás elcsúszik. Rögzítsd: $F$1." }] },
+
+{ n: 6, step: "Óra és perc", title: "Milyen hosszú a film?", src: "Érettségi típusfeladat: osztás egész része és maradéka.",
+  html: "A B oszlopban filmek hossza látható percben. Bontsd fel órára és percre: a C2:C9 tartományban az egész órák száma, a D2:D9 tartományban a fennmaradó percek száma jelenjen meg! (135 perc = 2 óra 15 perc.)",
+  tip: "Az egész órák: hányszor van meg benne a 60, a törtrész nélkül (<code>INT</code>). A fennmaradó percek: a 60-nal való osztás maradéka (<code>MARADÉK(szám; osztó)</code>), vagy az, ami az egész órák levonása után marad.",
+  grid: { cols: 4, rows: 9, widths: [170, 90, 70, 70],
+    cells: cells({ A1: "Film", B1: "Hossz (perc)", C1: "Óra", D1: "Perc" }, col("A", 2, ["A sziget titka", "Éjféli vonat", "Holdfény", "Az utolsó kör", "Vízesés", "Hetedik emelet", "Rövidfilm", "A nagy verseny"]), col("B", 2, [135, 98, 120, 179, 61, 107, 24, 152])),
+    styles: { "A1:D1": "head" }, locked: ["A1:B9", "C1:D1"], select: "C2" },
+  alt: col("B", 2, [90, 60, 143, 118, 45, 181, 125, 99]),
+  targets: [{ range: "C2:C9", ref: "=INT(B2/60)" }, { range: "D2:D9", ref: "=MARADÉK(B2;60)" }],
+  wrong: [
+    { range: "C2:C9", ref: "=KEREKÍTÉS(B2/60;0)", tip: "A kerekítés 98 percből 2 órát csinál. Az egész órák kellenek, a törtrészt el kell hagyni: INT." },
+    { range: "C2:C9", ref: "=B2/60", tip: "Ez tört szám. Csak az egész órák kellenek: INT(…)." },
+    { range: "D2:D9", ref: "=B2/60-C2", tip: "Ez az óra törtrésze (például 0,25 óra), nem perc. A 60-nal való osztás maradéka kell: MARADÉK(B2;60)." }] },
+
+{ n: 7, step: "KÖZÉP", title: "Raktári kódok", src: "Érettségi típusfeladat: szöveg darabolása, majd megszámolás.",
+  html: "A csomagok kódja mindig ugyanilyen felépítésű: két betű a csomag típusa, kötőjel, három betű a város, kötőjel, három számjegy, például <code>KO-BUD-041</code>. A B2:B11 tartományban függvény segítségével írasd ki a város három betűjét! Az E1 cellában add meg, hány csomag megy Budapestre (<code>BUD</code>)!",
+  tip: "<code>KÖZÉP(szöveg; honnantól; hány_karakter)</code>: számold meg, hányadik karakternél kezdődik a város; a kötőjel is egy karakter. A második részben már használhatod a kész B oszlopot.",
+  grid: { cols: 5, rows: 11, widths: [130, 80, 24, 170, 60],
+    cells: cells({ A1: "Kód", B1: "Város", D1: "Budapestre megy:" }, col("A", 2, ["KO-BUD-041", "NA-SZE-107", "KI-BUD-009", "KO-DEB-212", "BU-PEC-033", "NA-BUD-118", "KI-SZE-054", "KO-BUD-190", "NA-DEB-076", "KI-PEC-002"])),
+    styles: { "A1:B1": "head" }, locked: ["A1:A11", "B1", "D1"], select: "B2" },
+  alt: col("A", 2, ["NA-PEC-300", "KO-BUD-015", "KI-DEB-088", "BU-SZE-140", "NA-BUD-021", "KO-GYO-007", "KI-BUD-063", "NA-SZE-099", "KO-BUD-172", "BU-BUD-005"]),
+  targets: [{ range: "B2:B11", ref: "=KÖZÉP(A2;4;3)" }, { range: "E1", ref: '=DARABTELI(B2:B11;"BUD")' }],
+  wrong: [
+    { range: "B2:B11", ref: "=KÖZÉP(A2;3;3)", tip: "A 3. karakter a kötőjel. A város a 4. karakternél kezdődik." },
+    { range: "B2:B11", ref: "=BAL(A2;3)", tip: "A BAL a kód elejét adja. A város a kód közepén van: KÖZÉP." },
+    { range: "B2:B11", ref: "=JOBB(A2;3)", tip: "A JOBB a kód végén lévő számot adja. A város a kód közepén van: KÖZÉP." }] },
+
+{ n: 8, step: "Részeredmények", title: "A legrosszabb jegy nem számít", src: "Érettségi típusfeladat: több egyszerű függvény egy képletben.",
+  html: "Egy tanár úgy számolja az átlagot, hogy mindenkinek elhagyja az egyik legrosszabb jegyét. Számítsd ki a G2:G9 tartományban a megmaradó jegyek átlagát! Nem mindenkinek van ugyanannyi jegye, de legalább kettő mindenkinek van.",
+  tip: "Az átlag: összeg osztva darabszámmal. Mennyi lesz az összeg, ha a legkisebb jegyet elhagyod? És mennyi lesz a jegyek száma? A <code>DARAB</code> csak a kitöltött cellákat számolja. Figyelj a zárójelekre!",
+  grid: { cols: 7, rows: 9, widths: [140, 46, 46, 46, 46, 46, 80],
+    cells: cells({ A1: "Név", B1: "1.", C1: "2.", D1: "3.", E1: "4.", F1: "5.", G1: "Átlag" }, col("A", 2, NAMES.slice(0, 8)),
+      col("B", 2, [5, 3, 4, 2, 5, 1, 4, 3]), col("C", 2, [4, 3, 5, 2, 5, 4, 2, 5]), col("D", 2, [2, 4, 5, 3, 4, 5, null, 1]), col("E", 2, [5, null, 3, 4, 5, 3, null, 4]), col("F", 2, [4, null, 5, null, 3, 5, null, 4])),
+    formats: { "G2:G9": "dec2" }, styles: { "A1:G1": "head" }, locked: ["A1:F9", "G1"], select: "G2" },
+  alt: cells(col("B", 2, [3, 5, 2, 4, 1, 5, 3, 4]), col("C", 2, [5, 2, 4, 4, 3, 5, 5, 2]), col("D", 2, [4, 3, null, 5, 5, 2, 4, 3]), col("E", 2, [1, 4, null, 2, 4, 3, null, 5]), col("F", 2, [5, 5, null, 3, null, 4, null, null])),
+  targets: [{ range: "G2:G9", ref: "=(SZUM(B2:F2)-MIN(B2:F2))/(DARAB(B2:F2)-1)" }],
+  wrong: [
+    { range: "G2:G9", ref: "=(SZUM(B2:F2)-MIN(B2:F2))/4", tip: "Nem mindenkinek van öt jegye. A megmaradó jegyek számát is számold ki: DARAB(B2:F2)-1." },
+    { range: "G2:G9", ref: "=(SZUM(B2:F2)-MIN(B2:F2))/DARAB(B2:F2)", tip: "A legrosszabb jegyet az összegből már kivontad, de a darabszámból még nem: eggyel kevesebb jegy maradt." },
+    { range: "G2:G9", ref: "=SZUM(B2:F2)-MIN(B2:F2)/(DARAB(B2:F2)-1)", tip: "Hiányzik egy zárójel: az osztás előbb történik meg, mint a kivonás. A teljes különbséget kell osztani." },
+    { range: "G2:G9", ref: "=ÁTLAG(B2:F2)-MIN(B2:F2)", tip: "A legkisebb jegyet nem az átlagból, hanem az összegből kell kivonni, és utána osztani." }] },
+
+{ n: 9, step: "Ponthatárok", title: "Pontszámból jegy", src: "Érettségi típusfeladat: keresés sávok között. Az <b>FKERES</b> másik fajtája.",
+  html: "Az E1:F6 tartományban a ponthatárok láthatók: az E oszlop azt adja meg, hány ponttól jár az F oszlopban lévő jegy. Határozd meg a C2:C11 tartományban függvény segítségével az elért pontszámhoz tartozó jegyet!",
+  tip: "Az 58 pont nem szerepel az E oszlopban, ezért most nem pontos egyezés kell: az FKERES negyedik része legyen <code>IGAZ</code>. Ilyenkor a legnagyobb olyan határt keresi meg, amely még nem több a pontszámnál. Ehhez a határoknak növekvő sorrendben kell állniuk.",
+  grid: { cols: 6, rows: 11, widths: [140, 60, 60, 24, 100, 60],
+    cells: cells({ A1: "Név", B1: "Pont", C1: "Jegy", E1: "Ponthatár", F1: "Jegy" }, col("A", 2, NAMES.slice(0, 10)), col("B", 2, [58, 85, 39, 72, 40, 100, 69, 0, 55, 84]), col("E", 2, [0, 40, 55, 70, 85]), col("F", 2, [1, 2, 3, 4, 5])),
+    styles: { "A1:C1": "head", "E1:F1": "head" }, locked: ["A1:B11", "C1", "E1:F6"], select: "C2" },
+  alt: cells(col("B", 2, [50, 29, 91, 65, 30, 79, 12, 80, 64, 49]), col("E", 2, [0, 30, 50, 65, 80])),
+  targets: [{ range: "C2:C11", ref: "=FKERES(B2;$E$2:$F$6;2;IGAZ)" }],
+  wrong: [
+    { range: "C2:C11", ref: "=FKERES(B2;$E$2:$F$6;2;HAMIS)", tip: "A HAMIS pontos egyezést keres, de a legtöbb pontszám nem szerepel a határok között. Sávos kereséshez a negyedik rész IGAZ." },
+    { range: "C2:C11", ref: "=FKERES(B2;E2:F6;2;IGAZ)", tip: "Lefelé másolva a ponthatárok tartománya elcsúszik. Rögzítsd: $E$2:$F$6." }] },
+
+{ n: 10, step: "Göngyölt összeg", title: "Zsebpénz", src: "Érettségi típusfeladat: minden sor az előzőre épül.",
+  html: "Bence tíz nap bevételeit (pozitív) és kiadásait (negatív) a B oszlop tartalmazza, a kezdő összege az F1 cellában van. Számítsd ki a C2:C11 tartományban, mennyi pénze volt az egyes napok végén! Az F2 cellában add meg, mennyi volt a legkevesebb pénze a tíz nap során, az F3 cellában pedig azt, hogy hány nap végén volt 1000 forintnál kevesebb pénze!",
+  tip: "Az első nap a kezdő összegből indul, a többi viszont az előző nap végi összegből: ezért a C2 képlete más, mint a C3-é. A C3-at már másolhatod lefelé. Az F2 és az F3 a kész C oszlopból számolható.",
+  grid: { cols: 6, rows: 11, widths: [50, 100, 110, 24, 200, 90],
+    cells: cells({ A1: "Nap", B1: "Változás", C1: "Nap végén", E1: "Kezdő összeg:", F1: 3000, E2: "Legkevesebb pénze:", E3: "1000 Ft alatti napok:" }, col("A", 2, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), col("B", 2, [-800, -1200, 500, -900, 2000, -1600, -600, 600, 1500, -700])),
+    formats: { "B2:B11": "ft", "C2:C11": "ft", F1: "ft", F2: "ft" }, styles: { "A1:C1": "head" }, locked: ["A1:B11", "C1", "E1:E3", "F1"], select: "C2" },
+  alt: cells({ F1: 2500 }, col("B", 2, [-1000, -700, 200, 900, -1300, -400, 3000, -2100, -200, 1200])),
+  targets: [{ range: "C2", ref: "=F1+B2" }, { range: "C3:C11", ref: "=C2+B3" }, { range: "F2", ref: "=MIN(C2:C11)" }, { range: "F3", ref: '=DARABTELI(C2:C11;"<1000")' }],
+  wrong: [
+    { range: "C3:C11", ref: "=$F$1+B3", tip: "Így minden nap újra a kezdő összegből indul. Az előző nap végi összeghez add hozzá az aznapi változást: C2+B3." },
+    { range: "F2", ref: "=MIN(B2:B11)", tip: "Ez a legnagyobb kiadás. A nap végi összegek közül (C oszlop) kell a legkisebb." },
+    { range: "F3", ref: '=DARABTELI(C2:C11;"<=1000")', tip: "„1000 forintnál kevesebb”: a pontosan 1000 Ft még nem az, tehát < kell." },
+    { range: "F3", ref: '=DARABTELI(B2:B11;"<1000")', tip: "A változásokat számoltad. A nap végi összegek a C oszlopban vannak." }] },
+];
+
+XLAB_START({ key: "eg-excel-rovid-hu-v1", title: "Érettségi gyakorlás – Excel, 10 rövid feladat", file: "rovid_kepletek.txt", tasks: TASKS });
+})();
+</script>
+<script src="../../nav.js?v=4d85ef74" defer></script>
+</body>
+</html>
